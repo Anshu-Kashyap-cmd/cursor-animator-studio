@@ -4,9 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="canonical" href="https://cursor-animator-studio.ai.studio" />
     <meta name="theme-color" content="#E8793A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CursorStudio" />
     <meta name="author" content="Anshu Kashyap (https://aicreation2026.blogspot.com)" />
     <meta name="description" content="Cursor Animator Studio created by Anshu Kashyap - Convert videos, GIFs, and images into professional Windows .ANI & .CUR cursors with live preview and Google Cloud sync. Live App: https://cursor-animator-studio.ai.studio" />
     <!-- OpenGraph Social Cards -->
@@ -49,7 +54,21 @@
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js')
-            .then(reg => console.log('ServiceWorker registered with scope:', reg.scope))
+            .then(async (reg) => {
+              console.log('ServiceWorker registered with scope:', reg.scope);
+              if ('periodicSync' in reg) {
+                try {
+                  const status = await navigator.permissions.query({ name: 'periodic-background-sync' });
+                  if (status.state === 'granted') {
+                    await reg.periodicSync.register('refresh-studio-assets', {
+                      minInterval: 24 * 60 * 60 * 1000
+                    });
+                  }
+                } catch (e) {
+                  // Periodic sync not permitted or unsupported in this context
+                }
+              }
+            })
             .catch(err => console.error('ServiceWorker registration failed:', err));
         });
       }

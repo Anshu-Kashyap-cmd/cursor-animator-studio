@@ -5,6 +5,7 @@ import { GlassPanel } from "../components/GlassPanel.tsx";
 import { VideoToFramesExtractorModal } from "../components/VideoToFramesExtractorModal.tsx";
 import { CreatorBanner } from "../components/CreatorBanner.tsx";
 import { PolicyModal, PolicyTab } from "../components/PolicyModal.tsx";
+import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
 import { CursorFrame } from "../engine/curParser.ts";
 import { ProjectData } from "../types.ts";
 import { loadProjectsFromDb, deleteProjectFromDb } from "../db/projects.ts";
@@ -97,6 +98,8 @@ export const Landing: React.FC<LandingProps> = ({
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>cursor-animator-studio.ai.studio</span>
           </a>
+
+          <PWAInstallButton />
 
           <button
             onClick={() => onNavigateTo("dashboard")}

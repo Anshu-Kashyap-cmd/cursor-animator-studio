@@ -1,0 +1,8 @@
+{
+  "title": "Cursor Animator Studio",
+  "subtitle": "Windows .ANI & .CUR Creator",
+  "description": "Design animated cursors, extract frames from videos, apply chroma key & effects, and export Windows .ANI files.",
+  "iconUrl": "https://cursor-animator-studio.ai.studio/icon-192.png",
+  "studioUrl": "https://cursor-animator-studio.ai.studio/?action=new-cursor",
+  "dashboardUrl": "https://cursor-animator-studio.ai.studio/?action=dashboard"
+}

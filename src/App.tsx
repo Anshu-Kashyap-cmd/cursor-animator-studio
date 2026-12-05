@@ -6,6 +6,7 @@ import { Editor } from "./pages/Editor.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import { Settings } from "./pages/Settings.tsx";
 import { AuthModal } from "./components/AuthModal.tsx";
+import { OfflineIndicator } from "./components/OfflineIndicator.tsx";
 import { auth, signInWithGoogle, signOut } from "./db/firebase.ts";
 import { onAuthStateChanged } from "firebase/auth";
 import { AlertCircle, Settings as SettingsIcon, X, Key } from "lucide-react";
@@ -259,6 +260,9 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Offline Connectivity Indicator */}
+      <OfflineIndicator />
     </div>
   );
 }

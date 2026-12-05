@@ -1,13 +1,27 @@
 {
   "name": "Cursor Animator Studio",
-  "short_name": "Cursor Studio",
-  "description": "Professional pixel-art workstation for drawing, previewing, and packaging animated and static mouse cursors (.ani/.cur).",
+  "short_name": "CursorStudio",
+  "description": "Professional pixel-art workstation for drawing, converting videos, previewing, and packaging animated and static Windows mouse cursors (.ani/.cur).",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "tabbed",
+    "window-controls-overlay",
+    "minimal-ui",
+    "standalone"
+  ],
+  "tab_strip": {
+    "home_tab": {
+      "url": "/"
+    },
+    "new_tab_button": {
+      "url": "/?action=new-cursor"
+    }
+  },
   "orientation": "any",
-  "background_color": "#0F172A",
+  "background_color": "#1C1512",
   "theme_color": "#E8793A",
   "dir": "ltr",
   "lang": "en-US",
@@ -38,7 +52,7 @@
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -50,7 +64,7 @@
       "sizes": "1920x1080",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Cursor Animator Studio Workspace View"
+      "label": "Cursor Animator Studio Desktop Workspace"
     },
     {
       "src": "/mobile_screenshot.png",
@@ -64,16 +78,56 @@
     {
       "name": "Create New Cursor",
       "short_name": "New Cursor",
-      "description": "Open the workspace to design a new custom cursor from scratch",
+      "description": "Open the workspace to design a new custom animated cursor",
       "url": "/?action=new-cursor",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "My Dashboard",
       "short_name": "Dashboard",
       "description": "View your saved mouse cursors and active animation projects",
       "url": "/?action=dashboard",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "name": "Cursor Studio Quick Launch",
+      "short_name": "Cursor Studio",
+      "tag": "cursor-studio-quick-launch",
+      "description": "Quickly launch Cursor Animator Studio, convert videos to .ANI cursors, or open your saved cursor projects.",
+      "ms_ac_template": "/widgets/quick-launch-template.json",
+      "data": "/widgets/quick-launch-data.json",
+      "type": "application/json",
+      "screenshots": [
+        {
+          "src": "/desktop_screenshot.png",
+          "sizes": "1920x1080",
+          "type": "image/png",
+          "label": "Cursor Studio Quick Launch Widget"
+        }
+      ],
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ],
+      "auth": false,
+      "update": 86400
     }
   ],
   "file_handlers": [
@@ -96,11 +150,6 @@
   "launch_handler": {
     "client_mode": ["focus-existing", "auto"]
   },
-  "display_override": [
-    "window-controls-overlay",
-    "minimal-ui",
-    "standalone"
-  ],
   "edge_side_panel": {
     "preferred_width": 480
   },
