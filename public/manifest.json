@@ -172,5 +172,11 @@
     }
   ],
   "prefer_related_applications": false,
-  "related_applications": []
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://cursor-animator-studio.ai.studio/manifest.json",
+      "id": "https://cursor-animator-studio.ai.studio/"
+    }
+  ]
 }
