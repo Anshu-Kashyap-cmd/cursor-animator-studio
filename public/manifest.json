@@ -2,9 +2,9 @@
   "name": "Cursor Animator Studio",
   "short_name": "CursorStudio",
   "description": "Professional pixel-art workstation for drawing, converting videos, previewing, and packaging animated and static Windows mouse cursors (.ani/.cur).",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "display_override": [
     "tabbed",
@@ -14,10 +14,10 @@
   ],
   "tab_strip": {
     "home_tab": {
-      "url": "/"
+      "url": "./"
     },
     "new_tab_button": {
-      "url": "/?action=new-cursor"
+      "url": "./?action=new-cursor"
     }
   },
   "orientation": "any",
@@ -28,31 +28,31 @@
   "categories": ["utilities", "productivity", "graphics"],
   "icons": [
     {
-      "src": "/icon-144.png",
+      "src": "./icon-144.png",
       "sizes": "144x144",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-384.png",
+      "src": "./icon-384.png",
       "sizes": "384x384",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icon-maskable-512.png",
+      "src": "./icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -60,14 +60,14 @@
   ],
   "screenshots": [
     {
-      "src": "/desktop_screenshot.png",
+      "src": "./desktop_screenshot.png",
       "sizes": "1920x1080",
       "type": "image/png",
       "form_factor": "wide",
       "label": "Cursor Animator Studio Desktop Workspace"
     },
     {
-      "src": "/mobile_screenshot.png",
+      "src": "./mobile_screenshot.png",
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
@@ -79,10 +79,10 @@
       "name": "Create New Cursor",
       "short_name": "New Cursor",
       "description": "Open the workspace to design a new custom animated cursor",
-      "url": "/?action=new-cursor",
+      "url": "./?action=new-cursor",
       "icons": [
         {
-          "src": "/icon-192.png",
+          "src": "./icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -92,10 +92,10 @@
       "name": "My Dashboard",
       "short_name": "Dashboard",
       "description": "View your saved mouse cursors and active animation projects",
-      "url": "/?action=dashboard",
+      "url": "./?action=dashboard",
       "icons": [
         {
-          "src": "/icon-192.png",
+          "src": "./icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -108,12 +108,12 @@
       "short_name": "Cursor Studio",
       "tag": "cursor-studio-quick-launch",
       "description": "Quickly launch Cursor Animator Studio, convert videos to .ANI cursors, or open your saved cursor projects.",
-      "ms_ac_template": "/widgets/quick-launch-template.json",
-      "data": "/widgets/quick-launch-data.json",
+      "ms_ac_template": "./widgets/quick-launch-template.json",
+      "data": "./widgets/quick-launch-data.json",
       "type": "application/json",
       "screenshots": [
         {
-          "src": "/desktop_screenshot.png",
+          "src": "./desktop_screenshot.png",
           "sizes": "1920x1080",
           "type": "image/png",
           "label": "Cursor Studio Quick Launch Widget"
@@ -121,7 +121,7 @@
       ],
       "icons": [
         {
-          "src": "/icon-192.png",
+          "src": "./icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -132,14 +132,14 @@
   ],
   "file_handlers": [
     {
-      "action": "/",
+      "action": "./",
       "accept": {
         "image/x-win-bitmap": [".cur"],
         "application/octet-stream": [".ani"]
       },
       "icons": [
         {
-          "src": "/icon-192.png",
+          "src": "./icon-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -154,7 +154,7 @@
     "preferred_width": 480
   },
   "share_target": {
-    "action": "/",
+    "action": "./",
     "method": "GET",
     "params": {
       "title": "title",
@@ -163,20 +163,20 @@
     }
   },
   "note_taking": {
-    "new_note_url": "/?action=new-cursor"
+    "new_note_url": "./?action=new-cursor"
   },
   "protocol_handlers": [
     {
       "protocol": "web+cursor",
-      "url": "/?url=%s"
+      "url": "./?url=%s"
     }
   ],
   "prefer_related_applications": false,
   "related_applications": [
     {
       "platform": "webapp",
-      "url": "https://cursor-animator-studio.ai.studio/manifest.json",
-      "id": "https://cursor-animator-studio.ai.studio/"
+      "url": "./manifest.json",
+      "id": "./"
     }
   ]
 }

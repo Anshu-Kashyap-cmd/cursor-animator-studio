@@ -27,7 +27,7 @@ export const CreatorBanner: React.FC<CreatorBannerProps> = ({ variant = "full" }
         <div className="flex items-center space-x-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#E8793A] to-[#FFB787] p-0.5 shadow-md shadow-[#E8793A]/30 flex-shrink-0 overflow-hidden">
             <div className="w-full h-full rounded-[10px] bg-[#1C1512] flex items-center justify-center overflow-hidden">
-              <img src="/logo.png" alt="Logo" className="w-full h-full object-contain p-1" />
+              <img src="./logo.png" alt="Logo" className="w-full h-full object-contain p-1" />
             </div>
           </div>
           <div>
@@ -99,7 +99,7 @@ export const CreatorBanner: React.FC<CreatorBannerProps> = ({ variant = "full" }
             <div className="relative">
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-[#E8793A] via-[#FFA873] to-[#FFD1A4] p-1 shadow-xl shadow-[#E8793A]/30 transform group-hover:rotate-3 transition-transform duration-300">
                 <div className="w-full h-full rounded-[14px] bg-[#1C1512] flex items-center justify-center p-1.5 overflow-hidden">
-                  <img src="/logo.png" alt="Logo" className="w-full h-full object-contain filter drop-shadow-md" />
+                  <img src="./logo.png" alt="Logo" className="w-full h-full object-contain filter drop-shadow-md" />
                 </div>
               </div>
               <div className="absolute -top-2 -right-2 bg-gradient-to-r from-amber-400 to-orange-500 text-black p-1.5 rounded-full shadow-md animate-bounce">

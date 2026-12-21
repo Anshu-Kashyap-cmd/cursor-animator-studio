@@ -1,19 +1,19 @@
-const CACHE_NAME = 'cursor-animator-studio-v2';
+const CACHE_NAME = 'cursor-animator-studio-v3';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/logo.png',
-  '/apple-touch-icon.png',
-  '/icon-144.png',
-  '/icon-192.png',
-  '/icon-384.png',
-  '/icon-512.png',
-  '/icon-maskable-512.png',
-  '/desktop_screenshot.png',
-  '/mobile_screenshot.png',
-  '/manifest.json',
-  '/widgets/quick-launch-template.json',
-  '/widgets/quick-launch-data.json'
+  './',
+  './index.html',
+  './logo.png',
+  './apple-touch-icon.png',
+  './icon-144.png',
+  './icon-192.png',
+  './icon-384.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './desktop_screenshot.png',
+  './mobile_screenshot.png',
+  './manifest.json',
+  './widgets/quick-launch-template.json',
+  './widgets/quick-launch-data.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -50,6 +50,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/api') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src') ||
+    url.pathname.includes('/@') ||
     url.pathname.includes('hmr') ||
     url.pathname.includes('vite') ||
     url.hostname !== self.location.hostname
@@ -75,7 +76,7 @@ self.addEventListener('fetch', (event) => {
         return response;
       }).catch(() => {
         if (event.request.mode === 'navigate') {
-          return caches.match('/index.html');
+          return caches.match('./index.html');
         }
         return cachedResponse;
       });
@@ -102,7 +103,7 @@ self.addEventListener('periodicsync', (event) => {
     event.waitUntil(
       caches.open(CACHE_NAME).then((cache) => {
         return Promise.allSettled(
-          ['/manifest.json', '/widgets/quick-launch-data.json'].map((url) =>
+          ['./manifest.json', './widgets/quick-launch-data.json'].map((url) =>
             fetch(url)
               .then((res) => {
                 if (res && res.ok) {
@@ -122,7 +123,7 @@ self.addEventListener('push', (event) => {
   let payload = {
     title: 'Cursor Animator Studio',
     body: 'Your cursor studio workspace has new updates ready.',
-    url: '/'
+    url: './'
   };
 
   if (event.data) {
@@ -137,16 +138,16 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/icon-192.png',
-      badge: '/icon-144.png',
-      data: { url: payload.url || '/' }
+      icon: './icon-192.png',
+      badge: './icon-144.png',
+      data: { url: payload.url || './' }
     })
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  const targetUrl = (event.notification.data && event.notification.data.url) || './';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
@@ -167,8 +168,8 @@ async function updateWidget(widget) {
   if (!self.widgets || !widget) return;
   try {
     const [templateRes, dataRes] = await Promise.all([
-      fetch(widget.definition.msAcTemplate || '/widgets/quick-launch-template.json'),
-      fetch(widget.definition.data || '/widgets/quick-launch-data.json')
+      fetch(widget.definition.msAcTemplate || './widgets/quick-launch-template.json'),
+      fetch(widget.definition.data || './widgets/quick-launch-data.json')
     ]);
     const template = await templateRes.text();
     const data = await dataRes.text();
@@ -188,6 +189,6 @@ self.addEventListener('widgetresume', (event) => {
 
 self.addEventListener('widgetclick', (event) => {
   if (event.action === 'open-studio' && self.clients.openWindow) {
-    event.waitUntil(self.clients.openWindow('/?action=new-cursor'));
+    event.waitUntil(self.clients.openWindow('./?action=new-cursor'));
   }
 });
