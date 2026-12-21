@@ -158,12 +158,6 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
     e.stopPropagation();
     setIsDragActive(false);
 
-    if (isRestricted) {
-      onError("🔒 Google Sign-In Required: Please sign in with your Google Account to create, upload, and save animated cursors!");
-      onLogin();
-      return;
-    }
-
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       processFiles(e.dataTransfer.files);
     }
@@ -171,24 +165,12 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
-    if (isRestricted) {
-      onError("🔒 Google Sign-In Required: Please sign in with your Google Account to create, upload, and save animated cursors!");
-      onLogin();
-      return;
-    }
     if (e.target.files && e.target.files.length > 0) {
       processFiles(e.target.files);
     }
   };
 
-  const onButtonClick = (e: React.MouseEvent) => {
-    if (isRestricted) {
-      e.preventDefault();
-      e.stopPropagation();
-      onError("🔒 Google Sign-In Required: Please sign in with your Google Account to create, upload, and save animated cursors!");
-      onLogin();
-      return;
-    }
+  const onButtonClick = () => {
     fileInputRef.current?.click();
   };
 

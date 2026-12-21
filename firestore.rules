@@ -7,94 +7,226 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Common global helpers
+    // Reusable global helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
     function isSignedIn() {
       return request.auth != null;
     }
 
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // User profile schema validation
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['id', 'email', 'display_name', 'updated_at'])
+        && data.keys().hasOnly(['id', 'email', 'display_name', 'updated_at'])
+        && data.id is string && data.id == userId && data.id.size() <= 128
+        && data.email is string && data.email.size() <= 320
+        && data.display_name is string && data.display_name.size() > 0 && data.display_name.size() <= 120
+        && data.updated_at is string && data.updated_at.size() <= 50;
     }
 
     // Project schema validation
     function isValidProject(data) {
       return data.keys().hasAll(['id', 'user_id', 'name', 'mode', 'frame_count', 'total_duration_ms', 'easing', 'hotspot_x', 'hotspot_y', 'created_at', 'updated_at', 'frames'])
-        && data.id is string && data.id.size() <= 128
-        && (data.user_id == null || (data.user_id is string && data.user_id.size() <= 128))
-        && data.name is string && data.name.size() <= 100
+        && data.keys().hasOnly(['id', 'user_id', 'name', 'mode', 'frame_count', 'total_duration_ms', 'effect_preset', 'easing', 'hotspot_x', 'hotspot_y', 'created_at', 'updated_at', 'frames', 'palette'])
+        && isValidId(data.id)
+        && data.user_id is string && data.user_id == request.auth.uid && data.user_id.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
         && data.mode is string && (data.mode == 'auto' || data.mode == 'manual')
-        && data.frame_count is int && data.frame_count >= 0
-        && data.total_duration_ms is int && data.total_duration_ms >= 0
+        && data.frame_count is int && data.frame_count >= 0 && data.frame_count <= 100
+        && data.total_duration_ms is int && data.total_duration_ms >= 0 && data.total_duration_ms <= 600000
+        && (!('effect_preset' in data) || data.effect_preset == null || (data.effect_preset is string && data.effect_preset.size() <= 64))
         && data.easing is string && data.easing.size() <= 50
-        && data.hotspot_x is int && data.hotspot_y is int
+        && data.hotspot_x is int && data.hotspot_x >= -512 && data.hotspot_x <= 512
+        && data.hotspot_y is int && data.hotspot_y >= -512 && data.hotspot_y <= 512
         && data.created_at is string && data.created_at.size() <= 50
         && data.updated_at is string && data.updated_at.size() <= 50
-        && data.frames is list && data.frames.size() <= 100;
+        && data.frames is list && data.frames.size() <= 100
+        && (!('palette' in data) || data.palette == null || (data.palette is list && data.palette.size() <= 64));
     }
 
     // Export history schema validation
     function isValidExport(data) {
       return data.keys().hasAll(['id', 'project_id', 'project_name', 'user_id', 'exported_format', 'file_size_bytes', 'total_duration_ms', 'exported_at', 'image_data'])
-        && data.id is string && data.id.size() <= 128
-        && data.project_id is string && data.project_id.size() <= 128
-        && data.project_name is string && data.project_name.size() <= 100
-        && (data.user_id == null || (data.user_id is string && data.user_id.size() <= 128))
+        && data.keys().hasOnly(['id', 'project_id', 'project_name', 'user_id', 'exported_format', 'file_size_bytes', 'total_duration_ms', 'exported_at', 'image_data'])
+        && isValidId(data.id)
+        && isValidId(data.project_id)
+        && data.project_name is string && data.project_name.size() > 0 && data.project_name.size() <= 100
+        && data.user_id is string && data.user_id == request.auth.uid && data.user_id.size() <= 128
         && data.exported_format is string && (data.exported_format == 'ani' || data.exported_format == 'cur' || data.exported_format == 'gif' || data.exported_format == 'zip')
         && data.file_size_bytes is int && data.file_size_bytes >= 0
-        && data.total_duration_ms is int && data.total_duration_ms >= 0
+        && data.total_duration_ms is int && data.total_duration_ms >= 0 && data.total_duration_ms <= 600000
         && data.exported_at is string && data.exported_at.size() <= 50
-        && data.image_data is string && data.image_data.size() <= 1048576;
+        && data.image_data is string && data.image_data.size() <= 950000;
+    }
+
+    // Community cursor schema validation
+    function isValidCommunityCursor(data) {
+      return data.keys().hasAll(['id', 'title', 'description', 'creator_uid', 'creator_name', 'creator_photo', 'hotspot_x', 'hotspot_y', 'fps', 'frame_count', 'tags', 'is_public', 'upvotes', 'forks_count', 'ani_url', 'bundle_url', 'preview_url', 'created_at', 'updated_at'])
+        && data.keys().hasOnly(['id', 'title', 'description', 'creator_uid', 'creator_name', 'creator_photo', 'hotspot_x', 'hotspot_y', 'fps', 'frame_count', 'tags', 'is_public', 'upvotes', 'forks_count', 'ani_url', 'bundle_url', 'preview_url', 'inline_frames', 'created_at', 'updated_at'])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.description is string && data.description.size() <= 240
+        && data.creator_uid is string && data.creator_uid.size() > 0 && data.creator_uid.size() <= 128
+        && data.creator_name is string && data.creator_name.size() > 0 && data.creator_name.size() <= 80
+        && data.creator_photo is string && data.creator_photo.size() <= 500
+        && data.hotspot_x is int && data.hotspot_x >= -512 && data.hotspot_x <= 512
+        && data.hotspot_y is int && data.hotspot_y >= -512 && data.hotspot_y <= 512
+        && data.fps is int && data.fps >= 1 && data.fps <= 60
+        && data.frame_count is int && data.frame_count >= 1 && data.frame_count <= 100
+        && data.tags is list && data.tags.size() <= 8
+        && data.is_public is bool
+        && data.upvotes is int && data.upvotes >= 0
+        && data.forks_count is int && data.forks_count >= 0
+        && data.ani_url is string && data.ani_url.size() <= 1000
+        && data.bundle_url is string && data.bundle_url.size() <= 1000
+        && data.preview_url is string && data.preview_url.size() <= 750000
+        && (!('inline_frames' in data) || (data.inline_frames is list && data.inline_frames.size() <= 100))
+        && data.created_at is string && data.created_at.size() <= 50
+        && data.updated_at is string && data.updated_at.size() <= 50;
     }
 
     // Users rules (Strict PII isolation)
     match /users/{userId} {
-      allow get: if isSignedIn() && request.auth.uid == userId;
-      allow list: if false; // Blanket queries are strictly blocked for user records
-      
-      allow create, update: if isSignedIn()
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
         && request.auth.uid == userId
-        && request.resource.data.id == userId
-        && request.resource.data.keys().hasAll(['id', 'email', 'display_name', 'updated_at'])
-        && request.resource.data.email is string
-        && request.resource.data.display_name is string
-        && request.resource.data.updated_at is string;
+        && isValidUser(incoming(), userId);
 
-      allow delete: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUser(incoming(), userId)
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'display_name', 'updated_at']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
     }
 
-    // Projects rules
+    // Projects rules (Owner-scoped access + immutable identifiers)
     match /projects/{projectId} {
-      allow get: if isSignedIn() && resource.data.user_id == request.auth.uid;
-      allow list: if isSignedIn() && resource.data.user_id == request.auth.uid;
-      
-      allow create: if isSignedIn()
+      allow get: if isSignedIn() && isValidId(projectId) && existing().user_id == request.auth.uid;
+      allow list: if isSignedIn() && existing().user_id == request.auth.uid;
+
+      allow create: if isVerifiedUser()
         && isValidId(projectId)
-        && request.resource.data.user_id == request.auth.uid
-        && request.resource.data.id == projectId
-        && isValidProject(request.resource.data);
+        && isValidProject(incoming())
+        && incoming().id == projectId;
 
-      allow update: if isSignedIn()
-        && resource.data.user_id == request.auth.uid
-        && request.resource.data.user_id == request.auth.uid
-        && request.resource.data.id == resource.data.id
-        && isValidProject(request.resource.data);
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && existing().user_id == request.auth.uid
+        && incoming().user_id == existing().user_id
+        && incoming().id == existing().id
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'mode',
+          'frame_count',
+          'total_duration_ms',
+          'effect_preset',
+          'easing',
+          'hotspot_x',
+          'hotspot_y',
+          'updated_at',
+          'frames',
+          'palette'
+        ]);
 
-      allow delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow delete: if isSignedIn() && isValidId(projectId) && existing().user_id == request.auth.uid;
     }
 
-    // Export history rules
+    // Export history rules (Immutable owner-scoped audit log)
     match /export_history/{historyId} {
-      allow get: if isSignedIn() && resource.data.user_id == request.auth.uid;
-      allow list: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow get: if isSignedIn() && isValidId(historyId) && existing().user_id == request.auth.uid;
+      allow list: if isSignedIn() && existing().user_id == request.auth.uid;
 
-      allow create: if isSignedIn()
+      allow create: if isVerifiedUser()
         && isValidId(historyId)
-        && request.resource.data.user_id == request.auth.uid
-        && request.resource.data.id == historyId
-        && isValidExport(request.resource.data);
+        && isValidExport(incoming())
+        && incoming().id == historyId;
 
-      allow update: if false; // Export history logs are strictly immutable
-      allow delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(historyId) && existing().user_id == request.auth.uid;
+    }
+
+    // Public Community Gallery rules (Public read of published cursors, owner edit, atomic 1-per-user upvote)
+    match /community_cursors/{cursorId} {
+      allow get: if isValidId(cursorId) && (existing().is_public == true || (isSignedIn() && existing().creator_uid == request.auth.uid));
+      allow list: if existing().is_public == true || (isSignedIn() && existing().creator_uid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(cursorId)
+        && isValidCommunityCursor(incoming())
+        && incoming().id == cursorId
+        && incoming().creator_uid == request.auth.uid
+        && incoming().upvotes == 0
+        && incoming().forks_count == 0;
+
+      allow update: if isVerifiedUser()
+        && isValidId(cursorId)
+        && isValidCommunityCursor(incoming())
+        && incoming().id == existing().id
+        && incoming().creator_uid == existing().creator_uid
+        && incoming().created_at == existing().created_at
+        && (
+          // Action 1: Creator updates their published cursor metadata/bundle
+          (existing().creator_uid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'creator_name', 'creator_photo', 'hotspot_x', 'hotspot_y',
+            'fps', 'frame_count', 'tags', 'is_public', 'ani_url', 'bundle_url', 'preview_url',
+            'inline_frames', 'updated_at'
+          ])) ||
+          // Action 2: Authenticated user toggles upvote atomically with votes/{uid}
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['upvotes'])
+            && (
+              (incoming().upvotes == existing().upvotes + 1
+                && !exists(/databases/$(database)/documents/community_cursors/$(cursorId)/votes/$(request.auth.uid))
+                && existsAfter(/databases/$(database)/documents/community_cursors/$(cursorId)/votes/$(request.auth.uid)))
+              ||
+              (incoming().upvotes == existing().upvotes - 1
+                && exists(/databases/$(database)/documents/community_cursors/$(cursorId)/votes/$(request.auth.uid))
+                && !existsAfter(/databases/$(database)/documents/community_cursors/$(cursorId)/votes/$(request.auth.uid)))
+            )
+          )
+        );
+
+      allow delete: if isSignedIn() && isValidId(cursorId) && existing().creator_uid == request.auth.uid;
+
+      // Subcollection: 1 vote document per verified user
+      match /votes/{userId} {
+        allow get: if isSignedIn() && isValidId(cursorId) && isValidId(userId) && request.auth.uid == userId;
+        allow list: if false;
+
+        allow create: if isVerifiedUser()
+          && isValidId(cursorId)
+          && isValidId(userId)
+          && request.auth.uid == userId
+          && incoming().keys().hasAll(['user_id', 'created_at'])
+          && incoming().keys().hasOnly(['user_id', 'created_at'])
+          && incoming().user_id == request.auth.uid
+          && incoming().created_at is string && incoming().created_at.size() <= 50;
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(cursorId) && isValidId(userId) && request.auth.uid == userId;
+      }
     }
   }
 }

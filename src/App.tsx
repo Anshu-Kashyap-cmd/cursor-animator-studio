@@ -5,6 +5,7 @@ import { Landing } from "./pages/Landing.tsx";
 import { Editor } from "./pages/Editor.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import { Settings } from "./pages/Settings.tsx";
+import { CommunityGallery } from "./pages/CommunityGallery.tsx";
 import { AuthModal } from "./components/AuthModal.tsx";
 import { OfflineIndicator } from "./components/OfflineIndicator.tsx";
 import { auth, signInWithGoogle, signOut } from "./db/firebase.ts";
@@ -13,7 +14,7 @@ import { AlertCircle, Settings as SettingsIcon, X, Key } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<"landing" | "editor" | "dashboard" | "settings">("landing");
+  const [currentPage, setCurrentPage] = useState<"landing" | "editor" | "dashboard" | "settings" | "gallery">("landing");
   const [user, setUser] = useState<any>(() => auth.currentUser);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
@@ -97,20 +98,11 @@ export default function App() {
   };
 
   const handleSelectProject = (project: ProjectData) => {
-    if (!user) {
-      setIsAuthModalOpen(true);
-      return;
-    }
     setActiveProject(project);
     setCurrentPage("editor");
   };
 
   const handleCreateProjectFromFrames = (frames: CursorFrame[], name: string, mode: "auto" | "manual") => {
-    if (!user) {
-      setIsAuthModalOpen(true);
-      return;
-    }
-
     const projectFrames: ProjectFrame[] = frames.map((f, idx) => ({
       frame_index: idx,
       duration_ms: f.durationMs,
@@ -151,12 +143,20 @@ export default function App() {
           onSelectProject={handleSelectProject}
           onCreateProjectFromFrames={handleCreateProjectFromFrames}
           onNavigateTo={(page) => {
-            if (page === "dashboard" && !user) {
-              setIsAuthModalOpen(true);
-              return;
-            }
             setCurrentPage(page);
           }}
+        />
+      )}
+
+      {currentPage === "gallery" && (
+        <CommunityGallery
+          user={user}
+          onLogin={() => setIsAuthModalOpen(true)}
+          onForkProject={(forked) => {
+            setActiveProject(forked);
+            setCurrentPage("editor");
+          }}
+          onNavigateHome={() => setCurrentPage("landing")}
         />
       )}
 
@@ -164,6 +164,7 @@ export default function App() {
         <Editor
           user={user}
           initialProject={activeProject}
+          onLogin={() => setIsAuthModalOpen(true)}
           onNavigateHome={() => {
             setActiveProject(null);
             setCurrentPage("landing");

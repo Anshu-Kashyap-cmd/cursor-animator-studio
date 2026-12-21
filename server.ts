@@ -257,7 +257,9 @@ async function startServer() {
   // API Route: Test API Key validity
   app.post("/api/test-key", async (req, res) => {
     try {
-      const { apiKey, model } = req.body;
+      const rawBody = req.body && typeof req.body === "object" ? req.body : {};
+      const apiKey = typeof rawBody.apiKey === "string" ? rawBody.apiKey.trim() : "";
+      const model = typeof rawBody.model === "string" ? rawBody.model.trim() : undefined;
       if (!apiKey || isKeyPlaceholder(apiKey)) {
         return res.json({ valid: false, error: "Yeh ek default placeholder ya invalid/empty key hai! Please enter a valid active API Key." });
       }
@@ -361,8 +363,12 @@ async function startServer() {
 
   // API Route: AI Guide helper with Google Search Grounding & Groq support
   app.post("/api/ai-guide", async (req, res) => {
-    const { message, history, model } = req.body;
-    const customKey = req.headers["x-custom-api-key"] as string;
+    const rawBody = req.body && typeof req.body === "object" ? req.body : {};
+    const message = typeof rawBody.message === "string" ? rawBody.message : "";
+    const history = Array.isArray(rawBody.history) ? rawBody.history : [];
+    const model = typeof rawBody.model === "string" ? rawBody.model.trim() : undefined;
+    const rawCustomHeader = req.headers["x-custom-api-key"];
+    const customKey = typeof rawCustomHeader === "string" ? rawCustomHeader : undefined;
 
     const systemInstruction = `You are the Cursor Animator Studio AI Guide. 
 You help users design mouse cursors, explain the .cur and .ani formats, and provide clear step-by-step instructions on how to install .ani/ .cur custom mouse pointers in Windows (such as through Personalization settings or using PowerShell scripts).
@@ -370,15 +376,16 @@ Provide concise, helpful, and friendly answers. Include markdown lists where app
 
     const rawGeminiKey = process.env.GEMINI_API_KEY;
     const isGeminiKeyValid = rawGeminiKey && !isKeyPlaceholder(rawGeminiKey);
-    
-    const rawGroqKey = process.env.GROQ_API_KEY || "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";
+
+    // Strictly read Groq key from environment variables (no hardcoded fallback)
+    const rawGroqKey = process.env.GROQ_API_KEY;
     const isGroqKeyValid = rawGroqKey && !isKeyPlaceholder(rawGroqKey);
 
     const activeCustomKey = (customKey && !isKeyPlaceholder(customKey)) ? customKey.trim() : null;
 
-    const isCustomKeyGroq = activeCustomKey && activeCustomKey.startsWith("gsk_");
-    const isCustomKeyOpenRouter = activeCustomKey && activeCustomKey.startsWith("sk-or-");
-    const isCustomKeyGemini = activeCustomKey && !isCustomKeyGroq && !isCustomKeyOpenRouter;
+    const isCustomKeyGroq = Boolean(activeCustomKey && activeCustomKey.startsWith("gsk_"));
+    const isCustomKeyOpenRouter = Boolean(activeCustomKey && activeCustomKey.startsWith("sk-or-"));
+    const isCustomKeyGemini = Boolean(activeCustomKey && !isCustomKeyGroq && !isCustomKeyOpenRouter);
 
     const isRequestedModelGroq = model?.includes("llama") || model?.includes("mixtral") || model?.includes("gemma");
 

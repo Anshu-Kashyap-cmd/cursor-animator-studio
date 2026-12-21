@@ -20,24 +20,20 @@
       "description": "A full cursor project definition.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "user_id": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "user_id": { "type": "string", "maxLength": 128 },
         "name": { "type": "string", "maxLength": 100 },
         "mode": { "type": "string", "enum": ["auto", "manual"] },
         "frame_count": { "type": "integer" },
         "total_duration_ms": { "type": "integer" },
-        "effect_preset": { "type": "string" },
-        "easing": { "type": "string" },
+        "effect_preset": { "type": "string", "maxLength": 64 },
+        "easing": { "type": "string", "maxLength": 50 },
         "hotspot_x": { "type": "integer" },
         "hotspot_y": { "type": "integer" },
-        "created_at": { "type": "string" },
-        "updated_at": { "type": "string" },
-        "frames": {
-          "type": "array"
-        },
-        "palette": {
-          "type": "array"
-        }
+        "created_at": { "type": "string", "maxLength": 50 },
+        "updated_at": { "type": "string", "maxLength": 50 },
+        "frames": { "type": "array" },
+        "palette": { "type": "array" }
       },
       "required": ["id", "user_id", "name", "mode", "frame_count", "total_duration_ms", "easing", "hotspot_x", "hotspot_y", "created_at", "updated_at", "frames"]
     },
@@ -46,15 +42,15 @@
       "description": "A record of an exported cursor.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "project_id": { "type": "string" },
-        "project_name": { "type": "string" },
-        "user_id": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "project_id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "project_name": { "type": "string", "maxLength": 100 },
+        "user_id": { "type": "string", "maxLength": 128 },
         "exported_format": { "type": "string", "enum": ["ani", "cur", "gif", "zip"] },
         "file_size_bytes": { "type": "integer" },
         "total_duration_ms": { "type": "integer" },
-        "exported_at": { "type": "string" },
-        "image_data": { "type": "string" }
+        "exported_at": { "type": "string", "maxLength": 50 },
+        "image_data": { "type": "string", "maxLength": 950000 }
       },
       "required": ["id", "project_id", "project_name", "user_id", "exported_format", "file_size_bytes", "total_duration_ms", "exported_at", "image_data"]
     },
@@ -63,12 +59,50 @@
       "description": "User profile information with secure PII details.",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "email": { "type": "string" },
-        "display_name": { "type": "string" },
-        "updated_at": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 320 },
+        "display_name": { "type": "string", "maxLength": 120 },
+        "updated_at": { "type": "string", "maxLength": 50 }
       },
       "required": ["id", "email", "display_name", "updated_at"]
+    },
+    "CommunityCursor": {
+      "title": "CommunityCursor",
+      "description": "Public metadata record for a published cursor in the Explore Gallery.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "creator_uid": { "type": "string", "maxLength": 128 },
+        "creator_name": { "type": "string", "maxLength": 80 },
+        "creator_photo": { "type": "string", "maxLength": 500 },
+        "hotspot_x": { "type": "integer" },
+        "hotspot_y": { "type": "integer" },
+        "fps": { "type": "integer" },
+        "frame_count": { "type": "integer" },
+        "tags": { "type": "array" },
+        "is_public": { "type": "boolean" },
+        "upvotes": { "type": "integer" },
+        "forks_count": { "type": "integer" },
+        "ani_url": { "type": "string", "maxLength": 1000 },
+        "bundle_url": { "type": "string", "maxLength": 1000 },
+        "preview_url": { "type": "string", "maxLength": 750000 },
+        "inline_frames": { "type": "array" },
+        "created_at": { "type": "string", "maxLength": 50 },
+        "updated_at": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "title", "description", "creator_uid", "creator_name", "creator_photo", "hotspot_x", "hotspot_y", "fps", "frame_count", "tags", "is_public", "upvotes", "forks_count", "ani_url", "bundle_url", "preview_url", "created_at", "updated_at"]
+    },
+    "CursorVote": {
+      "title": "CursorVote",
+      "description": "Tracks a single user's upvote on a community cursor.",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string", "maxLength": 128 },
+        "created_at": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["user_id", "created_at"]
     }
   },
   "firestore": {
@@ -83,6 +117,14 @@
     "users/{userId}": {
       "schema": "UserData",
       "description": "User account registrations"
+    },
+    "community_cursors/{cursorId}": {
+      "schema": "CommunityCursor",
+      "description": "Public Explore Gallery cursors"
+    },
+    "community_cursors/{cursorId}/votes/{userId}": {
+      "schema": "CursorVote",
+      "description": "One upvote per user per community cursor"
     }
   }
 }

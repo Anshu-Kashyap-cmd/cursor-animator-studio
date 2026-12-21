@@ -6,6 +6,7 @@ import { VideoToFramesExtractorModal } from "../components/VideoToFramesExtracto
 import { CreatorBanner } from "../components/CreatorBanner.tsx";
 import { PolicyModal, PolicyTab } from "../components/PolicyModal.tsx";
 import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
+import { TypingHeroText } from "../components/TypingHeroText.tsx";
 import { CursorFrame } from "../engine/curParser.ts";
 import { ProjectData } from "../types.ts";
 import { loadProjectsFromDb, deleteProjectFromDb } from "../db/projects.ts";
@@ -16,7 +17,7 @@ interface LandingProps {
   onLogout?: () => void;
   onSelectProject: (project: ProjectData) => void;
   onCreateProjectFromFrames: (frames: CursorFrame[], name: string, mode: "auto" | "manual") => void;
-  onNavigateTo: (page: "landing" | "editor" | "dashboard" | "settings") => void;
+  onNavigateTo: (page: "landing" | "editor" | "dashboard" | "settings" | "gallery") => void;
 }
 
 export const Landing: React.FC<LandingProps> = ({
@@ -39,6 +40,10 @@ export const Landing: React.FC<LandingProps> = ({
   const [isPolicyModalOpen, setIsPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("privacy");
 
+  // In-app delete confirmation modal state
+  const [pendingDeleteProject, setPendingDeleteProject] = useState<{ id: string; name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   useEffect(() => {
     const fetchRecent = async () => {
       const projects = await loadProjectsFromDb(user?.uid);
@@ -52,12 +57,24 @@ export const Landing: React.FC<LandingProps> = ({
     setTimeout(() => setToastMessage(null), 5000);
   };
 
-  const handleDeleteProject = async (e: React.MouseEvent, projId: string) => {
+  const handleDeleteProject = (e: React.MouseEvent, projId: string, projName: string) => {
     e.stopPropagation();
-    if (confirm("Are you sure you want to delete this project?")) {
-      await deleteProjectFromDb(projId, user?.uid);
-      setRecentProjects((prev) => prev.filter((p) => p.id !== projId));
+    setPendingDeleteProject({ id: projId, name: projName });
+  };
+
+  const confirmDeleteProject = async () => {
+    if (!pendingDeleteProject) return;
+    setIsDeleting(true);
+    try {
+      await deleteProjectFromDb(pendingDeleteProject.id, user?.uid);
+      setRecentProjects((prev) => prev.filter((p) => p.id !== pendingDeleteProject.id));
       showToast("Deleted project successfully.");
+    } catch (err) {
+      console.error("Delete project failed:", err);
+      showToast("Failed to delete project. Please try again.");
+    } finally {
+      setIsDeleting(false);
+      setPendingDeleteProject(null);
     }
   };
 
@@ -100,6 +117,14 @@ export const Landing: React.FC<LandingProps> = ({
           </a>
 
           <PWAInstallButton />
+
+          <button
+            onClick={() => onNavigateTo("gallery")}
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-[#E8793A]/15 hover:bg-[#E8793A]/25 text-xs font-bold text-[#FFA873] border border-[#E8793A]/35 transition-all cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#E8793A]" />
+            <span>Gallery</span>
+          </button>
 
           <button
             onClick={() => onNavigateTo("dashboard")}
@@ -165,12 +190,7 @@ export const Landing: React.FC<LandingProps> = ({
             </div>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-b from-white to-[#B8ADA3] bg-clip-text text-transparent">
-            Animate Windows Cursors
-          </h1>
-          <p className="text-sm text-[#B8ADA3] leading-relaxed">
-            Create premium animated <span className="font-mono text-[#E8793A]">.ani</span> cursor schemes. Procedurally transform static pointers, order custom frames, or extract frames directly from <span className="text-white font-semibold">Video Clips</span>!
-          </p>
+          <TypingHeroText />
         </div>
 
         {/* Upload card panel */}
@@ -304,7 +324,7 @@ export const Landing: React.FC<LandingProps> = ({
 
                   {/* Delete button always visible and highly clickable */}
                   <button
-                    onClick={(e) => handleDeleteProject(e, p.id)}
+                    onClick={(e) => handleDeleteProject(e, p.id, p.name)}
                     className="absolute top-2.5 right-2.5 z-20 p-2 rounded-lg bg-black/70 hover:bg-red-500/15 border border-white/10 hover:border-red-500/30 text-red-400 hover:text-red-300 transition-all cursor-pointer shadow-md shadow-black/40"
                     title="Delete project"
                   >
@@ -320,10 +340,8 @@ export const Landing: React.FC<LandingProps> = ({
         <div className="p-3.5 rounded-xl bg-gradient-to-r from-[#E8793A]/10 via-black/40 to-[#6E5A7B]/10 border border-[#E8793A]/25 max-w-xl text-center flex items-center justify-center space-x-2.5 shadow-md">
           <Sparkles className="w-4.5 h-4.5 text-[#E8793A] animate-pulse flex-shrink-0" />
           <p className="text-xs text-[#D6CAC0]">
-            <strong className="text-white font-bold">Google Login Required:</strong> Sign in with your Google account to create, animate, and sync projects across devices. Live at{" "}
-            <a href="https://cursor-animator-studio.ai.studio" target="_blank" rel="noopener noreferrer" className="text-[#FFA873] underline font-bold">
-              cursor-animator-studio.ai.studio
-            </a>.
+            <strong className="text-white font-bold">Guest Export + Cloud Sync:</strong> Create and export{" "}
+            <span className="font-mono text-[#E8793A]">.CUR / .ANI / .ZIP</span> freely without signing in. Sign in with Google to save to the cloud and publish to the Community Gallery!
           </p>
         </div>
       </main>
@@ -412,6 +430,53 @@ export const Landing: React.FC<LandingProps> = ({
         onClose={() => setIsPolicyModalOpen(false)}
         initialTab={policyModalTab}
       />
+
+      {/* In-App Delete Confirmation Modal */}
+      {pendingDeleteProject && (
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => !isDeleting && setPendingDeleteProject(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-gradient-to-b from-[#241A22] to-[#1C1512] border border-white/10 p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="p-2.5 rounded-xl bg-red-500/15 border border-red-500/25 text-red-400 flex-shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-white">Delete project?</h3>
+                <p className="text-xs text-[#B8ADA3] mt-1 leading-relaxed">
+                  Are you sure you want to permanently delete{" "}
+                  <span className="text-white font-semibold break-words">
+                    “{pendingDeleteProject.name}”
+                  </span>
+                  ? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setPendingDeleteProject(null)}
+                className="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold text-white transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={confirmDeleteProject}
+                className="px-3.5 py-2 rounded-lg bg-red-500 hover:bg-red-400 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notice */}
       {toastMessage && (

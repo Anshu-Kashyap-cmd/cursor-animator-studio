@@ -36,7 +36,7 @@ interface ExportModalProps {
   isOpen: boolean;
   onClose: () => void;
   onDownload: (
-    format: "ani" | "cur" | "gif" | "zip",
+    format: "ani" | "cur" | "gif" | "zip" | "theme",
     selectedFrameIndices?: number[],
     customDelayOverrideMs?: number | null,
     bitDepth?: "32" | "24" | "8"
@@ -52,7 +52,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   activeFrameIndex,
   frames,
 }) => {
-  const [format, setFormat] = useState<"ani" | "cur" | "gif" | "zip" | "css">("ani");
+  const [format, setFormat] = useState<"ani" | "cur" | "gif" | "zip" | "theme" | "css">("ani");
   const [bitDepth, setBitDepth] = useState<"32" | "24" | "8">("32");
   const [isCopied, setIsCopied] = useState(false);
   const [isCssCopied, setIsCssCopied] = useState(false);
@@ -176,6 +176,9 @@ html, body {
     } else if (format === "ani") {
       const steps = targetFrames.length;
       overhead = 12 + 44 + (steps * 4 + 8) + (steps * 4 + 8) + 12 + (steps * 22);
+    } else if (format === "theme") {
+      const steps = targetFrames.length;
+      overhead = 12 + 44 + (steps * 4 + 8) + (steps * 4 + 8) + 12 + (steps * 22) + 1800; // .ANI + install.inf + README
     } else if (format === "zip") {
       overhead = targetFrames.length * 100; // ZIP catalog headers overhead
     } else if (format === "gif") {
@@ -220,7 +223,7 @@ html, body {
         return;
       }
 
-      const isMultiFrame = format === "ani" || format === "gif" || format === "zip";
+      const isMultiFrame = format === "ani" || format === "gif" || format === "zip" || format === "theme";
       const details = await onDownload(
         format,
         isMultiFrame ? selectedFrameIndices : [activeFrameIndex],
@@ -413,6 +416,30 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
                 >
                   <div className="font-bold text-xs">.ZIP (PNGs)</div>
                   <div className="text-[9px] text-neutral-400 mt-0.5 leading-tight">ZIP archive of all individual PNG frames.</div>
+                </button>
+
+                {/* Windows 1-Click Theme Installer (.ZIP + install.inf) */}
+                <button
+                  onClick={() => {
+                    setFormat("theme");
+                    setExportDetails(null);
+                  }}
+                  className={`p-3 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between h-20 col-span-2 ${
+                    format === "theme"
+                      ? "border-[#E8793A] bg-[#E8793A]/15 text-white shadow-[0_0_12px_rgba(232,121,58,0.2)]"
+                      : "border-white/10 bg-black/25 text-[#B8ADA3] hover:bg-black/35"
+                  }`}
+                >
+                  <div className="font-bold text-xs flex items-center gap-1.5 text-white">
+                    <Monitor className="w-4 h-4 text-[#E8793A]" />
+                    <span>Windows Theme (.ZIP + install.inf)</span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#E8793A] text-[#1C1512] font-black ml-auto">
+                      1-CLICK
+                    </span>
+                  </div>
+                  <div className="text-[9px] text-neutral-400 mt-1 leading-normal">
+                    Bundles compiled .ANI cursor + install.inf registry auto-installer for Windows 10/11.
+                  </div>
                 </button>
 
                 {/* CSS Web Custom Cursor Snippet */}
@@ -905,7 +932,7 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
             <div className="grid grid-cols-3 gap-2.5 pt-1.5 text-xs font-mono">
               <div className="bg-black/20 p-2.5 rounded border border-white/5">
                 <div className="text-neutral-400 text-[9px] uppercase tracking-wider">File Name</div>
-                <div className="text-[#F3EDE7] font-semibold truncate mt-0.5">{exportDetails.fileName}.{format === "css" ? "css" : format}</div>
+                <div className="text-[#F3EDE7] font-semibold truncate mt-0.5">{exportDetails.fileName}.{format === "css" ? "css" : format === "theme" ? "zip" : format}</div>
               </div>
               <div className="bg-black/20 p-2.5 rounded border border-white/5">
                 <div className="text-neutral-400 text-[9px] uppercase tracking-wider">Actual File Size</div>
@@ -944,7 +971,14 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
             ) : (
               <>
                 <FileDown className="w-4.5 h-4.5" />
-                <span>Compile & Download {format === "css" ? ".CSS Stylesheet" : format.toUpperCase()}</span>
+                <span>
+                  Compile & Download{" "}
+                  {format === "css"
+                    ? ".CSS Stylesheet"
+                    : format === "theme"
+                    ? "Windows Theme .ZIP"
+                    : format.toUpperCase()}
+                </span>
               </>
             )}
           </button>

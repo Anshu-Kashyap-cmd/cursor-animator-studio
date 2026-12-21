@@ -13,12 +13,15 @@ import { MobileTouchSimulator } from "../components/MobileTouchSimulator.tsx";
 import { EasingEditor } from "../components/EasingEditor.tsx";
 import { AutoTweenTool } from "../components/AutoTweenTool.tsx";
 import { AdvancedToolsStudio } from "../components/AdvancedToolsStudio.tsx";
+import { LivePlayground } from "../components/LivePlayground.tsx";
 import { ProjectData, ProjectFrame, ExportHistoryEntry } from "../types.ts";
 import { saveProjectToDb, saveExportHistory } from "../db/projects.ts";
+import { publishCursorToCommunity } from "../db/community.ts";
 import { generateEffectFrames, EffectPreset } from "../engine/effects/index.ts";
 import { EasingType } from "../engine/effects/easing.ts";
 import { writeCurFile } from "../engine/curWriter.ts";
 import { writeAniFile } from "../engine/aniWriter.ts";
+import { buildCursorThemeZip } from "../engine/infGenerator.ts";
 import JSZip from "jszip";
 import gifshot from "gifshot";
 
@@ -55,9 +58,10 @@ interface EditorProps {
   user?: any;
   initialProject: ProjectData;
   onNavigateHome: () => void;
+  onLogin?: () => void;
 }
 
-export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigateHome }) => {
+export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigateHome, onLogin }) => {
   const [project, setProject] = useState<ProjectData>(initialProject);
   const [activeFrameIndex, setActiveFrameIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -107,6 +111,12 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
   const [showShortcutsModal, setShowShortcutsModal] = useState<boolean>(false);
   const [shortcutSearchQuery, setShortcutSearchQuery] = useState<string>("");
   const [shortcutActiveCategory, setShortcutActiveCategory] = useState<string>("All");
+
+  // Save & Publish to Community Modal States
+  const [showSaveModal, setShowSaveModal] = useState<boolean>(false);
+  const [publishToCommunity, setPublishToCommunity] = useState<boolean>(false);
+  const [communityTags, setCommunityTags] = useState<string>("animated, windows");
+  const [communityDescription, setCommunityDescription] = useState<string>("");
 
   const activeFrame = project.frames[activeFrameIndex] || null;
 
@@ -502,8 +512,17 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
     });
   };
 
-  // 5. Database cloud saving
-  const handleSaveProject = async () => {
+  // 5. Database cloud saving (+ optional Community Gallery publish via Storage pipeline)
+  const handleSaveProject = async (options?: { publish?: boolean }) => {
+    const shouldPublish = Boolean(options?.publish);
+    const isRealUser = Boolean(user?.uid && !user.uid.startsWith("guest_"));
+
+    if (shouldPublish && !isRealUser) {
+      showToast("Sign in with Google to publish cursors to the Community Gallery.");
+      if (onLogin) onLogin();
+      return;
+    }
+
     setIsSaving(true);
     try {
       const updatedProj: ProjectData = {
@@ -514,12 +533,55 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
         total_duration_ms: totalDurationMs,
         updated_at: new Date().toISOString(),
       };
-      await saveProjectToDb(updatedProj, user?.uid);
+      try {
+        await saveProjectToDb(updatedProj, user?.uid);
+      } catch (saveErr: any) {
+        if (shouldPublish && saveErr instanceof Error && saveErr.message.includes("1 MB")) {
+          // Continue publishing via Firebase Storage even when inline project doc is oversized
+          console.warn("Project doc exceeded 1 MB inline limit; continuing with Storage publish.");
+        } else {
+          throw saveErr;
+        }
+      }
       setProject(updatedProj);
-      showToast(user ? "Saved project to cloud database!" : "Saved draft locally in browser IndexedDB.");
-    } catch (err) {
+
+      if (shouldPublish && isRealUser) {
+        const aniFrames = updatedProj.frames.map((f) => ({
+          width: f.width,
+          height: f.height,
+          hotspotX: f.hotspot_x,
+          hotspotY: f.hotspot_y,
+          pngDataUrl: f.image_data,
+          durationMs: f.duration_ms,
+        }));
+        const aniBytes = writeAniFile(aniFrames);
+        const parsedTags = communityTags
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+        const { usedStorage } = await publishCursorToCommunity({
+          project: updatedProj,
+          aniBytes,
+          user,
+          tags: parsedTags,
+          description: communityDescription,
+        });
+        showToast(
+          usedStorage
+            ? "Saved & published to Community Gallery via Cloud Storage!"
+            : "Saved & published to Community Gallery!"
+        );
+      } else {
+        showToast(
+          isRealUser
+            ? "Saved project to cloud database!"
+            : "Saved draft locally in browser IndexedDB."
+        );
+      }
+      setShowSaveModal(false);
+    } catch (err: any) {
       console.error(err);
-      showToast("Failed to save project.");
+      showToast(err?.message || "Failed to save project.");
     } finally {
       setIsSaving(false);
     }
@@ -586,7 +648,7 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
 
   // 6. Binary Compiler triggering from Export modal
   const handleCompileAndDownload = async (
-    format: "ani" | "cur" | "gif" | "zip",
+    format: "ani" | "cur" | "gif" | "zip" | "theme",
     selectedFrameIndices?: number[],
     customDelayOverrideMs?: number | null,
     bitDepth: "32" | "24" | "8" = "32"
@@ -653,6 +715,29 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
         const link = document.createElement("a");
         link.href = url;
         link.download = `${fileName}.${format}`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } else if (format === "theme") {
+        const aniBytes = writeAniFile(processedFrames);
+        const { blob: themeBlob, fileName: themeFileName } = await buildCursorThemeZip({
+          schemeName: project.name || "Cursor Animator Theme",
+          roles: [
+            {
+              role: "Arrow",
+              fileName: `${fileName}.ani`,
+              bytes: aniBytes,
+            },
+          ],
+        });
+        fileName = themeFileName;
+        actualSizeBytes = themeBlob.size;
+
+        const url = URL.createObjectURL(themeBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${themeFileName}.zip`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -730,7 +815,7 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
       project_id: project.id,
       project_name: project.name,
       user_id: user?.uid || null,
-      exported_format: format,
+      exported_format: format === "theme" ? "zip" : format,
       file_size_bytes: actualSizeBytes,
       total_duration_ms: totalDuration,
       exported_at: new Date().toISOString(),
@@ -931,9 +1016,9 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
             <span className="hidden sm:inline">Shortcuts</span>
           </button>
 
-          {/* Save & Compile */}
+          {/* Save & Publish to Community */}
           <button
-            onClick={handleSaveProject}
+            onClick={() => setShowSaveModal(true)}
             disabled={isSaving}
             className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/5 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
           >
@@ -1037,6 +1122,8 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
             onActiveFrameChanged={setActiveFrameIndex}
             onFramesUpdated={handleFramesUpdatedFromTimeline}
           />
+
+          <LivePlayground frames={project.frames} speed={speed} />
         </div>
 
         {/* Right Side: Mode Switcher + Feature Panel */}
@@ -1295,6 +1382,112 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
           </div>
         );
       })()}
+
+      {/* Save & Publish to Community Modal */}
+      {showSaveModal && (
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => !isSaving && setShowSaveModal(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-gradient-to-b from-[#241A22] to-[#1C1512] border border-white/10 p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <Save className="w-4 h-4 text-[#E8793A]" />
+                  <span>Save Project</span>
+                </h3>
+                <p className="text-[11px] text-[#B8ADA3] mt-0.5">
+                  {user && !user.uid?.startsWith("guest_")
+                    ? "Save to your Google Cloud library or publish to the Community Gallery."
+                    : "Guest Mode: Saves locally in your browser. Sign in to publish online."}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowSaveModal(false)}
+                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#B8ADA3] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-[#E8793A]/40 transition-colors">
+              <input
+                type="checkbox"
+                checked={publishToCommunity}
+                onChange={(e) => setPublishToCommunity(e.target.checked)}
+                className="mt-0.5 rounded border-white/20 bg-neutral-950 text-[#E8793A] focus:ring-[#E8793A] w-4 h-4 cursor-pointer"
+              />
+              <div className="space-y-0.5">
+                <span className="text-xs font-bold text-white block">
+                  Publish to Community Gallery
+                </span>
+                <span className="text-[10px] text-[#B8ADA3] leading-relaxed block">
+                  Uploads your compiled .ANI & frame bundle to Firebase Storage so others can upvote and fork it into their timeline.
+                </span>
+              </div>
+            </label>
+
+            {publishToCommunity && (
+              <div className="space-y-3">
+                <div>
+                  <label className="text-[10px] font-bold text-[#B8ADA3] uppercase tracking-wider block mb-1">
+                    Tags (comma separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={communityTags}
+                    onChange={(e) => setCommunityTags(e.target.value)}
+                    placeholder="neon, gaming, minimal, anime"
+                    className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-[#E8793A]"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold text-[#B8ADA3] uppercase tracking-wider block mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={240}
+                    value={communityDescription}
+                    onChange={(e) => setCommunityDescription(e.target.value)}
+                    placeholder="Short description of your cursor animation..."
+                    className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-[#E8793A] resize-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => setShowSaveModal(false)}
+                className="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isSaving}
+                onClick={() => handleSaveProject({ publish: publishToCommunity })}
+                className="px-4 py-2 rounded-lg bg-[#E8793A] hover:bg-[#F2925C] text-xs font-bold text-[#1C1512] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {isSaving ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>{publishToCommunity ? "Publishing..." : "Saving..."}</span>
+                  </>
+                ) : (
+                  <span>{publishToCommunity ? "Save & Publish" : "Save Project"}</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Export modal dialog */}
       <ExportModal
