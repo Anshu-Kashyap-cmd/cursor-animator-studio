@@ -129,9 +129,9 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
               </div>
 
               <div>
-                <h4 className="font-bold text-[#F3EDE7] text-sm mb-1">2. Google Account Authentication (Required)</h4>
+                <h4 className="font-bold text-[#F3EDE7] text-sm mb-1">2. Guest Mode &amp; Optional Google Account Sync</h4>
                 <p>
-                  To secure your workspace, prevent unauthorized access to your creations, and sync projects across sessions and devices, users sign in with their Google Account. We store only your basic profile identifier (UID, email, display name) strictly to namespace your projects in Firestore.
+                  You can create and export `.CUR`, `.ANI`, and Windows `.ZIP` cursor themes freely in Guest Mode without logging in. Signing in with Google is optional and enables cross-device Cloud Save (Firestore + Firebase Storage) and publishing to the Community Gallery.
                 </p>
               </div>
 
@@ -185,7 +185,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
               </div>
 
               <div>
-                <h4 className="font-bold text-[#F3EDE7] text-sm mb-1">3. Responsible Vulnerability Disclosure</h4>
+                <h4 className="font-bold text-[#F3EDE7] text-sm mb-1">4. Responsible Vulnerability Disclosure</h4>
                 <p>
                   Security researchers who discover edge cases or parser vulnerabilities are encouraged to responsibly report them via the official portal at{" "}
                   <a

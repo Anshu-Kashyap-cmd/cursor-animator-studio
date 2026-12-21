@@ -1,0 +1,66 @@
+# PROMPT.md — Cursor Animator Studio Prompt History
+
+> **Purpose:** Permanent archive of all owner/creator prompts and requirements so development context is never lost across sessions or tools.
+> **Project:** Cursor Animator Studio (`cursor-animator-studio`)
+> **Creator:** Anshu Kashyap — [https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)
+> **Rule:** Append every new prompt chronologically at the bottom of this file without deleting earlier entries.
+
+---
+
+## Prompt 01 — PWA Manifest & `related_applications`
+- Requested updating the Web App Manifest (`manifest.json`) to satisfy PWABuilder recommendations and remove packaging errors, including optional/recommended fields such as `related_applications`.
+
+## Prompt 02 — GitHub Pages Blank Screen & Subpath 404 Fixes
+- Reported blank white screen on `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` caused by raw source `main.tsx` being served and hardcoded root paths (`/manifest.json`, `/sw.js`, `/logo.png`).
+- Requested:
+  1. `base: '/cursor-animator-studio/'` in `vite.config.ts`.
+  2. Relative paths (`./manifest.json`, `./sw.js`, `./logo.png`) in `index.html`, manifest, and SW registration.
+  3. `.github/workflows/deploy.yml` building and deploying `./dist` to GitHub Pages.
+
+## Prompt 03 — GitHub Pages Artifact & `public/` Asset Verification
+- Confirmed subpath prefix worked but `main.tsx`, `manifest.json`, `sw.js`, and `logo.png` still returned 404.
+- Requested verifying `.github/workflows/deploy.yml` uses `path: ./dist` after `npm run build`, checking `index.html` script entry (`/src/main.tsx`), and placing static PWA assets in `public/`.
+
+## Prompt 04 — GitHub Sync Guidance
+- Asked how to sync the updated code to GitHub since the remote repository still showed the older version.
+
+## Prompt 05 — Creator Card Button Overflow Fix
+- Reported that on the Creator Card ("LEAD ARCHITECT & CREATOR — Anshu Kashyap"), `aicreation2026.blogspot.com` was clipping on the right edge and `Copy App Link` was pushed out of view.
+- Requested `flex-wrap`, `min-w-0` / `max-w-full`, and tighter padding while preserving the dark amber/orange design theme.
+
+## Prompt 06 — Service Worker Cache Invalidation (`sw.js`)
+- Reported blank white screens after new GitHub Pages deployments due to stale cached `index.html`.
+- Requested Network-First strategy for navigation requests, `self.skipWaiting()` in `install`, `clients.claim()` in `activate`, and old cache cleanup on version bump.
+
+## Prompt 07 — Google Login Check & Hero Typing Animation
+- Asked to verify whether Google Email login connects properly to the backend and what critical upgrades remain.
+- Requested a typing animation effect for the hero heading and subtitle ("Animate Windows Cursors" / ".ani cursor schemes" / "Video Clips!").
+
+## Prompt 08 — Security Hardening Approval
+- Approved applying security upgrades across backend, auth/dev gating, and Firestore rules.
+
+## Prompt 09 — 4 Production-Grade Architecture Upgrades
+- Requested:
+  1. **Robust Firebase Auth & Cloud Storage Pipeline** (Guest Mode export allowed; upload `.ani`/frames to Storage, metadata to Firestore to avoid 1MB limit; graceful error handling).
+  2. **Windows 1-Click `.INF` Auto-Installer (`.ZIP` Export)** writing to `HKCU\Control Panel\Cursors\Schemes` via JSZip.
+  3. **Interactive Live Playground** with custom hotspot tracking and multi-background testing.
+  4. **Community Gallery & Project Forking** with pagination and atomic 1-per-user upvotes.
+
+## Prompt 10 — Windows `.EXE` Desktop Packaging, SEO Bots & Log Check
+- Requested replacing/extending PWA packaging with a Windows `.EXE` desktop installer supporting custom install path, Free MIT license, publisher info, signing certificate support, and professional UI/UX.
+- Requested SEO bot files (`robots.txt`, `sitemap.xml`, structured data) for search ranking.
+- Shared server/build logs (WebSocket message, chunk size warning) and asked whether `0.0.0.0` / `localhost:3000` exposed their private computer IP.
+
+## Prompt 11 — Groq API Steps, Legal Pages, Gaming-Style Installer, Video Extractor Audit & Continuity Docs
+- Asked for step-by-step instructions to get and configure a new `GROQ_API_KEY`.
+- Requested adding essential safe & legal pages inside the app (Privacy, Terms, Security, Disclaimer, DMCA, About/FAQ, Changelog).
+- Requested upgrading the Windows `.EXE` installer visuals to feel like a premium gaming-console setup wizard showing icons, author name (Anshu Kashyap), Blogger website (`aicreation2026.blogspot.com`), clear Next steps, and honest guidance on Windows SmartScreen / code signing.
+- Requested auditing the **Video to Cursor Frames** extractor for bugs or updates.
+- Requested creating permanent documentation files: **`PROMPT.md`**, **`AILOG.md`**, **`UIACK.md`**, and **`VERSION.md`** — and keeping `AILOG.md` & `PROMPT.md` updated with every future prompt and change.
+
+## Prompt 12 — SignPath Free Code Signing & Groq Key Placement
+- Requested using **SignPath Foundation** (free open-source code signing) inside the GitHub Actions Windows `.EXE` workflow.
+- Asked for exact step-by-step help finding where to add `GROQ_API_KEY` (Secrets panel vs. local `.env` file).
+
+## Prompt 13 — SignPath Foundation Application Form Help
+- Shared two screenshots of the SignPath Foundation Open Source Application form and asked exactly what to fill in each field.

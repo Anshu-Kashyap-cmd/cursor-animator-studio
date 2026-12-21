@@ -6,6 +6,7 @@ import { Editor } from "./pages/Editor.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import { Settings } from "./pages/Settings.tsx";
 import { CommunityGallery } from "./pages/CommunityGallery.tsx";
+import { LegalCenter, LegalSectionId } from "./pages/LegalCenter.tsx";
 import { AuthModal } from "./components/AuthModal.tsx";
 import { OfflineIndicator } from "./components/OfflineIndicator.tsx";
 import { auth, signInWithGoogle, signOut } from "./db/firebase.ts";
@@ -14,7 +15,8 @@ import { AlertCircle, Settings as SettingsIcon, X, Key } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<"landing" | "editor" | "dashboard" | "settings" | "gallery">("landing");
+  const [currentPage, setCurrentPage] = useState<"landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal">("landing");
+  const [legalSection, setLegalSection] = useState<LegalSectionId>("privacy");
   const [user, setUser] = useState<any>(() => auth.currentUser);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
@@ -142,7 +144,10 @@ export default function App() {
           onLogout={handleSignOut}
           onSelectProject={handleSelectProject}
           onCreateProjectFromFrames={handleCreateProjectFromFrames}
-          onNavigateTo={(page) => {
+          onNavigateTo={(page, section) => {
+            if (section) {
+              setLegalSection(section as LegalSectionId);
+            }
             setCurrentPage(page);
           }}
         />
@@ -191,6 +196,13 @@ export default function App() {
           defaultFrameCount={defaultFrameCount}
           setDefaultFrameCount={setDefaultFrameCount}
           onLogout={handleSignOut}
+        />
+      )}
+
+      {currentPage === "legal" && (
+        <LegalCenter
+          initialSection={legalSection}
+          onNavigateHome={() => setCurrentPage("landing")}
         />
       )}
 

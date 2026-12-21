@@ -58,12 +58,13 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
   // Extracted Frames state
   const [extractedFrames, setExtractedFrames] = useState<CursorFrame[]>([]);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [extractProgress, setExtractProgress] = useState<number>(0);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activePreviewIndex, setActivePreviewIndex] = useState<number>(0);
   const [isPreviewPlaying, setIsPreviewPlaying] = useState<boolean>(true);
 
   // Refs
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const previewTimerRef = useRef<any>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -106,11 +107,13 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
 
   const handleFileSelected = (file: File) => {
     if (!file.type.startsWith("video/")) {
-      alert("Please select a valid video file (.mp4, .webm, .mov, etc.).");
+      setErrorMsg("Please select a valid video file (.mp4, .webm, .mov, etc.).");
       return;
     }
+    setErrorMsg(null);
     setVideoFile(file);
     setExtractedFrames([]);
+    setExtractProgress(0);
   };
 
   // Toggle Video Play/Pause
@@ -150,98 +153,6 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
     };
   }, [extractedFrames, isPreviewPlaying, frameDurationMs]);
 
-  // Helper function to extract color components from hex
-  const hexToRgb = (hex: string) => {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result
-      ? {
-          r: parseInt(result[1], 16),
-          g: parseInt(result[2], 16),
-          b: parseInt(result[3], 16),
-        }
-      : { r: 0, g: 255, b: 0 };
-  };
-
-  // Process canvas pixels (Chroma/Luma keying, FX, Neon glow, Invert)
-  const applyPixelEffects = (
-    ctx: CanvasRenderingContext2D,
-    width: number,
-    height: number
-  ) => {
-    const imageData = ctx.getImageData(0, 0, width, height);
-    const data = imageData.data;
-
-    const targetRgb = hexToRgb(keyColor);
-    const tol = (keyTolerance / 100) * 255;
-
-    // First pass: Chroma Key & Background Removal
-    for (let i = 0; i < data.length; i += 4) {
-      let r = data[i];
-      let g = data[i + 1];
-      let b = data[i + 2];
-
-      let makeTransparent = false;
-
-      if (bgMode === "black") {
-        // Remove dark pixels below threshold
-        const brightnessVal = (r + g + b) / 3;
-        if (brightnessVal < tol) {
-          makeTransparent = true;
-        }
-      } else if (bgMode === "white") {
-        // Remove light pixels above threshold
-        const brightnessVal = (r + g + b) / 3;
-        if (brightnessVal > 255 - tol) {
-          makeTransparent = true;
-        }
-      } else if (bgMode === "chroma_green") {
-        // Green screen keying
-        if (g > 100 && g > r * 1.2 && g > b * 1.2 && Math.abs(g - 255) < tol + 100) {
-          makeTransparent = true;
-        }
-      } else if (bgMode === "chroma_blue") {
-        // Blue screen keying
-        if (b > 100 && b > r * 1.2 && b > g * 1.2 && Math.abs(b - 255) < tol + 100) {
-          makeTransparent = true;
-        }
-      } else if (bgMode === "custom") {
-        // Custom color distance keying
-        const dist = Math.sqrt(
-          (r - targetRgb.r) ** 2 +
-            (g - targetRgb.g) ** 2 +
-            (b - targetRgb.b) ** 2
-        );
-        if (dist < tol * 1.7) {
-          makeTransparent = true;
-        }
-      }
-
-      if (makeTransparent) {
-        data[i + 3] = 0; // Alpha = 0
-        continue;
-      }
-
-      // Color Invert
-      if (invert) {
-        data[i] = 255 - r;
-        data[i + 1] = 255 - g;
-        data[i + 2] = 255 - b;
-      }
-    }
-
-    ctx.putImageData(imageData, 0, 0);
-
-    // Apply Neon Glow Filter if enabled
-    if (neonGlow) {
-      const glowRgb = hexToRgb(neonColor);
-      ctx.save();
-      ctx.shadowColor = `rgba(${glowRgb.r}, ${glowRgb.g}, ${glowRgb.b}, 0.9)`;
-      ctx.shadowBlur = 6;
-      ctx.drawImage(ctx.canvas, 0, 0);
-      ctx.restore();
-    }
-  };
-
   // Main Core: Video Frame Sampling Engine using videoProcessor service
   const extractVideoFrames = async (
     sTime = startTime,
@@ -251,6 +162,8 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
   ) => {
     if (!videoUrl) return;
     setIsProcessing(true);
+    setExtractProgress(0);
+    setErrorMsg(null);
 
     if (videoRef.current) {
       videoRef.current.pause();
@@ -265,8 +178,8 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
         frameCount: fCount,
         resolution: res,
         frameDurationMs,
-        hotspotX,
-        hotspotY,
+        hotspotX: Math.min(hotspotX, res - 1),
+        hotspotY: Math.min(hotspotY, res - 1),
         bgMode,
         keyColor,
         keyTolerance,
@@ -278,12 +191,14 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
         neonGlow,
         neonColor,
         pixelate,
+        onProgress: (pct) => setExtractProgress(pct),
       });
 
       setExtractedFrames(newFrames);
       setActivePreviewIndex(0);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Frame extraction error:", err);
+      setErrorMsg(err?.message || "Failed to extract frames from this video. Try MP4 (H.264) or WebM.");
     } finally {
       setIsProcessing(false);
     }
@@ -303,15 +218,22 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
 
   const handleFinishAndImport = () => {
     if (extractedFrames.length === 0) {
-      alert("No frames extracted yet. Please upload a video and click Extract Frames!");
+      setErrorMsg("No frames extracted yet. Upload a video and click Process & Extract Frames Now.");
       return;
     }
+
+    const updatedFrames = extractedFrames.map((f) => ({
+      ...f,
+      hotspotX: Math.max(0, Math.min(hotspotX, f.width - 1)),
+      hotspotY: Math.max(0, Math.min(hotspotY, f.height - 1)),
+      durationMs: frameDurationMs,
+    }));
 
     const projName = videoFile
       ? videoFile.name.replace(/\.[^/.]+$/, "") + "_video_cursor"
       : "video_cursor_animation";
 
-    onFramesExtracted(extractedFrames, projName);
+    onFramesExtracted(updatedFrames, projName);
     onClose();
   };
 
@@ -346,6 +268,21 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {/* Inline Error Notice */}
+        {errorMsg && (
+          <div className="mx-6 mt-4 px-4 py-2.5 rounded-xl bg-red-500/15 border border-red-500/35 text-xs text-red-200 flex items-center justify-between gap-3">
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMsg(null)}
+              className="text-red-300 hover:text-white cursor-pointer shrink-0"
+              aria-label="Dismiss error"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -669,7 +606,7 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-3 gap-2.5">
                     <div>
                       <div className="flex justify-between text-[11px] text-[#B8ADA3] mb-1">
                         <span>Brightness</span>
@@ -695,6 +632,20 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
                         max="200"
                         value={contrast}
                         onChange={(e) => setContrast(parseInt(e.target.value))}
+                        className="w-full accent-[#E8793A] cursor-pointer"
+                      />
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-[11px] text-[#B8ADA3] mb-1">
+                        <span>Saturation</span>
+                        <span>{saturation}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="200"
+                        value={saturation}
+                        onChange={(e) => setSaturation(parseInt(e.target.value))}
                         className="w-full accent-[#E8793A] cursor-pointer"
                       />
                     </div>
@@ -742,7 +693,7 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
                   {isProcessing ? (
                     <>
                       <div className="w-4 h-4 border-2 border-[#1C1512] border-t-transparent rounded-full animate-spin"></div>
-                      <span>Extracting Video Frames...</span>
+                      <span>Extracting Video Frames... {extractProgress}%</span>
                     </>
                   ) : (
                     <>
@@ -751,19 +702,73 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
                     </>
                   )}
                 </button>
+
+                {isProcessing && (
+                  <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#E8793A] to-[#FFA873] transition-all duration-150"
+                      style={{ width: `${extractProgress}%` }}
+                    />
+                  </div>
+                )}
+
+                {/* Hotspot quick presets */}
+                <div className="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="text-[#B8ADA3]">Hotspot ({hotspotX}, {hotspotY}):</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => { setHotspotX(0); setHotspotY(0); }}
+                      className={`px-2 py-0.5 rounded border cursor-pointer ${
+                        hotspotX === 0 && hotspotY === 0
+                          ? "bg-[#E8793A] text-[#1C1512] border-[#E8793A] font-bold"
+                          : "bg-black/40 text-[#B8ADA3] border-white/10 hover:text-white"
+                      }`}
+                    >
+                      Top-Left
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const mid = Math.floor(canvasResolution / 2);
+                        setHotspotX(mid);
+                        setHotspotY(mid);
+                      }}
+                      className={`px-2 py-0.5 rounded border cursor-pointer ${
+                        hotspotX === Math.floor(canvasResolution / 2) && hotspotY === Math.floor(canvasResolution / 2)
+                          ? "bg-[#E8793A] text-[#1C1512] border-[#E8793A] font-bold"
+                          : "bg-black/40 text-[#B8ADA3] border-white/10 hover:text-white"
+                      }`}
+                    >
+                      Center
+                    </button>
+                  </div>
+                </div>
               </div>
             )}
 
             {/* Extracted Cursor Frames Live Preview Loop */}
             <div className="flex-1 bg-white/[0.02] p-4 rounded-xl border border-white/10 flex flex-col justify-between space-y-4">
-              <div className="flex items-center justify-between border-b border-white/5 pb-2">
+              <div className="flex items-center justify-between border-b border-white/5 pb-2 gap-2">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Eye className="w-4 h-4 text-[#E8793A]" />
-                  Extracted Cursor Animation Loop ({extractedFrames.length} Frames)
+                  Extracted Cursor Loop ({extractedFrames.length} Frames)
                 </span>
-                <span className="text-[10px] font-mono text-[#E8793A]">
-                  {canvasResolution}x{canvasResolution} px
-                </span>
+                <div className="flex items-center gap-2">
+                  {extractedFrames.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setIsPreviewPlaying((p) => !p)}
+                      className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] font-semibold text-[#F3EDE7] border border-white/10 cursor-pointer flex items-center gap-1"
+                    >
+                      {isPreviewPlaying ? <Pause className="w-2.5 h-2.5" /> : <Play className="w-2.5 h-2.5" />}
+                      <span>{isPreviewPlaying ? "Pause" : "Play"}</span>
+                    </button>
+                  )}
+                  <span className="text-[10px] font-mono text-[#E8793A]">
+                    {canvasResolution}x{canvasResolution} px
+                  </span>
+                </div>
               </div>
 
               {/* Loop Preview Box */}
@@ -779,12 +784,21 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
 
                 {extractedFrames.length > 0 ? (
                   <div className="relative flex flex-col items-center justify-center">
-                    <img
-                      src={extractedFrames[activePreviewIndex]?.dataUrl}
-                      alt={`Frame ${activePreviewIndex}`}
-                      className="w-16 h-16 object-contain image-rendering-pixelated drop-shadow-xl"
-                    />
-                    <div className="absolute top-0 left-0 w-2 h-2 rounded-full bg-[#E8793A] -translate-x-1/2 -translate-y-1/2" title="Hotspot"></div>
+                    <div className="relative w-16 h-16">
+                      <img
+                        src={extractedFrames[activePreviewIndex]?.dataUrl}
+                        alt={`Frame ${activePreviewIndex}`}
+                        className="w-16 h-16 object-contain image-rendering-pixelated drop-shadow-xl"
+                      />
+                      <div
+                        className="absolute w-2.5 h-2.5 rounded-full bg-[#E8793A] border border-white -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+                        style={{
+                          left: `${Math.min(100, (hotspotX / Math.max(1, canvasResolution)) * 100)}%`,
+                          top: `${Math.min(100, (hotspotY / Math.max(1, canvasResolution)) * 100)}%`,
+                        }}
+                        title={`Hotspot (${hotspotX}, ${hotspotY})`}
+                      />
+                    </div>
                     <span className="mt-2 text-[10px] font-mono text-[#B8ADA3]">
                       Frame {activePreviewIndex + 1} / {extractedFrames.length} ({frameDurationMs}ms)
                     </span>

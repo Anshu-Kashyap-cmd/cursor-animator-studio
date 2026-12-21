@@ -1,0 +1,62 @@
+# VERSION.md — Cursor Animator Studio Release History
+
+> **Package Manifest Version (`package.json`):** `1.0.0`
+> **Documentation & Feature Milestone:** `v1.2.0`
+> **Maintainer:** Anshu Kashyap ([https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com))
+> **License:** MIT (100% Free & Open-Source)
+
+---
+
+## Platform Compatibility Matrix
+| Target | Status | Entry / Artifact |
+|---|---|---|
+| **Web Studio (AI Studio)** | Active | `https://cursor-animator-studio.ai.studio` |
+| **GitHub Pages** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` |
+| **PWA (Offline / Installable)** | Active | `public/manifest.json` + `public/sw.js` (`v4`) |
+| **Windows 10/11 (x64 Setup `.EXE`)** | CI Ready | `.github/workflows/build-windows-exe.yml` (`Cursor Animator Studio-Setup-*-x64.exe`) |
+| **Windows 10/11 (x64 Portable `.EXE`)** | CI Ready | `.github/workflows/build-windows-exe.yml` (`Cursor Animator Studio-Portable-*-x64.exe`) |
+
+---
+
+## Milestone `v1.2.0` — 2026-12-21
+### Added
+- Dedicated **Legal, Safety & Docs Center** (`src/pages/LegalCenter.tsx`) covering Privacy Policy, Terms of Service, Disclaimer, Security Policy, DMCA, About & FAQ, and Version Log.
+- Gaming-console branded Windows NSIS installer assets generator (`scripts/windows/generate-installer-assets.mjs` → `build/icon.ico`, `build/installerSidebar.bmp`, `build/installerHeader.bmp`).
+- Custom NSIS branding script (`electron/installer.nsh`) with Author intro, Creator Hub Finish link, and Windows Uninstall metadata.
+- Permanent project continuity documentation: `PROMPT.md`, `AILOG.md`, `UIACK.md`, `VERSION.md`.
+
+### Fixed & Improved
+- **Video-to-Cursor Extractor (`videoProcessor.ts` + `VideoToFramesExtractorModal.tsx`):**
+  - Prevented infinite seek hangs on frame 0 / already-at-target timestamps.
+  - Added 1500ms timeout guard and proper video teardown on error.
+  - Replaced `alert()` popups with clean inline error notices.
+  - Removed dead duplicate `applyPixelEffects` code.
+  - Added real extraction progress bar, Saturation slider, Hotspot presets (Top-Left / Center), accurate preview hotspot dot, and Play/Pause preview loop toggle.
+- Updated `PolicyModal.tsx` wording to accurately reflect Guest Mode + optional Google Sign-In Cloud Sync.
+
+---
+
+## Milestone `v1.1.0` — 2026-12-21
+### Added
+- Electron Desktop Shell (`electron/main.cjs`, `electron/preload.cjs`), `electron-builder.yml`, `scripts/windows/create-dev-cert.ps1`, and `.github/workflows/build-windows-exe.yml`.
+- In-app **Windows .EXE Download Dialog** (`src/components/WindowsDownloadModal.tsx`).
+- SEO / Bot ranking files: `public/robots.txt`, `public/sitemap.xml`, and Schema.org `SoftwareApplication` JSON-LD in `index.html`.
+- Guest Export Mode + Firebase Storage Cloud Pipeline (`src/db/cloudPipeline.ts`).
+- Windows 1-Click `.INF` Auto-Installer `.ZIP` export (`src/engine/infGenerator.ts`).
+- Interactive Live Playground (`src/components/LivePlayground.tsx`).
+- Community Gallery & Project Forking (`src/pages/CommunityGallery.tsx`, `src/db/community.ts`).
+- Hero Typing Effect (`src/components/TypingHeroText.tsx`).
+
+### Security & Performance
+- Removed hardcoded fallback Groq API key from `server.ts`.
+- Removed plaintext developer passcode bypass from `src/lib/devMode.ts`.
+- Hardened and deployed `firestore.rules`.
+- Added Vite `manualChunks` code-splitting and dual `base` path (Web vs. Electron).
+
+---
+
+## Milestone `v1.0.0` — Initial Release
+- Static `.CUR` and animated `.ANI` client-side binary compiler.
+- Timeline editor, procedural cursor effects, and chroma-key video extractor.
+- PWA manifest, icons, Network-First service worker (`cursor-animator-studio-v4`), and GitHub Pages Actions workflow.
+- Responsive Creator Banner (`src/components/CreatorBanner.tsx`).

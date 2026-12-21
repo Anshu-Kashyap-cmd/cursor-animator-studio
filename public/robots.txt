@@ -1,0 +1,7 @@
+# Robots.txt for Cursor Animator Studio
+User-agent: *
+Allow: /
+
+# Sitemaps for primary and GitHub Pages deployments
+Sitemap: https://cursor-animator-studio.ai.studio/sitemap.xml
+Sitemap: https://anshu-kashyap-cmd.github.io/cursor-animator-studio/sitemap.xml

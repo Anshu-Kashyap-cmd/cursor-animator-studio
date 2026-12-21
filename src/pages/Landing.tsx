@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { MousePointer, Images, LayoutGrid, Settings, FileCode, Trash2, Edit3, FolderHeart, Sparkles, Video, Film, PlusCircle, LogIn, LogOut, User as UserIcon, Globe } from "lucide-react";
+import { MousePointer, Images, LayoutGrid, Settings, FileCode, Trash2, Edit3, FolderHeart, Sparkles, Video, Film, PlusCircle, LogIn, LogOut, User as UserIcon, Globe, Monitor } from "lucide-react";
 import { UploadZone } from "../components/UploadZone.tsx";
 import { GlassPanel } from "../components/GlassPanel.tsx";
 import { VideoToFramesExtractorModal } from "../components/VideoToFramesExtractorModal.tsx";
@@ -7,6 +7,7 @@ import { CreatorBanner } from "../components/CreatorBanner.tsx";
 import { PolicyModal, PolicyTab } from "../components/PolicyModal.tsx";
 import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
 import { TypingHeroText } from "../components/TypingHeroText.tsx";
+import { WindowsDownloadModal } from "../components/WindowsDownloadModal.tsx";
 import { CursorFrame } from "../engine/curParser.ts";
 import { ProjectData } from "../types.ts";
 import { loadProjectsFromDb, deleteProjectFromDb } from "../db/projects.ts";
@@ -17,7 +18,10 @@ interface LandingProps {
   onLogout?: () => void;
   onSelectProject: (project: ProjectData) => void;
   onCreateProjectFromFrames: (frames: CursorFrame[], name: string, mode: "auto" | "manual") => void;
-  onNavigateTo: (page: "landing" | "editor" | "dashboard" | "settings" | "gallery") => void;
+  onNavigateTo: (
+    page: "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal",
+    section?: "privacy" | "terms" | "disclaimer" | "security" | "dmca" | "about" | "changelog"
+  ) => void;
 }
 
 export const Landing: React.FC<LandingProps> = ({
@@ -39,6 +43,9 @@ export const Landing: React.FC<LandingProps> = ({
   // Policy Modal state
   const [isPolicyModalOpen, setIsPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("privacy");
+
+  // Windows .EXE Download Modal state
+  const [isWindowsModalOpen, setIsWindowsModalOpen] = useState(false);
 
   // In-app delete confirmation modal state
   const [pendingDeleteProject, setPendingDeleteProject] = useState<{ id: string; name: string } | null>(null);
@@ -94,8 +101,8 @@ export const Landing: React.FC<LandingProps> = ({
   return (
     <div className="min-h-screen flex flex-col justify-between py-8 px-4 text-[#F3EDE7]">
       {/* Header bar */}
-      <header className="max-w-6xl mx-auto w-full flex items-center justify-between mb-8">
-        <div className="flex items-center space-x-3">
+      <header className="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-3 mb-8">
+        <div className="flex items-center space-x-3 shrink-0">
           <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2A1810] via-[#1C1512] to-[#2E1838] flex items-center justify-center shadow-lg shadow-[#E8793A]/20 border border-[#E8793A]/40 overflow-hidden shrink-0">
             <img src="./logo.png" alt="Cursor Animator Studio Logo" className="w-full h-full object-contain p-1" />
           </div>
@@ -104,7 +111,7 @@ export const Landing: React.FC<LandingProps> = ({
           </span>
         </div>
 
-        <div className="flex items-center space-x-2 sm:space-x-3">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <a
             href="https://cursor-animator-studio.ai.studio"
             target="_blank"
@@ -117,6 +124,16 @@ export const Landing: React.FC<LandingProps> = ({
           </a>
 
           <PWAInstallButton />
+
+          <button
+            type="button"
+            onClick={() => setIsWindowsModalOpen(true)}
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-xs font-bold text-sky-300 border border-sky-500/35 transition-all cursor-pointer whitespace-nowrap"
+            title="Download Windows Desktop Installer (.EXE)"
+          >
+            <Monitor className="w-3.5 h-3.5" />
+            <span>Windows .EXE</span>
+          </button>
 
           <button
             onClick={() => onNavigateTo("gallery")}
@@ -390,36 +407,62 @@ export const Landing: React.FC<LandingProps> = ({
         </div>
 
         {/* Security & Legal Links */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 pt-2 border-t border-white/5 text-[11px] text-[#B8ADA3]">
-          <span className="text-neutral-500 font-mono uppercase tracking-wider text-[10px]">Legal & Security:</span>
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3.5 gap-y-2 pt-2 border-t border-white/5 text-[11px] text-[#B8ADA3]">
+          <span className="text-neutral-500 font-mono uppercase tracking-wider text-[10px]">Legal &amp; Docs:</span>
           <button
-            onClick={() => {
-              setPolicyModalTab("privacy");
-              setIsPolicyModalOpen(true);
-            }}
-            className="hover:text-[#FFA873] transition-colors cursor-pointer flex items-center gap-1"
+            type="button"
+            onClick={() => onNavigateTo("legal", "privacy")}
+            className="hover:text-[#FFA873] transition-colors cursor-pointer"
           >
-            <span>🔒 Privacy Policy</span>
+            Privacy Policy
           </button>
           <span className="text-white/10">•</span>
           <button
-            onClick={() => {
-              setPolicyModalTab("security");
-              setIsPolicyModalOpen(true);
-            }}
-            className="hover:text-[#FFA873] transition-colors cursor-pointer flex items-center gap-1"
+            type="button"
+            onClick={() => onNavigateTo("legal", "terms")}
+            className="hover:text-[#FFA873] transition-colors cursor-pointer"
           >
-            <span>🛡️ Security Architecture</span>
+            Terms of Service
           </button>
           <span className="text-white/10">•</span>
           <button
-            onClick={() => {
-              setPolicyModalTab("disclaimer");
-              setIsPolicyModalOpen(true);
-            }}
-            className="hover:text-[#FFA873] transition-colors cursor-pointer flex items-center gap-1"
+            type="button"
+            onClick={() => onNavigateTo("legal", "security")}
+            className="hover:text-[#FFA873] transition-colors cursor-pointer"
           >
-            <span>⚖️ Disclaimer & Terms</span>
+            Security Policy
+          </button>
+          <span className="text-white/10">•</span>
+          <button
+            type="button"
+            onClick={() => onNavigateTo("legal", "disclaimer")}
+            className="hover:text-[#FFA873] transition-colors cursor-pointer"
+          >
+            Disclaimer
+          </button>
+          <span className="text-white/10">•</span>
+          <button
+            type="button"
+            onClick={() => onNavigateTo("legal", "dmca")}
+            className="hover:text-[#FFA873] transition-colors cursor-pointer"
+          >
+            DMCA
+          </button>
+          <span className="text-white/10">•</span>
+          <button
+            type="button"
+            onClick={() => onNavigateTo("legal", "about")}
+            className="hover:text-[#FFA873] transition-colors cursor-pointer"
+          >
+            About &amp; FAQ
+          </button>
+          <span className="text-white/10">•</span>
+          <button
+            type="button"
+            onClick={() => onNavigateTo("legal", "changelog")}
+            className="hover:text-[#FFA873] transition-colors cursor-pointer"
+          >
+            Version Log
           </button>
         </div>
       </footer>
@@ -429,6 +472,12 @@ export const Landing: React.FC<LandingProps> = ({
         isOpen={isPolicyModalOpen}
         onClose={() => setIsPolicyModalOpen(false)}
         initialTab={policyModalTab}
+      />
+
+      {/* Windows .EXE Download Modal */}
+      <WindowsDownloadModal
+        isOpen={isWindowsModalOpen}
+        onClose={() => setIsWindowsModalOpen(false)}
       />
 
       {/* In-App Delete Confirmation Modal */}

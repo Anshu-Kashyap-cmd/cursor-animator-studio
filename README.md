@@ -253,10 +253,17 @@ If you find **Cursor Animator Studio** useful for your projects, animations, or 
 
 ---
 
+## 💻 Windows Desktop Installer (.EXE) & Code Signing Policy
+
+Download the latest Windows 10/11 (x64) Setup & Portable installers from **[GitHub Releases](https://github.com/anshu-kashyap-cmd/cursor-animator-studio/releases/latest)** (each release includes `SHA256SUMS.txt` for integrity verification).
+
+> **Code Signing Policy:** Free code signing provided by **[SignPath.io](https://signpath.io/)**, certificate by **[SignPath Foundation](https://signpath.org/)** *(Open Source MIT license program — CI workflow ready in `.github/workflows/build-windows-exe.yml`)*.
+
+---
+
 ## 📄 License & Credits
 
 - **Architect & Lead Developer:** **Anshu Kashyap**
 - **Official Hub:** **[aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**
 - Built with ❤️ using React 19, TypeScript, and Tailwind CSS.
 - Free for personal and commercial cursor creation.
-

@@ -1,0 +1,52 @@
+appId: com.anshukashyap.cursoranimatorstudio
+productName: Cursor Animator Studio
+copyright: Copyright © 2026 Anshu Kashyap (https://aicreation2026.blogspot.com)
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - '!dist/server.cjs'
+  - '!dist/server.cjs.map'
+  - electron/**/*
+  - LICENSE
+  - package.json
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: build/icon.ico
+  publisherName: Anshu Kashyap
+  verifyUpdateCodeSignature: false
+  artifactName: '${productName}-Setup-${version}-${arch}.${ext}'
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Cursor Animator Studio
+  license: LICENSE
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/installerSidebar.bmp
+  installerHeader: build/installerHeader.bmp
+  include: electron/installer.nsh
+  deleteAppDataOnUninstall: false
+  uninstallDisplayName: Cursor Animator Studio (by Anshu Kashyap)
+  runAfterFinish: true
+
+portable:
+  artifactName: '${productName}-Portable-${version}-${arch}.${ext}'
+  icon: build/icon.ico

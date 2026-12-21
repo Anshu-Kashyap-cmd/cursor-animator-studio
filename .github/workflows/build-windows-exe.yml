@@ -1,0 +1,108 @@
+name: Build Windows Installer (.EXE)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production web bundle for desktop
+        env:
+          VITE_DESKTOP_BUILD: 'true'
+        run: npx vite build
+
+      - name: Generate Windows installer branding assets
+        run: node scripts/windows/generate-installer-assets.mjs
+
+      - name: Install Electron packager tools
+        run: npm install --no-save electron electron-builder
+
+      - name: Build Windows Setup & Portable .EXE
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: npx electron-builder --win --x64 --config electron-builder.yml --publish never
+
+      - name: Check optional SignPath configuration
+        id: check-signpath
+        shell: pwsh
+        env:
+          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+          SIGNPATH_ORG_ID: ${{ vars.SIGNPATH_ORG_ID }}
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN) -and -not [string]::IsNullOrWhiteSpace($env:SIGNPATH_ORG_ID)) {
+            "enabled=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            "enabled=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Upload unsigned Windows .EXE artifact (for SignPath)
+        id: upload-unsigned
+        if: steps.check-signpath.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cursor-Animator-Studio-Unsigned-x64
+          path: release/*.exe
+
+      - name: Sign Windows .EXE with SignPath Foundation (Free OSS)
+        if: steps.check-signpath.outputs.enabled == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'cursor-animator-studio' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ./signed-release
+
+      - name: Replace release binaries with SignPath-signed .EXE files
+        if: steps.check-signpath.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          if (Test-Path ./signed-release) {
+            Copy-Item -Path ./signed-release/*.exe -Destination ./release/ -Force
+          }
+
+      - name: Generate SHA-256 checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path release -Filter "*.exe" | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+            "$hash  $($_.Name)"
+          } | Out-File -FilePath release\SHA256SUMS.txt -Encoding utf8
+
+      - name: Upload final Windows .EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cursor-Animator-Studio-Windows-x64
+          path: |
+            release/*.exe
+            release/SHA256SUMS.txt
+
+      - name: Attach .EXE to GitHub Release (on v* tags)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*.exe
+            release/SHA256SUMS.txt

@@ -208,13 +208,19 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
     video.muted = true;
     video.playsInline = true;
 
+    const cleanupVideo = () => {
+      video.src = "";
+      video.load();
+    };
+
     video.addEventListener("loadedmetadata", async () => {
       try {
-        const vDuration = video.duration || 1;
+        const vDuration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1;
         const actualEndTime = endTime !== undefined ? Math.min(endTime, vDuration) : Math.min(3, vDuration);
-        const actualStartTime = Math.max(0, Math.min(startTime, actualEndTime - 0.05));
-        const totalDuration = Math.max(0.1, actualEndTime - actualStartTime);
-        const timeStep = totalDuration / Math.max(1, frameCount);
+        const actualStartTime = Math.max(0, Math.min(startTime, Math.max(0, actualEndTime - 0.05)));
+        const totalDuration = Math.max(0.05, actualEndTime - actualStartTime);
+        const safeCount = Math.max(1, Math.min(64, frameCount));
+        const timeStep = safeCount === 1 ? 0 : totalDuration / safeCount;
 
         const canvas = document.createElement("canvas");
         canvas.width = resolution;
@@ -222,23 +228,40 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
 
         if (!ctx) {
+          cleanupVideo();
           reject(new Error("Failed to get 2D canvas context"));
           return;
         }
 
         const extractedFrames: CursorFrame[] = [];
 
-        for (let i = 0; i < frameCount; i++) {
-          const targetTime = actualStartTime + i * timeStep;
+        for (let i = 0; i < safeCount; i++) {
+          const targetTime = Math.min(
+            Math.max(0, actualStartTime + i * timeStep),
+            Math.max(0, vDuration - 0.01)
+          );
 
-          // Seek video to exact frame
+          // Seek safely with already-at-position guard + timeout fallback
           await new Promise<void>((seekResolve) => {
-            const onSeeked = () => {
-              video.removeEventListener("seeked", onSeeked);
+            if (video.readyState >= 2 && Math.abs(video.currentTime - targetTime) < 0.002) {
+              seekResolve();
+              return;
+            }
+            let settled = false;
+            const finish = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              video.removeEventListener("seeked", finish);
               seekResolve();
             };
-            video.addEventListener("seeked", onSeeked);
-            video.currentTime = Math.min(targetTime, vDuration - 0.01);
+            const timer = setTimeout(finish, 1500);
+            video.addEventListener("seeked", finish);
+            try {
+              video.currentTime = targetTime;
+            } catch {
+              finish();
+            }
           });
 
           // Clear canvas
@@ -288,31 +311,30 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
           extractedFrames.push({
             width: resolution,
             height: resolution,
-            hotspotX: Math.min(hotspotX, resolution - 1),
-            hotspotY: Math.min(hotspotY, resolution - 1),
+            hotspotX: Math.max(0, Math.min(hotspotX, resolution - 1)),
+            hotspotY: Math.max(0, Math.min(hotspotY, resolution - 1)),
             imageData: imgData,
             dataUrl: dataUrl,
             durationMs: frameDurationMs,
           });
 
           if (onProgress) {
-            const progress = Math.round(((i + 1) / frameCount) * 100);
-            onProgress(progress, i + 1, frameCount);
+            const progress = Math.round(((i + 1) / safeCount) * 100);
+            onProgress(progress, i + 1, safeCount);
           }
         }
 
-        // Cleanup video src
-        video.src = "";
-        video.load();
-
+        cleanupVideo();
         resolve(extractedFrames);
       } catch (err) {
+        cleanupVideo();
         reject(err);
       }
     });
 
-    video.addEventListener("error", (e) => {
-      reject(new Error("Error playing or decoding video file."));
+    video.addEventListener("error", () => {
+      cleanupVideo();
+      reject(new Error("Error decoding video file. Try MP4 (H.264) or WebM format."));
     });
 
     video.src = videoUrl;

@@ -1,0 +1,77 @@
+# AILOG.md — Cursor Animator Studio Engineering & Change Log
+
+> **Purpose:** Chronological engineering log recording every change, bug fix, security update, and architecture decision.
+> **Maintenance Rule:** Whenever any new prompt is implemented, **append a new dated entry** summarizing files changed, bugs fixed, security impact, and build verification status.
+
+---
+
+## [2026-12-21] — Entry 05: Legal Center, Branded Gaming Installer, Video Extractor Audit & Continuity Docs
+- **Files Added:**
+  - `src/pages/LegalCenter.tsx` — Dedicated 7-section Legal, Safety & Docs Center (Privacy Policy, Terms of Service, Legal Disclaimer, Security Policy, DMCA & Community, About & Support FAQ, Version & Docs Log).
+  - `scripts/windows/generate-installer-assets.mjs` — Zero-dependency Node script generating `build/icon.ico`, `build/installerSidebar.bmp` (164×314), and `build/installerHeader.bmp` (150×57) with dark gaming-console styling and neon amber/violet cursor emblem.
+  - `electron/installer.nsh` — Custom NSIS wizard branding with Welcome intro (Author: Anshu Kashyap, `https://aicreation2026.blogspot.com`, Free MIT License), Finish page link, and Windows Add/Remove Programs publisher metadata.
+  - `PROMPT.md`, `AILOG.md`, `UIACK.md`, `VERSION.md` — Permanent project continuity logs.
+- **Files Updated:**
+  - `src/App.tsx` — Added `"legal"` page route and `legalSection` state.
+  - `src/pages/Landing.tsx` — Updated footer with direct links to all 7 Legal & Docs Center sections.
+  - `src/components/PolicyModal.tsx` — Fixed stale copy ("Google Authentication Required") to accurately document Guest Export Mode + optional Google Cloud Sync; fixed section numbering (`4. Responsible Vulnerability Disclosure`).
+  - `electron-builder.yml` — Wired `buildResources: build`, custom `.ico`, sidebar/header `.bmp` graphics, `include: electron/installer.nsh`, and `runAfterFinish: true`.
+  - `.github/workflows/build-windows-exe.yml` — Runs `node scripts/windows/generate-installer-assets.mjs` prior to packaging `.exe`.
+  - `src/services/videoProcessor.ts` — Fixed potential infinite hang when `video.currentTime` already equals `targetTime`; added 1500ms `seeked` timeout fallback, `frameCount` clamping (`1..64`), and safe `cleanupVideo()` teardown on error.
+  - `src/components/VideoToFramesExtractorModal.tsx` — Replaced native `alert()` dialogs with inline error banner; removed dead duplicate `applyPixelEffects` code; wired live `onProgress` progress bar; added Saturation slider; added Hotspot quick presets (Top-Left / Center) with accurate marker positioning; added Play/Pause toggle for extracted frame preview loop.
+- **SmartScreen Honesty Note:** No script can bypass Windows SmartScreen on an unsigned `.exe`. Trusted public distribution requires signing with an OV/EV Code Signing Certificate (DigiCert, Sectigo, SSL.com, or Azure Trusted Signing) via GitHub Secrets (`WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`).
+- **Verification:** Passed `node scripts/windows/generate-installer-assets.mjs`, `npm run build` (`vite build` + server bundle), and `tsc --noEmit`.
+
+---
+
+## [2026-12-21] — Entry 04: Windows `.EXE` Packaging Setup & SEO Suite
+- **Files Added:**
+  - `electron/main.cjs` & `electron/preload.cjs` — Hardened Electron desktop shell (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, single-instance lock, safe external links & isolated OAuth popups).
+  - `electron-builder.yml` — NSIS Setup `.exe` (custom directory selector, MIT license screen, shortcuts) & Portable `.exe` config.
+  - `scripts/windows/create-dev-cert.ps1` — Local self-signed test `.pfx` certificate helper (secrets never committed).
+  - `.github/workflows/build-windows-exe.yml` — Windows runner CI workflow producing `.exe` installers + `SHA256SUMS.txt`.
+  - `src/components/WindowsDownloadModal.tsx` — In-app Windows download modal with MIT license, install path, publisher, checksum & release link.
+  - `public/robots.txt`, `public/sitemap.xml` — Search engine crawler directives and sitemaps.
+- **Files Updated:**
+  - `vite.config.ts` — Dual `base` (`./` for `VITE_DESKTOP_BUILD=true`, `/cursor-animator-studio/` for GitHub Pages) + `manualChunks` code-splitting (`vendor-firebase`, `vendor-media`, `vendor-ui`, `vendor-react`) resolving the 1.6 MB chunk warning.
+  - `index.html` — Added `robots` meta, `og:site_name`, and Schema.org `SoftwareApplication` JSON-LD.
+  - `src/pages/Landing.tsx` — Added **Windows .EXE** button with responsive wrapped header.
+- **Logs Explained:** Confirmed `0.0.0.0` / `localhost:3000` is the container bind address (NOT user's private IP). Confirmed preview WebSocket warning is harmless (HMR disabled in preview sandbox).
+
+---
+
+## [Earlier Session] — Entry 03: 4 Production Upgrades & Security Hardening
+- **Security Hardening:**
+  - Removed hardcoded fallback Groq API key from `server.ts` (reads strictly from `process.env.GROQ_API_KEY`).
+  - Removed plaintext `DEV_PASSCODE` from `src/lib/devMode.ts`; gated developer mode strictly on `user.emailVerified === true && user.email === "mehraansh023@gmail.com"`.
+  - Hardened and deployed `firestore.rules` + updated `firebase-blueprint.json` for `users`, `projects`, `export_history`, `community_cursors`, and `votes`.
+  - Replaced native `confirm()` delete dialog in `Landing.tsx` with an in-app confirmation modal.
+- **4 Core Features:**
+  1. Guest Mode unlocked + Firebase Storage upload pipeline (`src/db/cloudPipeline.ts`, `src/db/projects.ts` with 1MB protection & IndexedDB fallback).
+  2. Windows 1-Click `.INF` Auto-Installer `.ZIP` export (`src/engine/infGenerator.ts`, wired into `ExportModal.tsx` & `Editor.tsx`).
+  3. Interactive Live Playground (`src/components/LivePlayground.tsx` mounted in `Editor.tsx`).
+  4. Community Gallery & Project Forking (`src/db/community.ts`, `src/pages/CommunityGallery.tsx` with pagination & atomic transaction upvotes).
+
+---
+
+## [Earlier Session] — Entry 02: Creator Card Fix & Hero Typing Effect
+- Fixed horizontal clipping on `src/components/CreatorBanner.tsx` using `flex-wrap`, `min-w-0`, `max-w-full`, and tighter padding.
+- Added `src/components/TypingHeroText.tsx` with animated typing effect, blinking amber caret, and `prefers-reduced-motion` support.
+
+---
+
+## [Earlier Session] — Entry 01: GitHub Pages & PWA Service Worker Stabilization
+- Configured `.github/workflows/deploy.yml` with `npm ci` → `npm run build` → `upload-pages-artifact@v3` (`path: ./dist`).
+- Moved static PWA files into `public/` and switched references in `index.html` / manifest to `./` relative paths.
+- Upgraded `public/sw.js` (`cursor-animator-studio-v4`) to Network-First navigation fetching, `self.skipWaiting()`, `clients.claim()`, and old cache pruning.
+
+## [2026-12-21] — Entry 06: SignPath Foundation OSS Code Signing Integration
+- **Files Updated:**
+  - `.github/workflows/build-windows-exe.yml` — Added optional `signpath/github-action-submit-signing-request@v3` signing pipeline guarded by `check-signpath` (`SIGNPATH_API_TOKEN` secret + `SIGNPATH_ORG_ID` variable). Replaces `release/*.exe` with signed artifacts before generating `SHA256SUMS.txt`. Safely builds unsigned artifacts if SignPath secrets are not yet configured, and still supports `.pfx` signing via `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD`.
+- **Notes:** Provided step-by-step instructions for SignPath Foundation setup and clarified where to place `GROQ_API_KEY` safely (Secrets UI vs. local `.env` beside `package.json`).
+
+## [2026-12-21] — Entry 07: SignPath Foundation Attribution Added
+- **Files Updated:**
+  - `src/components/WindowsDownloadModal.tsx` — Added required attribution ("Free code signing provided by SignPath.io, certificate by SignPath Foundation").
+  - `README.md` — Added Windows Desktop Installer (.EXE) download section with SignPath Foundation attribution and GitHub Releases link.
+- **Guidance:** Provided copy-paste answers for every field shown in the SignPath Foundation application form screenshots.
