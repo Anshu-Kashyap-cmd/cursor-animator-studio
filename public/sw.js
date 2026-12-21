@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cursor-animator-studio-v3';
+const CACHE_NAME = 'cursor-animator-studio-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -20,9 +20,15 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.allSettled(
-        ASSETS_TO_CACHE.map((url) =>
-          cache.add(url).catch((err) => console.warn(`Failed to pre-cache asset ${url}:`, err))
-        )
+        ASSETS_TO_CACHE.map((url) => {
+          const req =
+            url === './' || url === './index.html'
+              ? new Request(url, { cache: 'reload' })
+              : url;
+          return cache
+            .add(req)
+            .catch((err) => console.warn(`Failed to pre-cache asset ${url}:`, err));
+        })
       );
     }).then(() => self.skipWaiting())
   );
@@ -36,6 +42,7 @@ self.addEventListener('activate', (event) => {
           if (cache !== CACHE_NAME) {
             return caches.delete(cache);
           }
+          return undefined;
         })
       );
     }).then(() => self.clients.claim())
@@ -53,33 +60,61 @@ self.addEventListener('fetch', (event) => {
     url.pathname.includes('/@') ||
     url.pathname.includes('hmr') ||
     url.pathname.includes('vite') ||
+    url.pathname.endsWith('/sw.js') ||
     url.hostname !== self.location.hostname
   ) {
     return;
   }
 
+  const isNavigationRequest =
+    event.request.mode === 'navigate' ||
+    event.request.destination === 'document' ||
+    url.pathname.endsWith('/index.html');
+
+  // Network-First for HTML / navigation requests so new deployments never serve stale asset hashes
+  if (isNavigationRequest) {
+    event.respondWith(
+      fetch(event.request.url, { cache: 'no-store' })
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const responseToCache = response.clone();
+            const indexCopy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+              cache.put('./index.html', indexCopy);
+            });
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(event.request).then((cachedPage) =>
+            cachedPage || caches.match('./index.html')
+          )
+        )
+    );
+    return;
+  }
+
+  // Cache-First for static assets (hashed JS/CSS bundles, icons, images)
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
         return cachedResponse;
       }
-      return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
+      return fetch(event.request)
+        .then((response) => {
+          if (!response || response.status !== 200 || response.type !== 'basic') {
+            return response;
+          }
+
+          const responseToCache = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+
           return response;
-        }
-
-        const responseToCache = response.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
-
-        return response;
-      }).catch(() => {
-        if (event.request.mode === 'navigate') {
-          return caches.match('./index.html');
-        }
-        return cachedResponse;
-      });
+        })
+        .catch(() => Response.error());
     })
   );
 });
