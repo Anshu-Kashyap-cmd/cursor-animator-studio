@@ -4,7 +4,7 @@
 **Cursor Animator Studio** aims to protect user data and reduce security risk through client-side processing, least-privilege CI, dependency updates, and responsible disclosure. No software or review can guarantee the absence of all vulnerabilities.
 
 Project Maintainer & Lead Developer: **Anshu Kashyap**  
-Live Web Application: [https://cursor-animator-studio.ai.studio](https://cursor-animator-studio.ai.studio)  
+Live Web Application: [https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)  
 Official Website & Portal: [aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)  
 
 ---

@@ -1,6 +1,6 @@
 # 🖱️ Cursor Animator Studio (.CUR / .ANI Creator & Video Processor)
 
-[![Live Web App](https://img.shields.io/badge/Live%20Web%20App-cursor--animator--studio.ai.studio-success?style=for-the-badge&logo=googlechrome&logoColor=white)](https://cursor-animator-studio.ai.studio)
+[![Live Web App](https://img.shields.io/badge/Live%20Web%20App-anshu--kashyap--cmd.github.io-success?style=for-the-badge&logo=googlechrome&logoColor=white)](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Support%20Project-FF69B4?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://aicreation2026.blogspot.com)
 [![Creator](https://img.shields.io/badge/Created%20By-Anshu%20Kashyap-FFA873?style=for-the-badge&logo=codeforces&logoColor=white)](https://aicreation2026.blogspot.com)
 [![Website](https://img.shields.io/badge/Official%20Hub-aicreation2026.blogspot.com-E8793A?style=for-the-badge&logo=blogger&logoColor=white)](https://aicreation2026.blogspot.com)
@@ -16,7 +16,7 @@
 
 ---
 
-### 🚀 **Live Web Application:** **[https://cursor-animator-studio.ai.studio](https://cursor-animator-studio.ai.studio)**
+### 🚀 **Live Web Application:** **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**
 ### 👑 **Author & Creator:** **[Anshu Kashyap](https://aicreation2026.blogspot.com)**
 ### 🌐 **Official Website:** **[https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**
 
@@ -24,7 +24,7 @@
 
 > **Cursor Animator Studio** is an all-in-one, professional web workstation created by **Anshu Kashyap** for designing, animating, converting, and exporting high-fidelity Windows Animated Cursors (`.ani`), Static Cursors (`.cur`), Animated GIFs, and Spritesheets. Featuring client-side hardware-accelerated **Video-to-Frames Extraction**, custom visual effects, timeline tweening, chroma key background removal, and Google Firebase cloud project synchronization.
 >
-> 🌐 **Try it Live Online:** Run the application directly in your browser at **[https://cursor-animator-studio.ai.studio](https://cursor-animator-studio.ai.studio)** (Google Login Required for workspace & project storage). Official portal & updates: **[aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**.
+> 🌐 **Try it Live Online:** Run the application directly in your browser at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)** (Guest Export Mode or optional Google Login for Cloud Sync). Official portal & updates: **[aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**.
 
 ---
 
@@ -246,12 +246,12 @@ Export your creations in multiple industry-standard formats:
 | Attribute | Details |
 |---|---|
 | **Author / Creator** | **Anshu Kashyap** |
-| **Live Web Application** | **[https://cursor-animator-studio.ai.studio](https://cursor-animator-studio.ai.studio)** (Google Login Required) |
+| **Live Web Application** | **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)** |
 | **Official Website & Portal** | **[aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)** |
 | **Direct Portal URL** | `https://aicreation2026.blogspot.com` |
 | **Specialization** | AI Tools, Digital Studios, Software Design & Graphic Utilities |
 
-> **🚀 Try Online**: Access the full live web application directly at **[https://cursor-animator-studio.ai.studio](https://cursor-animator-studio.ai.studio)**. Sign in with your Google account to create, animate, and sync your cursors.  
+> **🚀 Try Online**: Access the full live web application directly at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**. Export locally in Guest Mode or sign in with your Google account to sync your cursors across devices.  
 > **Connect & Explore**: For exclusive software releases, custom cursor packs, animated templates, and technical tutorials, visit the official portal at **[https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**.
 
 ---

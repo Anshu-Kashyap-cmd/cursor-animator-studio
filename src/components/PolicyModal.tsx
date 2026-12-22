@@ -117,7 +117,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
                   <ShieldCheck className="w-4 h-4" /> Privacy & Secure Authentication Guarantee
                 </p>
                 <p className="text-xs text-[#D6CAC0] mt-1">
-                  Cursor Animator Studio (<a href="https://cursor-animator-studio.ai.studio" target="_blank" rel="noopener noreferrer" className="text-[#FFA873] underline font-bold">cursor-animator-studio.ai.studio</a>) uses Google Authentication to securely preserve your animated cursor projects. We never sell, track, or share your personal data.
+                  Cursor Animator Studio (<a href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/" target="_blank" rel="noopener noreferrer" className="text-[#FFA873] underline font-bold break-all">anshu-kashyap-cmd.github.io/cursor-animator-studio/</a>) uses Google Authentication to securely preserve your animated cursor projects. We never sell, track, or share your personal data.
                 </p>
               </div>
 
@@ -159,7 +159,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
                   <Lock className="w-4 h-4" /> Multi-Layer Security Architecture
                 </p>
                 <p className="text-xs text-[#D6CAC0] mt-1">
-                  Secured with Google OAuth 2.0 authentication, Firestore document rules, client-side sandboxing, and binary chunk sanitization. Live at <span className="font-mono text-[#FFA873]">cursor-animator-studio.ai.studio</span>.
+                  Secured with Google OAuth 2.0 authentication, Firestore document rules, client-side sandboxing, and binary chunk sanitization. Live at <span className="font-mono text-[#FFA873] break-all">anshu-kashyap-cmd.github.io/cursor-animator-studio/</span>.
                 </p>
               </div>
 

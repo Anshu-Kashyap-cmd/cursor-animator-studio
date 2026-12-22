@@ -113,14 +113,14 @@ export const Landing: React.FC<LandingProps> = ({
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           <a
-            href="https://cursor-animator-studio.ai.studio"
+            href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-[11px] border border-emerald-500/30 transition-all"
             title="Live Production Web App"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>cursor-animator-studio.ai.studio</span>
+            <span>anshu-kashyap-cmd.github.io</span>
           </a>
 
           <PWAInstallButton />

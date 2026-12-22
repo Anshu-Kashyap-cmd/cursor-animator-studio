@@ -96,3 +96,12 @@
 ## Prompt 20 — Fix Missing Logo in Installed Windows App
 - Reported that the installed v1.1.4 app showed broken/missing logos in its header and hero area.
 - Requested fixing the packaged app, bumping its version, and publishing a new Windows installer.
+
+## Prompt 21 — Replace Remaining AI Studio URLs After GitHub Sync
+- Confirmed GitHub Copilot changes synced into AI Studio workspace and asked to update the 4 remaining files (`public/sitemap.xml`, `.github/workflows/build-windows-exe.yml`, `electron/installer.nsh`, `electron/firstLaunchDialog.cjs`) to use `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/`.
+- Asked how two-way syncing works between AI Studio and GitHub going forward.
+
+## Prompt 22 — Verify Release Tag & Google Sign-In Inside Installed Windows `.EXE`
+- Asked whether to push/sync now with a version tag and verify whether Google Sign-In works cleanly inside the installed Windows desktop app using the existing Firebase/website URLs.
+
+

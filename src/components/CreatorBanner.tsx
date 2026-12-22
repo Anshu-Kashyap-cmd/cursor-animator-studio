@@ -10,8 +10,8 @@ export const CreatorBanner: React.FC<CreatorBannerProps> = ({ variant = "full" }
   const [copied, setCopied] = useState(false);
   const portalUrl = "https://aicreation2026.blogspot.com";
   const displayUrl = "aicreation2026.blogspot.com";
-  const liveAppUrl = "https://cursor-animator-studio.ai.studio";
-  const displayLiveApp = "cursor-animator-studio.ai.studio";
+  const liveAppUrl = "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/";
+  const displayLiveApp = "anshu-kashyap-cmd.github.io";
   const creatorName = "Anshu Kashyap";
 
   const handleCopy = (e: React.MouseEvent) => {
@@ -187,7 +187,7 @@ export const CreatorBanner: React.FC<CreatorBannerProps> = ({ variant = "full" }
         <div className="relative z-10 mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row flex-wrap items-center justify-between text-[11px] text-[#B8ADA3] gap-2 min-w-0 max-w-full">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 min-w-0 max-w-full text-center sm:text-left">
             <span className="w-2 h-2 rounded-full bg-[#7FBF8E] animate-ping flex-shrink-0" />
-            <span className="font-semibold text-[#F3EDE7] break-all sm:break-normal">Live App: https://cursor-animator-studio.ai.studio</span>
+            <span className="font-semibold text-[#F3EDE7] break-all sm:break-normal">Live App: https://anshu-kashyap-cmd.github.io/cursor-animator-studio/</span>
             <span className="hidden sm:inline">•</span>
             <span>Google Login Required for Cloud Sync</span>
           </div>

@@ -297,7 +297,7 @@ export const LivePlayground: React.FC<LivePlaygroundProps> = ({
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
               <div className="ml-2 flex-1 max-w-xs h-5 rounded-md bg-white border border-slate-300 px-2 text-[10px] text-slate-500 flex items-center">
-                https://cursor-animator-studio.ai.studio
+                https://anshu-kashyap-cmd.github.io/cursor-animator-studio/
               </div>
             </div>
             <div className="p-5 space-y-3">

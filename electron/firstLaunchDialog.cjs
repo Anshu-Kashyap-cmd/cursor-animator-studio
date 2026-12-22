@@ -3,7 +3,7 @@ const path = require('path');
 const { app, dialog, shell } = require('electron');
 
 const OFFICIAL_URL = 'https://aicreation2026.blogspot.com';
-const WEB_APP_URL = 'https://cursor-animator-studio.ai.studio';
+const WEB_APP_URL = 'https://anshu-kashyap-cmd.github.io/cursor-animator-studio/';
 const RELEASES_URL = 'https://github.com/anshu-kashyap-cmd/cursor-animator-studio/releases';
 const ALLOWED_EXTERNAL_URLS = new Set([OFFICIAL_URL, WEB_APP_URL, RELEASES_URL]);
 

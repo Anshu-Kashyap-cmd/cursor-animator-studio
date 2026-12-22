@@ -200,8 +200,8 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
                 </h2>
                 <p className="text-xs text-[#B8ADA3]">
                   Applies to Cursor Animator Studio Web (
-                  <span className="text-[#FFA873]">cursor-animator-studio.ai.studio</span>),
-                  GitHub Pages, PWA, and Windows Desktop (`.exe`) editions.
+                  <span className="text-[#FFA873] break-all">anshu-kashyap-cmd.github.io/cursor-animator-studio/</span>),
+                  PWA, and Windows Desktop (`.exe`) editions.
                 </p>
 
                 <div className="space-y-3 text-xs sm:text-sm">

@@ -152,3 +152,16 @@
   - `index.html`, `package.json`, `package-lock.json`, `README.md`, `VERSION.md`, `SECURITY.md` — Bumped the release target to v1.1.5 and refreshed version/test guidance.
   - `PROMPT.md` — Recorded the installed-app logo issue.
 - **Verification:** `npm run lint`, desktop `npm run build`, `npm audit`, and a Windows unpacked-package inspection passed; the hashed logo asset is present inside `app.asar`. The v1.1.5 Windows build and release upload, plus the GitHub Pages deployment, completed successfully. Both EXEs and `SHA256SUMS.txt` are published. Optional SignPath signing was skipped, so these installers are unsigned.
+
+## [2026-12-22] — Entry 16: Update Remaining Live Web App URLs to GitHub Pages
+- **Files Updated:** `public/sitemap.xml`, `.github/workflows/build-windows-exe.yml`, `electron/installer.nsh`, `electron/firstLaunchDialog.cjs`.
+- Replaced remaining `https://cursor-animator-studio.ai.studio` live app references with `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` (keeping `/downloads/` in `sitemap.xml`).
+
+## [2026-12-22] — Entry 17: Fix Firebase Google Sign-In Inside Installed Windows `.EXE`
+- **Root Cause Found:** `electron/main.cjs` loaded `dist/index.html` over `file://`, which causes Firebase Auth `signInWithPopup` to fail with `auth/operation-not-supported-in-this-environment`.
+- **Files Updated:**
+  - `electron/main.cjs` — Added a strict loopback-only (`127.0.0.1`, random port `0`) static HTTP server loaded as `http://localhost:<port>/index.html` with path-traversal protection, proper MIME types, `X-Content-Type-Options: nosniff`, clean server shutdown on `before-quit`, and exact hostname matching (`isFirebaseAuthUrl`) for OAuth popups & navigation guards.
+  - `src/components/AuthModal.tsx` — Added a clear error message for `auth/operation-not-supported-in-this-environment` pointing users to update the `.EXE` or use `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/`.
+- **Note:** `firebase-applet-config.json` `authDomain` (`disco-venture-17c1c.firebaseapp.com`) stays unchanged; `localhost` is authorized by default in Firebase Auth.
+
+

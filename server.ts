@@ -197,7 +197,7 @@ async function startServer() {
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`,
-        "HTTP-Referer": "https://ai.studio/build",
+        "HTTP-Referer": "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/",
         "X-Title": "Cursor Animator Studio"
       },
       body: JSON.stringify({
@@ -234,7 +234,7 @@ async function startServer() {
       headers: {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${apiKey}`,
-        "HTTP-Referer": "https://ai.studio/build",
+        "HTTP-Referer": "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/",
         "X-Title": "Cursor Animator Studio"
       },
       body: JSON.stringify({

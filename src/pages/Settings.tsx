@@ -314,7 +314,7 @@ export const Settings: React.FC<SettingsProps> = ({
           <div className="h-px bg-white/10 w-full"></div>
 
           <p className="text-xs text-[#B8ADA3] leading-relaxed">
-            Cursor Animator Studio is an open-source animation workstation. Google Sign-In is required to secure your personal workspace and sync projects. Live Web App: <a href="https://cursor-animator-studio.ai.studio" target="_blank" rel="noopener noreferrer" className="text-[#FFA873] underline font-bold">cursor-animator-studio.ai.studio</a>.
+            Cursor Animator Studio is an open-source animation workstation. Google Sign-In is optional for Guest Mode and enables cloud project sync. Live Web App: <a href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/" target="_blank" rel="noopener noreferrer" className="text-[#FFA873] underline font-bold break-all">anshu-kashyap-cmd.github.io/cursor-animator-studio/</a>.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">

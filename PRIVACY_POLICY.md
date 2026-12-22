@@ -3,7 +3,7 @@
 **Effective Date:** October 2026  
 **Last Updated:** October 2026  
 **Project:** Cursor Animator Studio  
-**Live Web Application:** [https://cursor-animator-studio.ai.studio](https://cursor-animator-studio.ai.studio)  
+**Live Web Application:** [https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)  
 **Author / Creator:** Anshu Kashyap  
 **Official Portal:** [aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)  
 

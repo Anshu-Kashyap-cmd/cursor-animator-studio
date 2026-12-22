@@ -2,6 +2,5 @@
 User-agent: *
 Allow: /
 
-# Sitemaps for primary and GitHub Pages deployments
-Sitemap: https://cursor-animator-studio.ai.studio/sitemap.xml
+# Sitemap for live deployment
 Sitemap: https://anshu-kashyap-cmd.github.io/cursor-animator-studio/sitemap.xml

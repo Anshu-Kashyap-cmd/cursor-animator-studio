@@ -67,6 +67,12 @@ function getReadableAuthError(
         "Google Sign-In provider is currently disabled in the Firebase project configuration. Enable Google under Authentication → Sign-in method in Firebase Console.",
     };
   }
+  if (code === "auth/operation-not-supported-in-this-environment") {
+    return {
+      message:
+        "Google Sign-In requires an http:// or https:// page (not file://). Please update to the latest Windows .EXE release or sign in at https://anshu-kashyap-cmd.github.io/cursor-animator-studio/.",
+    };
+  }
 
   // Handle structured Firestore profile write error JSON
   if (rawMessage.startsWith("{") && rawMessage.includes('"operationType"')) {
