@@ -102,7 +102,7 @@
   - `electron/installer.nsh` — Added versioned wizard branding, web app details, and an official-build confirmation prompt.
   - `electron-builder.yml` — Removed invalid v26 settings while retaining the NSIS/portable targets and creator metadata.
   - `.github/workflows/build-windows-exe.yml` — Added lint/build gates, robust SHA-256 generation, and release attribution/checksum/SmartScreen notes.
-  - `package.json`, `package-lock.json` — Bumped the desktop release version to `1.1.1`.
+  - `package.json`, `package-lock.json` — Set the Electron entry point to `electron/main.cjs` and bumped the desktop release version to `1.1.2`.
   - `PROMPT.md`, `AILOG.md` — Recorded the request and implementation.
-- **Packaging Fix:** Windows CI exposed pre-existing invalid electron-builder v26 properties (`win.publisherName`, `portable.icon`). These were removed; publisher identity remains in package author metadata and the NSIS uninstall registry keys, and `win.legalTrademarks` carries the creator attribution.
-- **Verification:** `npm run lint`, `npm run build`, `node scripts/windows/generate-installer-assets.mjs`, JavaScript syntax checks, and workflow YAML parsing passed. CI packaging failure drove the config correction; electron-builder is pinned to v26.18.0 for repeatable builds.
+- **Packaging Fixes:** Windows CI exposed pre-existing invalid electron-builder v26 properties (`win.publisherName`, `portable.icon`) and the missing Electron `main` entry. The invalid properties were removed; publisher identity remains in package author metadata and the NSIS uninstall registry keys, `win.legalTrademarks` carries creator attribution, and the explicit entry point now loads `electron/main.cjs`.
+- **Verification:** `npm run lint`, `npm run build`, `node scripts/windows/generate-installer-assets.mjs`, JavaScript syntax checks, and workflow YAML parsing passed. Two Windows CI failures revealed packaging issues and informed these fixes; electron-builder is pinned to v26.18.0 for repeatable builds.
