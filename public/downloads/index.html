@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#110d12" />
+    <meta
+      name="description"
+      content="Official Cursor Animator Studio Windows downloads. Browse every version, download Setup or Portable EXE installers, and verify SHA-256 checksums."
+    />
+    <title>Windows Downloads | Cursor Animator Studio</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #110d12;
+        color: #f3ede7;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 12% 0%, rgba(232, 121, 58, 0.19), transparent 38rem),
+          radial-gradient(ellipse at 90% 15%, rgba(116, 84, 150, 0.17), transparent 34rem),
+          #110d12;
+      }
+
+      a { color: inherit; }
+      .shell { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 22px 0;
+        border-bottom: 1px solid rgba(255,255,255,.09);
+      }
+      .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+      .brand img { width: 42px; height: 42px; object-fit: contain; }
+      .brand strong { display: block; font-size: 15px; letter-spacing: -.02em; }
+      .brand small, .muted { color: #b8ada3; }
+      .toplinks { display: flex; gap: 18px; font-size: 12px; font-weight: 700; }
+      .toplinks a { color: #d6cac0; text-decoration: none; }
+      .toplinks a:hover { color: #ffa873; }
+
+      .hero { padding: 64px 0 42px; max-width: 760px; }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid rgba(232,121,58,.32);
+        border-radius: 999px;
+        padding: 7px 11px;
+        background: rgba(232,121,58,.09);
+        color: #ffb787;
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: .13em;
+        text-transform: uppercase;
+      }
+      .hero h1 { margin: 20px 0 12px; font-size: clamp(36px, 6vw, 62px); line-height: 1.02; letter-spacing: -.055em; }
+      .hero h1 span { color: #ffa873; }
+      .hero p { margin: 0; max-width: 650px; color: #c3b6ad; font-size: 15px; line-height: 1.75; }
+      .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 21px; }
+      .pill { border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 7px 10px; color: #d6cac0; font-size: 10px; font-weight: 750; }
+
+      .release-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 14px 0 16px; }
+      .release-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+      .release-heading p { margin: 5px 0 0; color: #a99c93; font-size: 12px; }
+      .release-heading a { color: #ffb787; font-size: 11px; font-weight: 800; text-decoration: none; }
+      .release-heading a:hover { text-decoration: underline; }
+
+      .state {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        min-height: 64px;
+        margin-bottom: 16px;
+        padding: 15px 17px;
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 14px;
+        background: rgba(255,255,255,.035);
+        color: #c9bdb4;
+        font-size: 12px;
+      }
+      .state[hidden] { display: none; }
+      .state.error { border-color: rgba(248,113,113,.35); color: #fecaca; }
+      .state button {
+        border: 1px solid rgba(255,255,255,.18);
+        border-radius: 8px;
+        padding: 7px 10px;
+        background: rgba(255,255,255,.06);
+        color: inherit;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .releases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-bottom: 54px; }
+      .release-card {
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 17px;
+        background: linear-gradient(145deg, rgba(42,29,39,.91), rgba(24,18,23,.94) 62%);
+        box-shadow: 0 14px 40px rgba(0,0,0,.18);
+      }
+      .release-card.latest { border-color: rgba(232,121,58,.5); box-shadow: 0 14px 44px rgba(232,121,58,.08); }
+      .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 19px 19px 15px; }
+      .version { margin: 0; overflow-wrap: anywhere; font-size: 21px; letter-spacing: -.035em; }
+      .release-name { margin: 5px 0 0; color: #b8ada3; font-size: 11px; line-height: 1.5; }
+      .badge { flex: 0 0 auto; border: 1px solid rgba(232,121,58,.35); border-radius: 999px; padding: 6px 8px; background: rgba(232,121,58,.12); color: #ffb787; font-size: 9px; font-weight: 900; letter-spacing: .09em; }
+      .card-meta { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 19px 16px; color: #a99c93; font-size: 10px; }
+      .asset-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 19px 18px; border-top: 1px solid rgba(255,255,255,.08); }
+      .asset-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        border: 1px solid rgba(232,121,58,.34);
+        border-radius: 10px;
+        background: linear-gradient(105deg, rgba(232,121,58,.18), rgba(255,168,115,.08));
+        color: #ffe4d2;
+        font-size: 10px;
+        font-weight: 850;
+        text-align: center;
+        text-decoration: none;
+        transition: border-color .15s, background .15s, transform .15s;
+      }
+      .asset-link:hover { transform: translateY(-1px); border-color: #ffa873; background: rgba(232,121,58,.25); }
+      .asset-link.secondary { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #d6cac0; }
+      .asset-link.disabled { cursor: not-allowed; opacity: .48; }
+      .card-foot { display: flex; justify-content: space-between; gap: 10px; padding: 0 19px 16px; color: #998e87; font-size: 10px; }
+      .card-foot a { color: #ffb787; font-weight: 800; text-decoration: none; }
+      .card-foot a:hover { text-decoration: underline; }
+
+      .security-note {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 13px;
+        margin: 0 0 42px;
+        padding: 17px;
+        border: 1px solid rgba(103,232,249,.18);
+        border-radius: 14px;
+        background: rgba(8,145,178,.06);
+      }
+      .security-note .icon { color: #67e8f9; font-size: 18px; }
+      .security-note h3 { margin: 0 0 5px; font-size: 12px; }
+      .security-note p { margin: 0; color: #b8ada3; font-size: 11px; line-height: 1.65; }
+      .security-note a { color: #a5f3fc; }
+
+      footer { border-top: 1px solid rgba(255,255,255,.08); padding: 20px 0 28px; color: #8f837c; font-size: 10px; line-height: 1.7; }
+      footer a { color: #d6cac0; text-decoration: none; }
+      footer a:hover { color: #ffa873; }
+
+      @media (max-width: 700px) {
+        .hero { padding-top: 44px; }
+        .releases { grid-template-columns: 1fr; }
+        .topbar { align-items: flex-start; }
+        .toplinks { flex-direction: column; align-items: flex-end; gap: 8px; }
+      }
+      @media (max-width: 430px) {
+        .shell { width: min(100% - 22px, 1120px); }
+        .brand strong { font-size: 12px; }
+        .brand img { width: 34px; height: 34px; }
+        .asset-list { grid-template-columns: 1fr 1fr; padding-inline: 12px; }
+        .card-head, .card-meta, .card-foot { padding-left: 13px; padding-right: 13px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="../" aria-label="Cursor Animator Studio home">
+          <img src="../logo.png" alt="" />
+          <span>
+            <strong>Cursor Animator Studio</strong>
+            <small>Official Windows downloads</small>
+          </span>
+        </a>
+        <nav class="toplinks" aria-label="Official links">
+          <a href="https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+          <a href="https://aicreation2026.blogspot.com" target="_blank" rel="noopener noreferrer">Creator Hub ↗</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <span class="eyebrow">Official builds · Windows x64</span>
+          <h1>Choose your <span>Windows build.</span></h1>
+          <p>
+            Browse current and previous Cursor Animator Studio releases. Download the standard Setup installer
+            or Portable build, and check each release's SHA-256 manifest before installing.
+          </p>
+          <div class="hero-meta">
+            <span class="pill">Publisher: Anshu Kashyap</span>
+            <span class="pill">MIT License · Free</span>
+            <span class="pill">Windows 10 / 11 · x64</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="release-title">
+          <div class="release-heading">
+            <div>
+              <h2 id="release-title">Release archive</h2>
+              <p>Versions and installer links are loaded from the official GitHub Releases feed.</p>
+            </div>
+            <a href="https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+          </div>
+
+          <div id="load-state" class="state" role="status" aria-live="polite">
+            <span>Loading official releases…</span>
+          </div>
+          <div id="release-list" class="releases" aria-live="polite"></div>
+        </section>
+
+        <aside class="security-note">
+          <span class="icon" aria-hidden="true">✓</span>
+          <div>
+            <h3>Verify before installing</h3>
+            <p>
+              Compare the downloaded installer with that release's <code>SHA256SUMS.txt</code> to detect
+              file changes in transit. Checksums confirm file integrity, not the publisher's identity.
+              Unsigned builds may display Microsoft Defender SmartScreen warnings; signing availability
+              depends on release configuration. Get installers only from this page or the
+              <a href="https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases" target="_blank" rel="noopener noreferrer">official repository releases</a>.
+            </p>
+          </div>
+        </aside>
+      </main>
+
+      <footer>
+        © <span id="year"></span> Cursor Animator Studio · Created by <strong>Anshu Kashyap</strong> ·
+        <a href="https://aicreation2026.blogspot.com" target="_blank" rel="noopener noreferrer">Official Hub</a> ·
+        MIT License. Older releases are provided for compatibility; prefer the latest stable build when possible.
+      </footer>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+        const owner = "Anshu-Kashyap-cmd";
+        const repository = "cursor-animator-studio";
+        const releaseList = document.getElementById("release-list");
+        const loadState = document.getElementById("load-state");
+        const releasesUrl = `https://github.com/${owner}/${repository}/releases`;
+        document.getElementById("year").textContent = String(new Date().getFullYear());
+
+        function verifiedReleaseUrl(rawUrl, kind) {
+          try {
+            const url = new URL(rawUrl);
+            const prefix = `/${owner}/${repository}/releases/${kind}/`;
+            return url.protocol === "https:" && url.hostname === "github.com" && url.pathname.startsWith(prefix)
+              ? url.href
+              : null;
+          } catch {
+            return null;
+          }
+        }
+
+        function makeAnchor(label, href, secondary) {
+          const anchor = document.createElement("a");
+          anchor.className = `asset-link${secondary ? " secondary" : ""}`;
+          anchor.textContent = label;
+          if (href) {
+            anchor.href = href;
+            anchor.rel = "noopener noreferrer";
+          } else {
+            anchor.href = releasesUrl;
+            anchor.classList.add("disabled");
+            anchor.setAttribute("aria-label", `${label} is not available in this release`);
+            anchor.title = "This release does not include this file.";
+          }
+          return anchor;
+        }
+
+        function createReleaseCard(release, isLatestStable) {
+          const card = document.createElement("article");
+          card.className = `release-card${isLatestStable ? " latest" : ""}`;
+          const header = document.createElement("div");
+          header.className = "card-head";
+          const heading = document.createElement("div");
+          const version = document.createElement("h3");
+          version.className = "version";
+          version.textContent = release.tag_name || "Version";
+          const name = document.createElement("p");
+          name.className = "release-name";
+          name.textContent = release.name || "Cursor Animator Studio for Windows";
+          heading.append(version, name);
+          header.append(heading);
+          if (isLatestStable) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = "LATEST STABLE";
+            header.append(badge);
+          } else if (release.prerelease) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = "PRE-RELEASE";
+            header.append(badge);
+          }
+
+          const date = document.createElement("div");
+          date.className = "card-meta";
+          const published = release.published_at ? new Date(release.published_at) : null;
+          const dateLabel = published && !Number.isNaN(published.getTime())
+            ? `Released ${published.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`
+            : "Release date unavailable";
+          const platform = document.createElement("span");
+          platform.textContent = dateLabel;
+          const license = document.createElement("span");
+          license.textContent = "MIT · Windows x64";
+          date.append(platform, license);
+
+          const assets = Array.isArray(release.assets) ? release.assets : [];
+          const setup = assets.find((asset) => /-setup-.*-x64\.exe$/i.test(asset.name || ""));
+          const portable = assets.find((asset) => /-portable-.*-x64\.exe$/i.test(asset.name || ""));
+          const checksums = assets.find((asset) => /^sha256sums\.txt$/i.test(asset.name || ""));
+          const setupUrl = setup && verifiedReleaseUrl(setup.browser_download_url, "download");
+          const portableUrl = portable && verifiedReleaseUrl(portable.browser_download_url, "download");
+          const checksumsUrl = checksums && verifiedReleaseUrl(checksums.browser_download_url, "download");
+          const assetList = document.createElement("div");
+          assetList.className = "asset-list";
+          assetList.append(
+            makeAnchor("↓ Setup installer (.EXE)", setupUrl, false),
+            makeAnchor("↓ Portable app (.EXE)", portableUrl, false),
+            makeAnchor("SHA-256 checksums", checksumsUrl, true),
+          );
+          const footer = document.createElement("div");
+          footer.className = "card-foot";
+          const note = document.createElement("span");
+          note.textContent = release.prerelease ? "Preview build" : "Standard release";
+          footer.append(note);
+          const releaseLink = document.createElement("a");
+          releaseLink.textContent = "Release notes ↗";
+          releaseLink.href = verifiedReleaseUrl(release.html_url, "tag") || releasesUrl;
+          releaseLink.target = "_blank";
+          releaseLink.rel = "noopener noreferrer";
+          footer.append(releaseLink);
+
+          card.append(header, date, assetList, footer);
+          return card;
+        }
+
+        function showState(message, isError) {
+          loadState.hidden = false;
+          loadState.classList.toggle("error", Boolean(isError));
+          loadState.replaceChildren();
+          const text = document.createElement("span");
+          text.textContent = message;
+          loadState.append(text);
+          if (isError) {
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.textContent = "Try again";
+            retry.addEventListener("click", loadReleases, { once: true });
+            loadState.append(retry);
+          }
+        }
+
+        async function loadReleases() {
+          showState("Loading official releases…", false);
+          try {
+            const response = await fetch(
+              `https://api.github.com/repos/${owner}/${repository}/releases?per_page=100`,
+              {
+                headers: {
+                  Accept: "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                },
+                cache: "no-cache",
+              },
+            );
+            if (!response.ok) {
+              throw new Error(`GitHub Releases returned HTTP ${response.status}`);
+            }
+            const releases = await response.json();
+            if (!Array.isArray(releases)) {
+              throw new Error("GitHub returned an unexpected release list.");
+            }
+            const stableRelease = releases.find((release) => !release.prerelease) || null;
+            releaseList.replaceChildren();
+            if (releases.length === 0) {
+              showState("No releases are published yet. Visit GitHub for the current release status.", true);
+              return;
+            }
+            for (const release of releases) {
+              if (!release || typeof release.tag_name !== "string") continue;
+              releaseList.append(createReleaseCard(release, release === stableRelease));
+            }
+            loadState.hidden = true;
+          } catch (error) {
+            console.error("Could not load official Cursor Animator Studio releases:", error);
+            releaseList.replaceChildren();
+            showState(
+              "Could not load the version list right now. You can still browse all official releases on GitHub.",
+              true,
+            );
+          }
+        }
+
+        loadReleases();
+      })();
+    </script>
+  </body>
+</html>

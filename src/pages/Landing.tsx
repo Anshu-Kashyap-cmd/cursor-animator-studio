@@ -7,10 +7,12 @@ import { CreatorBanner } from "../components/CreatorBanner.tsx";
 import { PolicyModal, PolicyTab } from "../components/PolicyModal.tsx";
 import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
 import { TypingHeroText } from "../components/TypingHeroText.tsx";
-import { WindowsDownloadModal } from "../components/WindowsDownloadModal.tsx";
 import { CursorFrame } from "../engine/curParser.ts";
 import { ProjectData } from "../types.ts";
 import { loadProjectsFromDb, deleteProjectFromDb } from "../db/projects.ts";
+
+const WINDOWS_DOWNLOADS_PAGE_URL =
+  "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/";
 
 interface LandingProps {
   user?: any;
@@ -43,9 +45,6 @@ export const Landing: React.FC<LandingProps> = ({
   // Policy Modal state
   const [isPolicyModalOpen, setIsPolicyModalOpen] = useState(false);
   const [policyModalTab, setPolicyModalTab] = useState<PolicyTab>("privacy");
-
-  // Windows .EXE Download Modal state
-  const [isWindowsModalOpen, setIsWindowsModalOpen] = useState(false);
 
   // In-app delete confirmation modal state
   const [pendingDeleteProject, setPendingDeleteProject] = useState<{ id: string; name: string } | null>(null);
@@ -125,15 +124,16 @@ export const Landing: React.FC<LandingProps> = ({
 
           <PWAInstallButton />
 
-          <button
-            type="button"
-            onClick={() => setIsWindowsModalOpen(true)}
+          <a
+            href={WINDOWS_DOWNLOADS_PAGE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-xs font-bold text-sky-300 border border-sky-500/35 transition-all cursor-pointer whitespace-nowrap"
-            title="Download Windows Desktop Installer (.EXE)"
+            title="Browse all Windows installer versions and checksums"
           >
             <Monitor className="w-3.5 h-3.5" />
-            <span>Windows .EXE</span>
-          </button>
+            <span>Windows Installer</span>
+          </a>
 
           <button
             onClick={() => onNavigateTo("gallery")}
@@ -472,12 +472,6 @@ export const Landing: React.FC<LandingProps> = ({
         isOpen={isPolicyModalOpen}
         onClose={() => setIsPolicyModalOpen(false)}
         initialTab={policyModalTab}
-      />
-
-      {/* Windows .EXE Download Modal */}
-      <WindowsDownloadModal
-        isOpen={isWindowsModalOpen}
-        onClose={() => setIsWindowsModalOpen(false)}
       />
 
       {/* In-App Delete Confirmation Modal */}

@@ -106,3 +106,15 @@
   - `PROMPT.md`, `AILOG.md` — Recorded the request and implementation.
 - **Packaging Fixes:** Windows CI exposed pre-existing invalid electron-builder v26 properties (`win.publisherName`, `portable.icon`), the missing Electron `main` entry, and a duplicate NSIS header macro. The invalid properties/macro were removed; publisher identity remains in package author metadata and the NSIS uninstall registry keys, `win.legalTrademarks` carries creator attribution, and the explicit entry point loads `electron/main.cjs`.
 - **Verification:** `npm run lint`, `npm run build`, `node scripts/windows/generate-installer-assets.mjs`, JavaScript syntax checks, and workflow YAML parsing passed. GitHub Actions `v1.1.3` completed successfully and published the NSIS Setup `.EXE`, Portable `.EXE`, and `SHA256SUMS.txt`; electron-builder is pinned to v26.18.0 for repeatable builds.
+
+## [2026-12-22] — Entry 11: Versioned Windows Downloads & CI Permission Hardening
+- **Files Added:**
+  - `public/downloads/index.html` — Added a branded GitHub Pages archive that loads published releases and validates installer/checksum URLs against the official repository.
+- **Files Updated:**
+  - `src/pages/Landing.tsx` — Linked the Windows Installer header CTA to the version archive and removed the obsolete modal entry point.
+  - `.github/workflows/build-windows-exe.yml`, `.github/workflows/deploy.yml` — Disabled checkout credential persistence and limited dependency/build jobs to read-only access. Release publishing and Pages deployment now receive write permissions only in their dedicated jobs; both workflows use Node.js 22.12 for Electron 45.
+  - `package.json`, `package-lock.json` — Pinned Electron 45.8.2 and electron-builder 26.18.1; added patched transitive dependency overrides so CI uses the lockfile without known npm audit advisories.
+  - `README.md`, `public/sitemap.xml` — Documented and listed the versioned download archive.
+- **Release:** Bumped the Windows desktop package to v1.1.4 so its GitHub Release will appear alongside prior versions in the download archive.
+- **Dependency Check:** `npm audit` reports zero vulnerabilities after compatible dependency updates and targeted overrides.
+- **Security Scope:** The workflow token exposure/build supply-chain finding was mitigated. This does not constitute a guarantee against all session or account attacks; the Windows release build must pass the GitHub Actions workflow before it is considered published.

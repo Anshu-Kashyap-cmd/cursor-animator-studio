@@ -77,3 +77,7 @@
 - Requested premium Windows installer branding and a one-time first-launch publisher dialog while preserving Electron sandboxing and existing cursor exports.
 - Requested Windows CI quality gates, optional SignPath/.pfx signing, SHA-256 checksums, and informative GitHub Release notes.
 - Requested updating the engineering log and releasing a Windows `.EXE` through GitHub Actions.
+
+## Prompt 17 — Versioned Windows Downloads & Security Hardening
+- Requested a GitHub Pages download center listing current and previous Windows `.EXE` versions, with the site header linked to downloads, creator/official-site branding, and version-specific GitHub releases.
+- Requested a review and hardening against CI permission misuse, dependency supply-chain issues, and unauthorized access or session bypasses.
