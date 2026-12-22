@@ -19,25 +19,34 @@ interface AuthModalProps {
 }
 
 const FIREBASE_PROJECT_ID = firebaseConfig.projectId || "";
+const GITHUB_PAGES_HOST = "anshu-kashyap-cmd.github.io";
+const GITHUB_PAGES_URL = "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/";
 const AUTHORIZED_DOMAINS_URL = FIREBASE_PROJECT_ID
   ? `https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`
   : "https://console.firebase.google.com/";
 
-function getReadableAuthError(err: any): { message: string; isUnauthorizedDomain?: boolean } {
+function getCurrentAuthHost(): string {
+  const hostname = typeof window !== "undefined" ? window.location.hostname.trim() : "";
+  return hostname || GITHUB_PAGES_HOST;
+}
+
+function getReadableAuthError(
+  err: any,
+  authorizedHost: string
+): { message: string; isUnauthorizedDomain?: boolean } {
   const code = typeof err?.code === "string" ? err.code : "";
   const rawMessage = typeof err?.message === "string" ? err.message : "";
 
   if (code === "auth/unauthorized-domain") {
-    const host = typeof window !== "undefined" ? window.location.hostname : "this domain";
     return {
       isUnauthorizedDomain: true,
-      message: `Domain "${host}" is not authorized for Google Sign-In yet. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains (project: ${FIREBASE_PROJECT_ID}), or sign in at https://cursor-animator-studio.ai.studio.`,
+      message: `Domain "${authorizedHost}" is not authorized for Google Sign-In yet. Add this exact host (without https:// or a path) in Firebase Console → Authentication → Settings → Authorized domains (project: ${FIREBASE_PROJECT_ID}).`,
     };
   }
   if (code === "auth/popup-blocked") {
     return {
       message:
-        "Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again, or open https://cursor-animator-studio.ai.studio in a full browser tab.",
+        `Google Sign-In popup was blocked. Open the GitHub Pages app in a full browser tab: ${GITHUB_PAGES_URL}`,
     };
   }
   if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
@@ -73,13 +82,13 @@ function getReadableAuthError(err: any): { message: string; isUnauthorizedDomain
 
   if (code || rawMessage) {
     return {
-      message: `Google Sign-In failed${code ? ` (${code})` : ""}: ${rawMessage || "Please try again at https://cursor-animator-studio.ai.studio."}`,
+      message:       `Google Sign-In failed${code ? ` (${code})` : ""}: ${rawMessage || `Please try again at ${GITHUB_PAGES_URL}`}`,
     };
   }
 
   return {
     message:
-      "Google Sign-In could not be completed. Please try again in a full browser tab at https://cursor-animator-studio.ai.studio.",
+      `Google Sign-In could not be completed. Please try again in a full browser tab at ${GITHUB_PAGES_URL}`,
   };
 }
 
@@ -94,8 +103,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   );
   const [copiedHost, setCopiedHost] = useState(false);
 
-  const currentHost =
-    typeof window !== "undefined" ? window.location.hostname : "anshu-kashyap-cmd.github.io";
+  const currentHost = getCurrentAuthHost();
 
   const handleCopyHost = () => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -112,7 +120,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       await onGoogleSignIn();
     } catch (err: any) {
-      setError(getReadableAuthError(err));
+      setError(getReadableAuthError(err, currentHost));
     } finally {
       setLoading(false);
     }
@@ -188,18 +196,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </p>
               <div className="p-3 rounded-xl bg-[#E8793A]/5 border border-[#E8793A]/15 text-[11px] text-[#E8793A]/90 space-y-1.5">
                 <p>
-                  🌐 <strong>Live Web App:</strong>{" "}
+                  🌐 <strong>GitHub Pages app:</strong>{" "}
                   <a
-                    href="https://cursor-animator-studio.ai.studio"
+                    href={GITHUB_PAGES_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline font-bold text-white hover:text-[#FFA873]"
                   >
-                    cursor-animator-studio.ai.studio
+                    anshu-kashyap-cmd.github.io/cursor-animator-studio
                   </a>
                 </p>
                 <p className="text-[10px] text-[#B8ADA3]">
-                  Google popups require a top-level browser tab. If you are viewing inside an embedded frame, open the live link above to sign in seamlessly.
+                  If this embedded preview shows an empty domain or blocks the Google popup, open the GitHub Pages app above in a full browser tab.
                 </p>
               </div>
             </div>

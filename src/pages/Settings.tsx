@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import logoAsset from "../assets/logo.png";
 import { ArrowLeft, HardDriveDownload, Palette, Sliders, Check, HelpCircle, Briefcase, MousePointer, Info, X, ShieldCheck, Cpu, Code, Lock } from "lucide-react";
 import { GlassPanel } from "../components/GlassPanel.tsx";
+import { AIProviderSettings } from "../components/AIProviderSettings.tsx";
 import { CreatorBanner } from "../components/CreatorBanner.tsx";
 import { PolicyModal, PolicyTab } from "../components/PolicyModal.tsx";
 import { isDeveloperUser } from "../lib/devMode.ts";
@@ -72,6 +73,10 @@ export const Settings: React.FC<SettingsProps> = ({
 
       {/* Main Container */}
       <main className="max-w-3xl mx-auto w-full flex-1 space-y-6">
+        <GlassPanel className="p-6" intensity="medium">
+          <AIProviderSettings />
+        </GlassPanel>
+
         {/* 1. Theme configuration */}
         <GlassPanel className="p-6 space-y-4" intensity="medium">
           <div className="flex items-center space-x-2 text-[#F3EDE7]">
