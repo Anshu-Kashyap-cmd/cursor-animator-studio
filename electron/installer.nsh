@@ -7,7 +7,6 @@
   !define MUI_WELCOMEPAGE_TITLE_3LINES
   !define MUI_WELCOMEPAGE_TEXT "Welcome to Cursor Animator Studio v${VERSION}$\r$\n$\r$\nCreated by Anshu Kashyap$\r$\nOfficial Hub: https://aicreation2026.blogspot.com$\r$\nLive Web App: https://cursor-animator-studio.ai.studio$\r$\n$\r$\nDesign animated Windows .ANI & .CUR cursors, convert video clips with Chroma Keying, preview live hotspots, and export 1-click install.inf cursor themes.$\r$\n$\r$\nLicense: 100% Free & Open-Source (MIT License)$\r$\nClick Next to choose your install folder and continue."
 
-  !define MUI_HEADERIMAGE_RIGHT
   !define MUI_FINISHPAGE_TITLE "Cursor Animator Studio Is Ready!"
   !define MUI_FINISHPAGE_TEXT "Installation completed successfully.$\r$\n$\r$\nPublisher: Anshu Kashyap$\r$\nSupport & Updates: https://aicreation2026.blogspot.com$\r$\n$\r$\nYou can launch Cursor Animator Studio now or anytime from your Desktop / Start Menu shortcut."
   !define MUI_FINISHPAGE_LINK "Visit Creator Hub (aicreation2026.blogspot.com)"

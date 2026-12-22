@@ -99,10 +99,10 @@
   - `src/engine/effects/index.ts` — Added the 12 Ultra IDs and delegated frame generation without mutating source pixels or hotspots.
   - `src/components/EffectGallery.tsx` — Switched to the shared metadata registry; added live Ultra previews, search, tier tabs/badges, favorites, and recommended timing.
   - `electron/main.cjs` — Runs the first-launch dialog and adds an explicit Help → About action while keeping renderer isolation enabled.
-  - `electron/installer.nsh` — Added versioned wizard branding, web app details, and an official-build confirmation prompt.
+  - `electron/installer.nsh` — Added versioned wizard branding, web app details, and an official-build confirmation prompt; removed the duplicate header macro rejected by NSIS.
   - `electron-builder.yml` — Removed invalid v26 settings while retaining the NSIS/portable targets and creator metadata.
   - `.github/workflows/build-windows-exe.yml` — Added lint/build gates, robust SHA-256 generation, and release attribution/checksum/SmartScreen notes.
-  - `package.json`, `package-lock.json` — Set the Electron entry point to `electron/main.cjs` and bumped the desktop release version to `1.1.2`.
+  - `package.json`, `package-lock.json` — Set the Electron entry point to `electron/main.cjs` and bumped the desktop release version to `1.1.3`.
   - `PROMPT.md`, `AILOG.md` — Recorded the request and implementation.
-- **Packaging Fixes:** Windows CI exposed pre-existing invalid electron-builder v26 properties (`win.publisherName`, `portable.icon`) and the missing Electron `main` entry. The invalid properties were removed; publisher identity remains in package author metadata and the NSIS uninstall registry keys, `win.legalTrademarks` carries creator attribution, and the explicit entry point now loads `electron/main.cjs`.
-- **Verification:** `npm run lint`, `npm run build`, `node scripts/windows/generate-installer-assets.mjs`, JavaScript syntax checks, and workflow YAML parsing passed. Two Windows CI failures revealed packaging issues and informed these fixes; electron-builder is pinned to v26.18.0 for repeatable builds.
+- **Packaging Fixes:** Windows CI exposed pre-existing invalid electron-builder v26 properties (`win.publisherName`, `portable.icon`), the missing Electron `main` entry, and a duplicate NSIS header macro. The invalid properties/macro were removed; publisher identity remains in package author metadata and the NSIS uninstall registry keys, `win.legalTrademarks` carries creator attribution, and the explicit entry point loads `electron/main.cjs`.
+- **Verification:** `npm run lint`, `npm run build`, `node scripts/windows/generate-installer-assets.mjs`, JavaScript syntax checks, and workflow YAML parsing passed. Windows CI failures exposed packaging issues and informed these fixes; electron-builder is pinned to v26.18.0 for repeatable builds.
