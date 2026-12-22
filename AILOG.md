@@ -164,4 +164,9 @@
   - `src/components/AuthModal.tsx` — Added a clear error message for `auth/operation-not-supported-in-this-environment` pointing users to update the `.EXE` or use `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/`.
 - **Note:** `firebase-applet-config.json` `authDomain` (`disco-venture-17c1c.firebaseapp.com`) stays unchanged; `localhost` is authorized by default in Firebase Auth.
 
+## [2026-12-22] — Entry 18: Resync `package-lock.json` with `package.json` (Fix CI `npm ci`)
+- **Root Cause:** After syncing `package.json` (`1.1.6` with `electron@45.8.2`, `electron-builder@26.18.1`, and security overrides), `package-lock.json` remained at `1.0.0`, causing GitHub Actions `npm ci` to fail with `EUSAGE`.
+- **Fix:** Ran `npm install --package-lock-only --no-audit --no-fund` and verified with `npm ci --dry-run --ignore-scripts` (exit code `0`).
+
+
 

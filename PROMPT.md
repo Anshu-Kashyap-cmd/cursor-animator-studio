@@ -104,4 +104,8 @@
 ## Prompt 22 — Verify Release Tag & Google Sign-In Inside Installed Windows `.EXE`
 - Asked whether to push/sync now with a version tag and verify whether Google Sign-In works cleanly inside the installed Windows desktop app using the existing Firebase/website URLs.
 
+## Prompt 23 — Fix `npm ci` Out-of-Sync `package-lock.json` Error in GitHub Actions
+- Shared GitHub Actions failure (`EUSAGE`: `electron@45.8.2`, `electron-builder@26.18.1`, and `semver@7.8.6` missing/mismatched in `package-lock.json`).
+
+
 
