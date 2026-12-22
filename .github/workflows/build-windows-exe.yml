@@ -37,7 +37,7 @@ jobs:
         run: node scripts/windows/generate-installer-assets.mjs
 
       - name: Install Electron packager tools
-        run: npm install --no-save electron electron-builder
+        run: npm install --no-save electron electron-builder@26.18.0
 
       - name: Build Windows Setup & Portable .EXE
         env:

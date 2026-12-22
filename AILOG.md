@@ -100,8 +100,9 @@
   - `src/components/EffectGallery.tsx` — Switched to the shared metadata registry; added live Ultra previews, search, tier tabs/badges, favorites, and recommended timing.
   - `electron/main.cjs` — Runs the first-launch dialog and adds an explicit Help → About action while keeping renderer isolation enabled.
   - `electron/installer.nsh` — Added versioned wizard branding, web app details, and an official-build confirmation prompt.
+  - `electron-builder.yml` — Removed invalid v26 settings while retaining the NSIS/portable targets and creator metadata.
   - `.github/workflows/build-windows-exe.yml` — Added lint/build gates, robust SHA-256 generation, and release attribution/checksum/SmartScreen notes.
-  - `package.json`, `package-lock.json` — Bumped the desktop release version to `1.1.0`.
+  - `package.json`, `package-lock.json` — Bumped the desktop release version to `1.1.1`.
   - `PROMPT.md`, `AILOG.md` — Recorded the request and implementation.
-- **Verified Existing Configuration:** `electron-builder.yml` already names the publisher, builds NSIS and portable targets, and includes `electron/**/*` (including `firstLaunchDialog.cjs`); installer assets generator already emits the configured icon/sidebar/header files.
-- **Verification:** `npm run lint`, `npm run build`, `node scripts/windows/generate-installer-assets.mjs`, and JavaScript syntax checks passed. Windows `.EXE` generation runs on the Windows GitHub Actions runner.
+- **Packaging Fix:** Windows CI exposed pre-existing invalid electron-builder v26 properties (`win.publisherName`, `portable.icon`). These were removed; publisher identity remains in package author metadata and the NSIS uninstall registry keys, and `win.legalTrademarks` carries the creator attribution.
+- **Verification:** `npm run lint`, `npm run build`, `node scripts/windows/generate-installer-assets.mjs`, JavaScript syntax checks, and workflow YAML parsing passed. CI packaging failure drove the config correction; electron-builder is pinned to v26.18.0 for repeatable builds.
