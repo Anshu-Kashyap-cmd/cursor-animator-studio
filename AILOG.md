@@ -151,4 +151,4 @@
   - `src/pages/Landing.tsx`, `src/components/CreatorBanner.tsx`, `src/pages/LegalCenter.tsx`, `src/pages/Editor.tsx`, `src/pages/Settings.tsx`, `src/pages/Dashboard.tsx` — Replaced relative public logo URLs with the bundled asset.
   - `index.html`, `package.json`, `package-lock.json`, `README.md`, `VERSION.md`, `SECURITY.md` — Bumped the release target to v1.1.5 and refreshed version/test guidance.
   - `PROMPT.md` — Recorded the installed-app logo issue.
-- **Verification:** `npm run lint`, desktop `npm run build`, `npm audit`, and a Windows unpacked-package inspection passed; the hashed logo asset is present inside `app.asar`. The final Setup/Portable installers still require the v1.1.5 GitHub Actions release run.
+- **Verification:** `npm run lint`, desktop `npm run build`, `npm audit`, and a Windows unpacked-package inspection passed; the hashed logo asset is present inside `app.asar`. The v1.1.5 Windows build and release upload, plus the GitHub Pages deployment, completed successfully. Both EXEs and `SHA256SUMS.txt` are published. Optional SignPath signing was skipped, so these installers are unsigned.

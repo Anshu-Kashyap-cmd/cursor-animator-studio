@@ -15,8 +15,8 @@
 | **GitHub Pages** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` |
 | **Windows Downloads Archive** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/` |
 | **PWA (Offline / Installable)** | Active | `public/manifest.json` + `public/sw.js` (`v4`) |
-| **Windows 10/11 (x64 Setup `.EXE`)** | Release workflow | `Cursor.Animator.Studio-Setup-1.1.5-x64.exe` |
-| **Windows 10/11 (x64 Portable `.EXE`)** | Release workflow | `Cursor.Animator.Studio-Portable-1.1.5-x64.exe` |
+| **Windows 10/11 (x64 Setup `.EXE`)** | Published | `Cursor.Animator.Studio-Setup-1.1.5-x64.exe` |
+| **Windows 10/11 (x64 Portable `.EXE`)** | Published | `Cursor.Animator.Studio-Portable-1.1.5-x64.exe` |
 
 ---
 
@@ -30,8 +30,8 @@
 - **Checksums:** `SHA256SUMS.txt` is attached to the release. Verify the downloaded `.EXE` against it before running.
 - **Installation test:** Download the **Setup installer** to test the Windows installation wizard, install-location selection, and shortcuts. The **Portable app** runs without installation and does not test the installer wizard.
 - **Logo fix:** React app logos are imported as bundled Vite assets so the packaged Electron app loads them from its `dist/assets` folder instead of relying on a relative public-file URL.
-- **Signing note:** Check the release notes for this build's signing status. Windows SmartScreen may show a warning if it is unsigned; verify the file and publisher before deciding whether to continue.
-- **Build status:** The v1.1.5 release build will be verified by GitHub Actions after its tag is pushed.
+- **Signing status:** The optional SignPath signing steps were skipped for v1.1.5; the published installers are unsigned. Windows SmartScreen may show a warning. Verify the SHA-256 checksum before running either file.
+- **Build status:** GitHub Actions completed the v1.1.5 Windows build and release upload successfully. The GitHub Pages deployment also completed successfully on 2026-12-22.
 
 ### Routine update flow
 

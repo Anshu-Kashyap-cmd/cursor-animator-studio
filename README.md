@@ -277,7 +277,7 @@ Browse every published Windows 10/11 (x64) version on the **[Windows Downloads p
 - **Test without installing:** Choose the **Portable `.EXE`**. It runs directly and does not exercise the setup wizard.
 - Before running either file, compare its SHA-256 hash with that release's `SHA256SUMS.txt`. Signing availability is noted on the release page; SmartScreen may show a warning if the build is unsigned.
 
-> **Code Signing Policy:** Free code signing provided by **[SignPath.io](https://signpath.io/)**, certificate by **[SignPath Foundation](https://signpath.org/)** *(Open Source MIT license program — CI workflow ready in `.github/workflows/build-windows-exe.yml`)*.
+> **Code signing status:** SignPath signing is optional. The v1.1.5 signing steps were skipped, so its installers are unsigned and Windows SmartScreen may show a warning. Verify the SHA-256 checksum before running them. The workflow supports SignPath when its required configuration is available.
 
 ### Project handoff for maintainers and AI tools
 
