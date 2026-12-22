@@ -75,3 +75,16 @@
   - `src/components/WindowsDownloadModal.tsx` — Added required attribution ("Free code signing provided by SignPath.io, certificate by SignPath Foundation").
   - `README.md` — Added Windows Desktop Installer (.EXE) download section with SignPath Foundation attribution and GitHub Releases link.
 - **Guidance:** Provided copy-paste answers for every field shown in the SignPath Foundation application form screenshots.
+
+## [2026-12-22] — Entry 08: AuthModal Unauthorized Domain Helpers & Guest Fallback
+- **Files Updated:**
+  - `src/components/AuthModal.tsx` — Added copy-hostname button, direct clickable link to Firebase Console Authorized Domains (`disco-venture-17c1c`), and a **Continue as Guest (Local Export)** fallback button so users are never blocked on GitHub Pages while authorizing the domain.
+- **Note:** Firebase Authorized Domains cannot be modified from frontend code; owner must add `anshu-kashyap-cmd.github.io` in Firebase Console → Authentication → Settings → Authorized domains.
+
+## [2026-12-22] — Entry 09: `.CUR/.ICO` Binary Parser Fix & Mobile Touch Simulator Removal
+- **Root Cause Found:** `src/engine/curParser.ts` cropped the **TOP half (`sy = 0`)** of doubled-`biHeight` Windows DIB bitmaps — which is the 1-bit AND transparency mask (causing diagonal lines at the bottom edge!) instead of the actual color XOR image in the **BOTTOM half**.
+- **Files Updated:**
+  - `src/engine/curParser.ts` — Added a direct binary DIB pixel decoder supporting 1/4/8/16/24/32bpp, `BI_RGB` & `BI_BITFIELDS`, top-down/bottom-up rows, proper 32-bit alpha & legacy 1-bit AND masks, `biClrUsed` palette handling, safe hotspot clamping, and corrected fallback BMP bottom-half cropping (`sy = finalH`).
+  - `src/pages/Editor.tsx` & `README.md` — Removed all `MobileTouchSimulator` references.
+- **Files Deleted:**
+  - `src/components/MobileTouchSimulator.tsx`

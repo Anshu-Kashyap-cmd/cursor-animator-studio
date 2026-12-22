@@ -64,3 +64,10 @@
 
 ## Prompt 13 — SignPath Foundation Application Form Help
 - Shared two screenshots of the SignPath Foundation Open Source Application form and asked exactly what to fill in each field.
+
+## Prompt 14 — Firebase `auth/unauthorized-domain` Fix for GitHub Pages
+- Reported Google Sign-In error on `anshu-kashyap-cmd.github.io`: `Domain "anshu-kashyap-cmd.github.io" is not authorized for Google Sign-In yet.`
+
+## Prompt 15 — Fix `.CUR` Upload Corrupted Diagonal Lines & Remove Mobile Touch Simulator
+- Shared screenshot showing a `256×256` uploaded `.cur` file rendering diagonal streaked lines at the bottom instead of the visible cursor.
+- Requested fixing `.cur` upload parsing completely and removing the entire Mobile Touch Simulator component.

@@ -6,7 +6,11 @@ import {
   Loader2,
   AlertCircle,
   ShieldCheck,
+  ExternalLink,
+  Copy,
+  Check,
 } from "lucide-react";
+import firebaseConfig from "../../firebase-applet-config.json";
 
 interface AuthModalProps {
   onClose: () => void;
@@ -14,50 +18,93 @@ interface AuthModalProps {
   onGuestSignIn?: (name: string) => void;
 }
 
-function getReadableAuthError(err: any): string {
+const FIREBASE_PROJECT_ID = firebaseConfig.projectId || "";
+const AUTHORIZED_DOMAINS_URL = FIREBASE_PROJECT_ID
+  ? `https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`
+  : "https://console.firebase.google.com/";
+
+function getReadableAuthError(err: any): { message: string; isUnauthorizedDomain?: boolean } {
   const code = typeof err?.code === "string" ? err.code : "";
   const rawMessage = typeof err?.message === "string" ? err.message : "";
 
   if (code === "auth/unauthorized-domain") {
     const host = typeof window !== "undefined" ? window.location.hostname : "this domain";
-    return `Domain "${host}" is not authorized for Google Sign-In yet. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains, or sign in at https://cursor-animator-studio.ai.studio.`;
+    return {
+      isUnauthorizedDomain: true,
+      message: `Domain "${host}" is not authorized for Google Sign-In yet. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains (project: ${FIREBASE_PROJECT_ID}), or sign in at https://cursor-animator-studio.ai.studio.`,
+    };
   }
   if (code === "auth/popup-blocked") {
-    return "Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again, or open https://cursor-animator-studio.ai.studio in a full browser tab.";
+    return {
+      message:
+        "Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again, or open https://cursor-animator-studio.ai.studio in a full browser tab.",
+    };
   }
   if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
-    return "Sign-in was cancelled before completion. Click Continue with Google whenever you are ready.";
+    return {
+      message:
+        "Sign-in was cancelled before completion. Click Continue with Google whenever you are ready.",
+    };
   }
   if (code === "auth/network-request-failed") {
-    return "Network error while contacting Google Sign-In. Please check your internet connection and try again.";
+    return {
+      message:
+        "Network error while contacting Google Sign-In. Please check your internet connection and try again.",
+    };
   }
   if (code === "auth/operation-not-allowed") {
-    return "Google Sign-In provider is currently disabled in the Firebase project configuration. Enable Google under Authentication → Sign-in method in Firebase Console.";
+    return {
+      message:
+        "Google Sign-In provider is currently disabled in the Firebase project configuration. Enable Google under Authentication → Sign-in method in Firebase Console.",
+    };
   }
 
   // Handle structured Firestore profile write error JSON
   if (rawMessage.startsWith("{") && rawMessage.includes('"operationType"')) {
     try {
       const parsed = JSON.parse(rawMessage);
-      return `Signed in with Google, but cloud profile sync failed (${parsed.path || "users"}): ${parsed.error || "Permission denied"}.`;
+      return {
+        message: `Signed in with Google, but cloud profile sync failed (${parsed.path || "users"}): ${parsed.error || "Permission denied"}.`,
+      };
     } catch {
       // Fall through to generic message
     }
   }
 
   if (code || rawMessage) {
-    return `Google Sign-In failed${code ? ` (${code})` : ""}: ${rawMessage || "Please try again at https://cursor-animator-studio.ai.studio."}`;
+    return {
+      message: `Google Sign-In failed${code ? ` (${code})` : ""}: ${rawMessage || "Please try again at https://cursor-animator-studio.ai.studio."}`,
+    };
   }
 
-  return "Google Sign-In could not be completed. Please try again in a full browser tab at https://cursor-animator-studio.ai.studio.";
+  return {
+    message:
+      "Google Sign-In could not be completed. Please try again in a full browser tab at https://cursor-animator-studio.ai.studio.",
+  };
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onGoogleSignIn,
+  onGuestSignIn,
 }) => {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; isUnauthorizedDomain?: boolean } | null>(
+    null
+  );
+  const [copiedHost, setCopiedHost] = useState(false);
+
+  const currentHost =
+    typeof window !== "undefined" ? window.location.hostname : "anshu-kashyap-cmd.github.io";
+
+  const handleCopyHost = () => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(currentHost).then(() => {
+        setCopiedHost(true);
+        setTimeout(() => setCopiedHost(false), 2000);
+      });
+    }
+  };
 
   const handleGoogleClick = async () => {
     setLoading(true);
@@ -100,9 +147,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Content */}
         <div className="p-6 overflow-y-auto space-y-4 flex-1">
           {error && (
-            <div className="flex items-start space-x-2 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-200 leading-relaxed">
-              <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-              <span>{error}</span>
+            <div className="space-y-2.5 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-200 leading-relaxed">
+              <div className="flex items-start space-x-2">
+                <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                <span>{error.message}</span>
+              </div>
+
+              {error.isUnauthorizedDomain && (
+                <div className="flex flex-wrap items-center gap-2 pl-6 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={handleCopyHost}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-bold text-white cursor-pointer"
+                  >
+                    {copiedHost ? (
+                      <Check className="w-3 h-3 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                    <span>{copiedHost ? "Copied!" : `Copy ${currentHost}`}</span>
+                  </button>
+                  <a
+                    href={AUTHORIZED_DOMAINS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E8793A]/20 hover:bg-[#E8793A]/30 border border-[#E8793A]/40 text-[10px] font-bold text-[#FFA873]"
+                  >
+                    <span>Open Firebase Settings</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
             </div>
           )}
 
@@ -129,23 +204,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </div>
 
-            <button
-              onClick={handleGoogleClick}
-              disabled={loading}
-              className="w-full py-3.5 px-4 bg-[#E8793A] hover:bg-[#F2925C] disabled:opacity-60 text-[#1C1512] font-bold rounded-xl text-xs transition-all flex items-center justify-center space-x-2.5 mt-2 cursor-pointer shadow-lg hover:shadow-[#E8793A]/20"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#1C1512]" />
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <>
-                  <Chrome className="w-4 h-4 text-[#1C1512]" />
-                  <span>Continue with Google</span>
-                </>
+            <div className="space-y-2 pt-1">
+              <button
+                onClick={handleGoogleClick}
+                disabled={loading}
+                className="w-full py-3.5 px-4 bg-[#E8793A] hover:bg-[#F2925C] disabled:opacity-60 text-[#1C1512] font-bold rounded-xl text-xs transition-all flex items-center justify-center space-x-2.5 cursor-pointer shadow-lg hover:shadow-[#E8793A]/20"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-[#1C1512]" />
+                    <span>Signing in...</span>
+                  </>
+                ) : (
+                  <>
+                    <Chrome className="w-4 h-4 text-[#1C1512]" />
+                    <span>Continue with Google</span>
+                  </>
+                )}
+              </button>
+
+              {onGuestSignIn && (
+                <button
+                  type="button"
+                  onClick={() => onGuestSignIn("Guest Creator")}
+                  className="w-full py-2.5 px-4 bg-white/5 hover:bg-white/10 border border-white/10 text-[#F3EDE7] font-semibold rounded-xl text-xs transition-all cursor-pointer"
+                >
+                  Continue as Guest (Local Export)
+                </button>
               )}
-            </button>
+            </div>
           </div>
         </div>
 
@@ -161,3 +248,4 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     </div>
   );
 };
+

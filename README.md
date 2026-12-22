@@ -128,7 +128,6 @@ Export your creations in multiple industry-standard formats:
 │   │   ├── GeminiAssistant.tsx      # AI idea generation & suggestions
 │   │   ├── GlassPanel.tsx           # Glassmorphism container wrapper
 │   │   ├── Inspector.tsx            # Hotspot, dimensions, and metadata inspector
-│   │   ├── MobileTouchSimulator.tsx # Mobile cursor emulation
 │   │   ├── PreviewCanvas.tsx        # High-zoom canvas with pixel grid & hotspot crosshair
 │   │   ├── Timeline.tsx             # Frame timeline scrubber with drag & drop
 │   │   ├── UploadZone.tsx           # Drag & drop upload area for files

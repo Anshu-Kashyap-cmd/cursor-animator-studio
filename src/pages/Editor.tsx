@@ -9,7 +9,6 @@ import { ExportModal } from "../components/ExportModal.tsx";
 import { GeminiAssistant } from "../components/GeminiAssistant.tsx";
 import { ColorPaletteManager } from "../components/ColorPaletteManager.tsx";
 import { CursorMagicEffects } from "../components/CursorMagicEffects.tsx";
-import { MobileTouchSimulator } from "../components/MobileTouchSimulator.tsx";
 import { EasingEditor } from "../components/EasingEditor.tsx";
 import { AutoTweenTool } from "../components/AutoTweenTool.tsx";
 import { AdvancedToolsStudio } from "../components/AdvancedToolsStudio.tsx";
@@ -1072,12 +1071,6 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
             onFramesUpdated={updateFramesAndHistory}
             allFrames={project.frames}
             selectedColor={selectedColor}
-            showToast={showToast}
-          />
-
-          <MobileTouchSimulator
-            activeFrame={activeFrame}
-            onFrameUpdated={handleFrameUpdated}
             showToast={showToast}
           />
         </div>
