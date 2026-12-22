@@ -34,8 +34,8 @@ Official Website & Portal: [aicreation2026.blogspot.com](https://aicreation2026.
 - Windows release dependencies are installed with `npm ci` from the committed lockfile; Electron and electron-builder versions are pinned.
 - Build jobs use read-only repository permissions and disable checkout credential persistence. Release publishing and GitHub Pages deployment receive write permissions only in their dedicated jobs.
 - GitHub Actions supplies the short-lived `GITHUB_TOKEN` required by those jobs. No personal access token or credential is stored in source code or project documentation. Never paste access tokens, signing keys, or passwords into Google AI Studio prompts, issue comments, or repository files.
-- The v1.1.4 local npm audit reported zero vulnerabilities on 2026-12-22. GitHub separately reported an aggregate of 21 Dependabot alerts; their details could not be retrieved with the available token, so they have not been individually verified here.
-- v1.1.4 signing was not configured. Verify release checksums and publisher information; checksums help detect file changes but do not prove publisher identity.
+- The v1.1.5 local npm audit reported zero vulnerabilities on 2026-12-22; re-run `npm audit` after dependency changes. GitHub separately reported an aggregate of 21 Dependabot alerts; their details could not be retrieved with the available token, so they have not been individually verified here.
+- Check each release's signing status. Verify release checksums and publisher information; checksums help detect file changes but do not prove publisher identity.
 
 ---
 
@@ -43,7 +43,7 @@ Official Website & Portal: [aicreation2026.blogspot.com](https://aicreation2026.
 
 | Version | Supported | Security Notes |
 | :--- | :---: | :--- |
-| `1.1.4` (Current) | ✅ Yes | Latest published Windows release; see the [release page](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.4). |
+| `1.1.5` (Current) | ✅ Yes | Current Windows release target; see the [release page](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5). |
 | Earlier releases | ⚠️ Archive only | Available for compatibility, but may not contain the latest security updates. |
 
 ---

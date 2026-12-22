@@ -143,3 +143,12 @@
   - `PROMPT.md` — Recorded the clarification for future AI-assisted work.
 - **Deployment Distinction:** GitHub Pages deploys from this repository on pushes to `main`; Google AI Studio publishes its Build-mode app to managed Cloud Run when **Publish** is used. Neither current workflow syncs changes between those deployments.
 - **Workflow:** For GitHub Pages, push to `main`. For the AI Studio URL, open the same AI Studio app, ensure it has the latest desired code, then publish it there. For `.EXE` releases, push a matching version tag to the repository; AI Studio publishing does not create Windows installers.
+
+## [2026-12-22] — Entry 15: Bundle App Logos for Windows Release
+- **Root Cause Mitigation:** The React UI referenced `./logo.png` as a public-file-relative URL. Updated app logos to use Vite-managed asset imports so the image is emitted beside the JS bundle and included in Electron's packaged `dist/assets` files.
+- **Files Added/Updated:**
+  - `src/assets/logo.png`, `src/assets.d.ts` — Added the Vite-importable logo asset and PNG module type.
+  - `src/pages/Landing.tsx`, `src/components/CreatorBanner.tsx`, `src/pages/LegalCenter.tsx`, `src/pages/Editor.tsx`, `src/pages/Settings.tsx`, `src/pages/Dashboard.tsx` — Replaced relative public logo URLs with the bundled asset.
+  - `index.html`, `package.json`, `package-lock.json`, `README.md`, `VERSION.md`, `SECURITY.md` — Bumped the release target to v1.1.5 and refreshed version/test guidance.
+  - `PROMPT.md` — Recorded the installed-app logo issue.
+- **Verification:** `npm run lint`, desktop `npm run build`, `npm audit`, and a Windows unpacked-package inspection passed; the hashed logo asset is present inside `app.asar`. The final Setup/Portable installers still require the v1.1.5 GitHub Actions release run.

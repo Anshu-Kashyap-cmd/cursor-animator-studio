@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import logoAsset from "../assets/logo.png";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -107,7 +108,7 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
           <div className="w-px h-6 bg-white/10" />
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2A1810] via-[#1C1512] to-[#2E1838] flex items-center justify-center border border-[#E8793A]/40 overflow-hidden shrink-0">
             <img
-              src="./logo.png"
+              src={logoAsset}
               alt="Cursor Animator Studio Logo"
               className="w-full h-full object-contain p-0.5"
             />

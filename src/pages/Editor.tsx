@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import logoAsset from "../assets/logo.png";
 import { MousePointer, ArrowLeft, Save, FileDown, Undo, Redo, HelpCircle, AlertCircle, ChevronRight, Check, RefreshCw, Eye, Grid, Layers, Keyboard, Search, X } from "lucide-react";
 import { GlassPanel } from "../components/GlassPanel.tsx";
 import { PreviewCanvas } from "../components/PreviewCanvas.tsx";
@@ -845,7 +846,7 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
           <div className="w-px h-6 bg-white/10"></div>
 
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2A1810] via-[#1C1512] to-[#2E1838] flex items-center justify-center border border-[#E8793A]/40 overflow-hidden shrink-0 shadow-sm">
-            <img src="./logo.png" alt="Logo" className="w-full h-full object-contain p-0.5" />
+            <img src={logoAsset} alt="Logo" className="w-full h-full object-contain p-0.5" />
           </div>
 
           <div className="flex items-center space-x-2">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import logoAsset from "../assets/logo.png";
 import { ArrowLeft, Search, SlidersHorizontal, MousePointer, Trash2, Edit3, Copy, RefreshCw, Clock, HardDriveDownload, Sparkles, FolderPlus } from "lucide-react";
 import { GlassPanel } from "../components/GlassPanel.tsx";
 import { CreatorBanner } from "../components/CreatorBanner.tsx";
@@ -152,7 +153,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onSelectProject, onN
           </button>
           <div className="w-px h-6 bg-white/10"></div>
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2A1810] via-[#1C1512] to-[#2E1838] flex items-center justify-center border border-[#E8793A]/40 overflow-hidden shrink-0 shadow-md shadow-[#E8793A]/10">
-            <img src="./logo.png" alt="Cursor Animator Studio Logo" className="w-full h-full object-contain p-0.5" />
+            <img src={logoAsset} alt="Cursor Animator Studio Logo" className="w-full h-full object-contain p-0.5" />
           </div>
           <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-white to-[#B8ADA3] bg-clip-text text-transparent">
             My Cursors Dashboard

@@ -1,7 +1,7 @@
 # VERSION.md — Cursor Animator Studio Release History
 
-> **Current Windows Release (`package.json`):** `v1.1.4` (2026-12-22)
-> **Release Tag:** [`v1.1.4`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.4)
+> **Current Windows Release (`package.json`):** `v1.1.5` (2026-12-22)
+> **Release Tag:** [`v1.1.5`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5)
 > **All Windows Downloads:** [GitHub Pages archive](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/)
 > **Maintainer:** Anshu Kashyap ([https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com))
 > **License:** MIT (100% Free & Open-Source)
@@ -15,22 +15,23 @@
 | **GitHub Pages** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` |
 | **Windows Downloads Archive** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/` |
 | **PWA (Offline / Installable)** | Active | `public/manifest.json` + `public/sw.js` (`v4`) |
-| **Windows 10/11 (x64 Setup `.EXE`)** | Published | `Cursor.Animator.Studio-Setup-1.1.4-x64.exe` |
-| **Windows 10/11 (x64 Portable `.EXE`)** | Published | `Cursor.Animator.Studio-Portable-1.1.4-x64.exe` |
+| **Windows 10/11 (x64 Setup `.EXE`)** | Release workflow | `Cursor.Animator.Studio-Setup-1.1.5-x64.exe` |
+| **Windows 10/11 (x64 Portable `.EXE`)** | Release workflow | `Cursor.Animator.Studio-Portable-1.1.5-x64.exe` |
 
 ---
 
-## Current Release — `v1.1.4` (2026-12-22)
+## Current Release — `v1.1.5` (2026-12-22)
 
-- **GitHub Release:** https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.4
+- **GitHub Release:** https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5
 - **Auto-updating website:** https://anshu-kashyap-cmd.github.io/cursor-animator-studio/ — updated by pushes to `main` through the GitHub Pages Actions workflow.
 - **Separate AI Studio host:** https://cursor-animator-studio.ai.studio — Google AI Studio publishes Build-mode apps to managed Cloud Run. Update the app there and click **Publish** to republish; this repository's workflows do not deploy to that host. See [Google's publishing guide](https://aistudio.google.com/docs/aistudio-deploying).
-- **Setup installer:** `Cursor.Animator.Studio-Setup-1.1.4-x64.exe`
-- **Portable app:** `Cursor.Animator.Studio-Portable-1.1.4-x64.exe`
+- **Setup installer:** `Cursor.Animator.Studio-Setup-1.1.5-x64.exe`
+- **Portable app:** `Cursor.Animator.Studio-Portable-1.1.5-x64.exe`
 - **Checksums:** `SHA256SUMS.txt` is attached to the release. Verify the downloaded `.EXE` against it before running.
 - **Installation test:** Download the **Setup installer** to test the Windows installation wizard, install-location selection, and shortcuts. The **Portable app** runs without installation and does not test the installer wizard.
-- **Signing note:** SignPath signing was not configured for this release. Windows SmartScreen may show a warning; verify the file and publisher before deciding whether to continue.
-- **Build status:** The v1.1.4 Windows build/release workflow and GitHub Pages deployment completed successfully.
+- **Logo fix:** React app logos are imported as bundled Vite assets so the packaged Electron app loads them from its `dist/assets` folder instead of relying on a relative public-file URL.
+- **Signing note:** Check the release notes for this build's signing status. Windows SmartScreen may show a warning if it is unsigned; verify the file and publisher before deciding whether to continue.
+- **Build status:** The v1.1.5 release build will be verified by GitHub Actions after its tag is pushed.
 
 ### Routine update flow
 

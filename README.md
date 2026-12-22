@@ -273,9 +273,9 @@ Browse every published Windows 10/11 (x64) version on the **[Windows Downloads p
 
 ### Which download should I test?
 
-- **Test the installation process:** Download the version's **Setup `.EXE`** (v1.1.4: [`Cursor.Animator.Studio-Setup-1.1.4-x64.exe`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/download/v1.1.4/Cursor.Animator.Studio-Setup-1.1.4-x64.exe)). It opens the Windows setup wizard.
+- **Test the installation process:** Download the version's **Setup `.EXE`** (v1.1.5: [`Cursor.Animator.Studio-Setup-1.1.5-x64.exe`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/download/v1.1.5/Cursor.Animator.Studio-Setup-1.1.5-x64.exe)). It opens the Windows setup wizard.
 - **Test without installing:** Choose the **Portable `.EXE`**. It runs directly and does not exercise the setup wizard.
-- Before running either file, compare its SHA-256 hash with that release's `SHA256SUMS.txt`. Signing is not configured for v1.1.4, so SmartScreen may show a warning.
+- Before running either file, compare its SHA-256 hash with that release's `SHA256SUMS.txt`. Signing availability is noted on the release page; SmartScreen may show a warning if the build is unsigned.
 
 > **Code Signing Policy:** Free code signing provided by **[SignPath.io](https://signpath.io/)**, certificate by **[SignPath Foundation](https://signpath.org/)** *(Open Source MIT license program — CI workflow ready in `.github/workflows/build-windows-exe.yml`)*.
 
@@ -288,7 +288,7 @@ When continuing work in Google AI Studio or another coding assistant, use these 
 - [VERSION.md](./VERSION.md) — current release and installer guidance.
 - [SECURITY.md](./SECURITY.md) — security controls and known review limitations.
 
-The current Windows release is **v1.1.4**. Never put access tokens, signing keys, passwords, or other credentials in prompts, source files, or these documentation files.
+The current Windows release is **v1.1.5**. Never put access tokens, signing keys, passwords, or other credentials in prompts, source files, or these documentation files.
 
 ---
 

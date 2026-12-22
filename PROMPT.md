@@ -92,3 +92,7 @@
 - Asked whether the Google AI Studio domain or the GitHub Pages URL is the automatically updated website, whether the URL changes after each build, and whether GitHub Pages settings must be changed each time.
 - Requested documenting the deployment flow for future work: pushes to `main` update GitHub Pages; version tags trigger Windows release builds; the Google AI Studio host is separate unless explicitly connected.
 - Clarified that the Google AI Studio app can be updated by opening the same app in Build mode and using **Publish**; this deploys through AI Studio and is separate from the GitHub Pages workflow.
+
+## Prompt 20 — Fix Missing Logo in Installed Windows App
+- Reported that the installed v1.1.4 app showed broken/missing logos in its header and hero area.
+- Requested fixing the packaged app, bumping its version, and publishing a new Windows installer.
