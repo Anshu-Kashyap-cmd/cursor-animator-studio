@@ -71,3 +71,9 @@
 ## Prompt 15 — Fix `.CUR` Upload Corrupted Diagonal Lines & Remove Mobile Touch Simulator
 - Shared screenshot showing a `256×256` uploaded `.cur` file rendering diagonal streaked lines at the bottom instead of the visible cursor.
 - Requested fixing `.cur` upload parsing completely and removing the entire Mobile Touch Simulator component.
+
+## Prompt 16 — Real-Time Silhouette FX & Windows Release Automation
+- Requested adding 12 seamless Ultra cursor effects rendered against real uploaded cursor alpha contours, animated live gallery previews, searchable preset metadata, Ultra/Pro/New/Classic/Favorites filters, and recommended timing.
+- Requested premium Windows installer branding and a one-time first-launch publisher dialog while preserving Electron sandboxing and existing cursor exports.
+- Requested Windows CI quality gates, optional SignPath/.pfx signing, SHA-256 checksums, and informative GitHub Release notes.
+- Requested updating the engineering log and releasing a Windows `.EXE` through GitHub Actions.

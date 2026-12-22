@@ -1,4 +1,5 @@
 import { applyEasing, EasingType } from "./easing.ts";
+import { renderAdvancedPresetFrame } from "./advancedPresets.ts";
 
 export type EffectPreset =
   | "spin"
@@ -68,7 +69,19 @@ export type EffectPreset =
   | "sonicBoom"
   | "pixelRain"
   | "magicRunicCircle"
-  | "laserSaber";
+  | "laserSaber"
+  | "contourElectric"
+  | "moltenGoldFoil"
+  | "prismGlassRefract"
+  | "cyberOutlineScan"
+  | "plasmaEdgeBurn"
+  | "glitchVHSPro"
+  | "velvetShadowLift"
+  | "magneticParticles"
+  | "waterCaustics"
+  | "radarPulseLock"
+  | "frostCrystalGrow"
+  | "obsidianPulse";
 
 export interface EffectGeneratorConfig {
   frameCount: number;
@@ -2408,6 +2421,33 @@ export function generateEffectFrames(
         ctx.stroke();
 
         ctx.restore();
+        break;
+      }
+
+      case "contourElectric":
+      case "moltenGoldFoil":
+      case "prismGlassRefract":
+      case "cyberOutlineScan":
+      case "plasmaEdgeBurn":
+      case "glitchVHSPro":
+      case "velvetShadowLift":
+      case "magneticParticles":
+      case "waterCaustics":
+      case "radarPulseLock":
+      case "frostCrystalGrow":
+      case "obsidianPulse": {
+        const sc = Math.max(1, Math.min(width, height) / 32);
+        renderAdvancedPresetFrame(
+          ctx,
+          sourceCanvas,
+          sourceHotspotX,
+          sourceHotspotY,
+          progress,
+          t,
+          { seed, accentColor },
+          sc,
+          effectPreset,
+        );
         break;
       }
 

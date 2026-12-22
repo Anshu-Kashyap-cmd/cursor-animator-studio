@@ -88,3 +88,20 @@
   - `src/pages/Editor.tsx` & `README.md` — Removed all `MobileTouchSimulator` references.
 - **Files Deleted:**
   - `src/components/MobileTouchSimulator.tsx`
+
+## [2026-12-22] — Entry 10: Contour-Based Ultra FX & Windows Release Pipeline
+- **Files Added:**
+  - `src/engine/effects/pixelShaders.ts` — Pure canvas/ImageData alpha-contour, rim-glow, foil, chromatic split, bloom, scanline, and seeded-noise helpers.
+  - `src/engine/effects/advancedPresets.ts` — Twelve seamless contour-aware renderers and a shared real-time preview renderer.
+  - `src/engine/effects/presetRegistry.ts` — Central preset titles, descriptions, tiers, accents, and recommended timing metadata for all 80 presets.
+  - `electron/firstLaunchDialog.cjs` — Allowlisted official-link welcome/About dialog, shown once per user-data profile.
+- **Files Updated:**
+  - `src/engine/effects/index.ts` — Added the 12 Ultra IDs and delegated frame generation without mutating source pixels or hotspots.
+  - `src/components/EffectGallery.tsx` — Switched to the shared metadata registry; added live Ultra previews, search, tier tabs/badges, favorites, and recommended timing.
+  - `electron/main.cjs` — Runs the first-launch dialog and adds an explicit Help → About action while keeping renderer isolation enabled.
+  - `electron/installer.nsh` — Added versioned wizard branding, web app details, and an official-build confirmation prompt.
+  - `.github/workflows/build-windows-exe.yml` — Added lint/build gates, robust SHA-256 generation, and release attribution/checksum/SmartScreen notes.
+  - `package.json`, `package-lock.json` — Bumped the desktop release version to `1.1.0`.
+  - `PROMPT.md`, `AILOG.md` — Recorded the request and implementation.
+- **Verified Existing Configuration:** `electron-builder.yml` already names the publisher, builds NSIS and portable targets, and includes `electron/**/*` (including `firstLaunchDialog.cjs`); installer assets generator already emits the configured icon/sidebar/header files.
+- **Verification:** `npm run lint`, `npm run build`, `node scripts/windows/generate-installer-assets.mjs`, and JavaScript syntax checks passed. Windows `.EXE` generation runs on the Windows GitHub Actions runner.

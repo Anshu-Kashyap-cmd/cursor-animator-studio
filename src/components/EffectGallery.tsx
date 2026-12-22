@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Sparkles, Sliders, PlayCircle, Heart } from "lucide-react";
+import { Sparkles, Sliders, PlayCircle, Heart, Search } from "lucide-react";
 import { EffectPreset } from "../engine/effects/index.ts";
 import { EasingType } from "../engine/effects/easing.ts";
+import { buildSeamlessPreviewFrame } from "../engine/effects/advancedPresets.ts";
+import { EFFECT_PRESETS } from "../engine/effects/presetRegistry.ts";
 
 interface EffectGalleryProps {
   selectedPreset: EffectPreset;
@@ -14,82 +16,7 @@ interface EffectGalleryProps {
   onTotalDurationChanged: (ms: number) => void;
 }
 
-interface PresetItem {
-  id: EffectPreset;
-  title: string;
-  description: string;
-}
-
-const PRESETS: PresetItem[] = [
-  { id: "spin", title: "Spin / Rotate", description: "Rotates the cursor image through 360° across frames." },
-  { id: "pulse", title: "Pulse / Breathe", description: "Scales the cursor size up and down with organic easing." },
-  { id: "glow", title: "Glow Pulse", description: "Soft, pulsing ambient glow around the cursor." },
-  { id: "bounce", title: "Bounce & Squash", description: "Vertical bounce with elastic squash on landing." },
-  { id: "colorShift", title: "Color Shift", description: "Smoothly shifts the cursor color hue across a full loop." },
-  { id: "particleTrail", title: "Particle Trail", description: "Magical trail of sparkling particles following the hotspot." },
-  { id: "shake", title: "Shake / Jitter", description: "Hyper-energetic seeded-random position jitter." },
-  { id: "emberFlicker", title: "🔥 Ember Flicker", description: "Fiery flicker with warm ember sparks floating upwards." },
-  { id: "rippleRing", title: "💧 Ripple Ring", description: "Concentric blue water ripples emanating from hotspot." },
-  { id: "snowFlake", title: "❄️ Snowflake Spin", description: "Soft, spinning crystalline hexagonal snowflakes." },
-  { id: "rainbowTrail", title: "🌈 Rainbow Trail", description: "Spectral trailing colors changing hue along a path." },
-  { id: "thunderStrike", title: "⚡ Static Arc / Bolt", description: "Energetic lightning strike sparking from top to hotspot." },
-  { id: "nebulaSwirl", title: "🌌 Nebula Swirl", description: "Cosmic purple and magenta dust particles orbiting hotspot." },
-  { id: "synthwaveGlow", title: "🌴 Synthwave Neon", description: "Cyberpunk dual-tone pink glow with cyan laser scanline." },
-  { id: "rgbGlitch", title: "👾 RGB Split Glitch", description: "Horizontal row displacement with retro cyan/magenta digital bars." },
-  { id: "fairyDust", title: "✨ Fairy Star Dust", description: "Spiraling gold glitter star sparkles floating around hotspot." },
-  { id: "bloodDrip", title: "🩸 Blood Drip", description: "Gothic, crimson red droplets dripping down from hotspot." },
-  { id: "beatPulse", title: "🎵 Music Beat Pulse", description: "Bouncing audio equalizer bars surrounding the cursor." },
-  { id: "fireAndIce", title: "🔮 Fire & Ice Aura", description: "Premium hybrid of orange flames and cyan ice crystal sparkles." },
-  { id: "fire", title: "🔥 Cosmic Firestorm", description: "Roaring procedural flame storm rising behind the cursor." },
-  { id: "dragon", title: "🐉 Jade Dragon Spirit", description: "Glow-guided emerald-jade and gold dragon coiling around the clickpoint." },
-  { id: "laser", title: "⚡ Cyberpunk Laser Beam", description: "A white-hot futuristic pulsing laser line with high neon pink outer glow." },
-  { id: "matrixRain", title: "📟 Matrix Digital Rain", description: "Green digital rain cascading down from the pointer." },
-  { id: "heartBurst", title: "💖 Heart Burst Bubble", description: "Pulsing pink hearts floating upwards around the hotspot." },
-  { id: "goldRing", title: "✨ Golden Orbit Ring", description: "Spinning rings of gold dust swirling behind the pointer." },
-  { id: "snowBlizzard", title: "❄️ Snowy Blizzard Drift", description: "Gusts of snowy crystalline particles blowing sideways." },
-  { id: "chromaWave", title: "🌈 Chroma Radial Wave", description: "A vibrant flowing color-cycling spectrum aura." },
-  { id: "quantumSpark", title: "⚛️ Quantum Spark Orbit", description: "Multicolor particles spinning in 3D electron orbits." },
-  { id: "retroPortal", title: "🌀 Retro Pixel Portal", description: "A rotating pixelated neon portal swirling behind the pointer." },
-  { id: "glitchScanner", title: "📟 Neon Glitch Scanner", description: "A futuristic green scanning line with active horizontal row slice-shifts." },
-  { id: "cosmicSupernova", title: "💥 Cosmic Supernova Blast", description: "An expanding energetic celestial explosion with warm star-flares." },
-  { id: "portalVortex", title: "🌀 Swirling Portal Vortex", description: "A rotating time-space neon black-hole vortex behind the cursor." },
-  { id: "heartbeat", title: "💓 Heartbeat Throb", description: "Double-beat physical pulse scale with a glowing red throb." },
-  { id: "plasmaShield", title: "🛡️ Plasma Forcefield", description: "Pulsing cyan/violet energy bubble shielding the pointer." },
-  { id: "superSaiyan", title: "🔥 Golden Aura Flare", description: "Flaming golden kinetic energy strands rising behind the cursor." },
-  { id: "cherryBlossom", title: "🌸 Sakura Blossom Drift", description: "Soft pink cherry blossom petals spinning and falling around clickpoint." },
-  { id: "electricSpark", title: "⚡ Electric Plasma Arc", description: "Chaotic cyan electrical arcs snapping between hotspot and boundaries." },
-  { id: "poisonCloud", title: "☣️ Toxic Spore Cloud", description: "Green bubbling toxic spore cloud floating outwards." },
-  { id: "waterSplash", title: "🌊 Tidal Wave Splash", description: "Blue oceanic droplets splashing up and outwards with physics." },
-  { id: "disintegration", title: "🌌 Pixel Disintegration", description: "Dissolving pixel particles disintegrating and drifting away." },
-  { id: "magmaCore", title: "🌋 Volcanic Magma Core", description: "Lava glow crackles and orange magma sparks rising." },
-  { id: "goldenHalo", title: "😇 Celestial Golden Halo", description: "A divine spinning glowing golden ring orbiting above the hotspot." },
-  { id: "dnaHelix", title: "🧬 DNA Helix Orbit", description: "Cyan and magenta double-stranded genetic helix spinning around hotspot." },
-  { id: "discoParty", title: "🪩 Retro Disco Lights", description: "Multi-directional flashing colored disco light beams pivoting from center." },
-  { id: "ghostPhantom", title: "👻 Phantom Echoes", description: "Multiple trailing semitransparent ghost cursors fading backwards." },
-  { id: "vampireBats", title: "🦇 Haunted Vampire Bats", description: "Vampire bats flapping wings and flying outwards from clickpoint." },
-  { id: "digitalMatrix", title: "📟 Cyber Binary Stream", description: "Cascading green binary 1s and 0s falling down around cursor." },
-  { id: "bubblePop", title: "🫧 Fizzy Water Bubbles", description: "Floating translucent bubbles expanding and popping into sparkles." },
-  { id: "blackHole", title: "🕳️ Gravitational Swirl", description: "Cosmic space-bending black hole vortex pulling everything in." },
-  { id: "butterflyFlight", title: "🦋 Fluttering Butterflies", description: "Magical iridescent butterflies flapping wings around the pointer." },
-  { id: "magicSpell", title: "🧙‍♂️ Wizard Spell Glyphs", description: "An ancient purple glowing runic spell shield rotating behind." },
-  { id: "crystalShards", title: "💎 Prismatic Crystal Shards", description: "Prismatic diamond shards bursting and refracting rainbow light." },
-  { id: "auroraBorealis", title: "🌌 Aurora Borealis Wave", description: "Flowing green-teal neon curtains waving dynamically in background." },
-  { id: "steampunkGear", title: "⚙️ Steampunk Cog Gear", description: "Rotating physical bronze interlocking clockwork gear behind pointer." },
-  { id: "kunaiTrail", title: "🗡️ Animated Kunai", description: "Procedural carbon-black ninja kunai blade with a swirling neon-green chakra trail." },
-  { id: "narutoRasengan", title: "🌀 Swirling Rasengan", description: "An immersive rotating sphere of glowing blue chakra particles and energy spiral rings." },
-  { id: "gokuSuperSaiyanBlue", title: "🌌 Goku Super Saiyan Blue Aura", description: "Cyan and indigo kinetic fire aura rising upwards with electric sparks." },
-  { id: "ghostInTheShell", title: "🤖 Cyber Glitch Scan", description: "Holographic scanlines with horizontal shifting row slices." },
-  { id: "phoenixRise", title: "🐦 Phoenix Wings Flap", description: "Flapping golden and crimson fire wings behind the pointer." },
-  { id: "cosmicNebulaEye", title: "👁️ Cosmic Nebula Eye", description: "Orbiting galaxy rings swirling around cosmic dark matter." },
-  { id: "glitchRave", title: "⚡ Glitch Rave Equalizer", description: "High-frequency pulsing neon green and pink music bars." },
-  { id: "luffyGearFifth", title: "☁️ Luffy Gear 5 Cloud", description: "White puffy cartoon smoke rings orbiting with golden sun glow." },
-  { id: "zenGarden", title: "🎋 Zen Ripple Leaf", description: "Calm sand ripples with floating tea leaves and cherry blossoms." },
-  { id: "demonSlayerSlash", title: "⚔️ Demon Slayer Slash", description: "Coiling water dragon waves and fire swirls sweeping the pointer." },
-  { id: "sonicBoom", title: "💨 Sonic Boom Cone", description: "Expanding high-velocity shockwave circles with speed trails." },
-  { id: "pixelRain", title: "👾 Retro Pixel Rain", description: "8-bit block pixel raindrops cascading down with retro grid splashes." },
-  { id: "magicRunicCircle", title: "🔮 Magic Runic Shield", description: "Rotating ancient runic circle glyph shields with inner hexagram stars." },
-  { id: "laserSaber", title: "⚔️ Crossed Laser Sabers", description: "Dual green and red plasma saber bars discharging electricity." }
-];
+const PRESETS = EFFECT_PRESETS;
 
 /**
  * Renders a tiny animated canvas showing the preset effect
@@ -106,6 +33,26 @@ const MiniEffectPreview: React.FC<{ preset: EffectPreset }> = ({ preset }) => {
 
     let frameId: number;
     let angle = 0;
+    const sourceCanvas = document.createElement("canvas");
+    sourceCanvas.width = 32;
+    sourceCanvas.height = 32;
+    const sourceCtx = sourceCanvas.getContext("2d");
+    if (sourceCtx) {
+      sourceCtx.fillStyle = "#B8ADA3";
+      sourceCtx.strokeStyle = "#F3EDE7";
+      sourceCtx.lineWidth = 1.5;
+      sourceCtx.beginPath();
+      sourceCtx.moveTo(8, 6);
+      sourceCtx.lineTo(20, 14);
+      sourceCtx.lineTo(14, 15);
+      sourceCtx.lineTo(18, 22);
+      sourceCtx.lineTo(15, 23);
+      sourceCtx.lineTo(11, 16);
+      sourceCtx.lineTo(8, 18);
+      sourceCtx.closePath();
+      sourceCtx.fill();
+      sourceCtx.stroke();
+    }
 
     const render = () => {
       const w = canvas.width;
@@ -144,6 +91,21 @@ const MiniEffectPreview: React.FC<{ preset: EffectPreset }> = ({ preset }) => {
       const now = Date.now() / 1000;
 
       switch (preset) {
+        case "contourElectric":
+        case "moltenGoldFoil":
+        case "prismGlassRefract":
+        case "cyberOutlineScan":
+        case "plasmaEdgeBurn":
+        case "glitchVHSPro":
+        case "velvetShadowLift":
+        case "magneticParticles":
+        case "waterCaustics":
+        case "radarPulseLock":
+        case "frostCrystalGrow":
+        case "obsidianPulse":
+          buildSeamlessPreviewFrame(ctx, sourceCanvas, preset, (now / 2.4) % 1);
+          break;
+
         case "spin":
           ctx.translate(w / 2, h / 2);
           ctx.rotate(now * Math.PI * 1.5);
@@ -1101,7 +1063,8 @@ export const EffectGallery: React.FC<EffectGalleryProps> = ({
   totalDurationMs,
   onTotalDurationChanged,
 }) => {
-  const [category, setCategory] = useState<"all" | "classic" | "new" | "favorites">("all");
+  const [category, setCategory] = useState<"all" | "ultra" | "pro" | "classic" | "new" | "favorites">("all");
+  const [searchTerm, setSearchTerm] = useState("");
   const [customFramesInput, setCustomFramesInput] = useState<string>(String(frameCount));
 
   useEffect(() => {
@@ -1129,60 +1092,19 @@ export const EffectGallery: React.FC<EffectGalleryProps> = ({
     });
   };
 
-  const newPresetIds = [
-    "matrixRain",
-    "heartBurst",
-    "goldRing",
-    "snowBlizzard",
-    "chromaWave",
-    "quantumSpark",
-    "retroPortal",
-    "glitchScanner",
-    "cosmicSupernova",
-    "portalVortex",
-    "heartbeat",
-    "plasmaShield",
-    "superSaiyan",
-    "cherryBlossom",
-    "electricSpark",
-    "poisonCloud",
-    "waterSplash",
-    "disintegration",
-    "magmaCore",
-    "goldenHalo",
-    "dnaHelix",
-    "discoParty",
-    "ghostPhantom",
-    "vampireBats",
-    "digitalMatrix",
-    "bubblePop",
-    "blackHole",
-    "butterflyFlight",
-    "magicSpell",
-    "crystalShards",
-    "auroraBorealis",
-    "steampunkGear",
-    "kunaiTrail",
-    "narutoRasengan",
-    "gokuSuperSaiyanBlue",
-    "ghostInTheShell",
-    "phoenixRise",
-    "cosmicNebulaEye",
-    "glitchRave",
-    "luffyGearFifth",
-    "zenGarden",
-    "demonSlayerSlash",
-    "sonicBoom",
-    "pixelRain",
-    "magicRunicCircle",
-    "laserSaber",
-  ];
-
+  const selectedMetadata = PRESETS.find((preset) => preset.id === selectedPreset);
   const filteredPresets = PRESETS.filter((p) => {
-    if (category === "classic") return !newPresetIds.includes(p.id);
-    if (category === "new") return newPresetIds.includes(p.id);
-    if (category === "favorites") return favorites.includes(p.id);
-    return true;
+    const matchesCategory =
+      category === "all" ||
+      (category === "favorites" && favorites.includes(p.id)) ||
+      (category !== "favorites" && p.tier === category);
+    const query = searchTerm.trim().toLocaleLowerCase();
+    const matchesSearch =
+      !query ||
+      p.title.toLocaleLowerCase().includes(query) ||
+      p.description.toLocaleLowerCase().includes(query) ||
+      p.tier.includes(query);
+    return matchesCategory && matchesSearch;
   });
 
   return (
@@ -1315,15 +1237,29 @@ export const EffectGallery: React.FC<EffectGalleryProps> = ({
           onChange={(e) => onPresetSelected(e.target.value as EffectPreset)}
           className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-sm text-[#F3EDE7] focus:border-[#E8793A] focus:outline-none cursor-pointer font-bold"
         >
+          <optgroup label="ULTRA FX" className="text-cyan-300 font-bold bg-[#1C1512]">
+            {PRESETS.filter((p) => p.tier === "ultra").map((p) => (
+              <option key={p.id} value={p.id} className="bg-[#1C1512] text-[#F3EDE7] font-semibold">
+                {p.title}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="PRO FX" className="text-violet-300 font-bold bg-[#1C1512]">
+            {PRESETS.filter((p) => p.tier === "pro").map((p) => (
+              <option key={p.id} value={p.id} className="bg-[#1C1512] text-[#F3EDE7] font-semibold">
+                {p.title}
+              </option>
+            ))}
+          </optgroup>
           <optgroup label="✨ NEW CREATIVE PRESETS" className="text-[#E8793A] font-bold bg-[#1C1512]">
-            {PRESETS.filter((p) => newPresetIds.includes(p.id)).map((p) => (
+            {PRESETS.filter((p) => p.tier === "new").map((p) => (
               <option key={p.id} value={p.id} className="bg-[#1C1512] text-[#F3EDE7] font-semibold">
                 {p.title} (New)
               </option>
             ))}
           </optgroup>
           <optgroup label="⚡ CLASSIC PRESETS" className="text-[#B8ADA3] font-bold bg-[#1C1512]">
-            {PRESETS.filter((p) => !newPresetIds.includes(p.id)).map((p) => (
+            {PRESETS.filter((p) => p.tier === "classic").map((p) => (
               <option key={p.id} value={p.id} className="bg-[#1C1512] text-[#F3EDE7] font-semibold">
                 {p.title}
               </option>
@@ -1334,63 +1270,78 @@ export const EffectGallery: React.FC<EffectGalleryProps> = ({
 
       {/* 4. Filter Tabs and Visual Preset Cards Grid */}
       <div className="space-y-4 pt-1">
+        {selectedMetadata?.tier === "ultra" && (
+          <button
+            type="button"
+            onClick={() => {
+              onFrameCountChanged(selectedMetadata.recommendedFrames);
+              onTotalDurationChanged(selectedMetadata.recommendedDurationMs);
+              setCustomFramesInput(String(selectedMetadata.recommendedFrames));
+            }}
+            className="w-full rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-3 py-2 text-left text-[11px] font-semibold text-cyan-100 hover:bg-cyan-400/15 transition-colors"
+            title="Set the recommended seamless loop timing for this Ultra effect"
+          >
+            Apply Recommended Timing · {selectedMetadata.recommendedFrames} frames /{" "}
+            {(selectedMetadata.recommendedDurationMs / 1000).toFixed(1)}s
+          </button>
+        )}
         <div className="flex items-center justify-between">
           <label className="text-xs font-bold text-[#F3EDE7] uppercase tracking-wider block">Visual Preset Gallery</label>
           <span className="text-[10px] font-mono text-[#B8ADA3]">{filteredPresets.length} items</span>
         </div>
 
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search effects..."
+            aria-label="Search effect presets"
+            className="w-full rounded-lg border border-white/10 bg-black/30 py-2 pl-9 pr-3 text-xs text-[#F3EDE7] placeholder:text-neutral-600 focus:border-[#E8793A] focus:outline-none"
+          />
+        </div>
+
         {/* Category Tabs */}
-        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/30 border border-white/5">
-          <button
-            onClick={() => setCategory("all")}
-            className={`py-1.5 rounded-lg text-[9px] font-bold transition-all cursor-pointer ${
-              category === "all"
-                ? "bg-[#E8793A] text-[#1C1512]"
-                : "text-[#B8ADA3] hover:text-[#F3EDE7] hover:bg-white/[0.02]"
-            }`}
-          >
-            All
-          </button>
-          <button
-            onClick={() => setCategory("classic")}
-            className={`py-1.5 rounded-lg text-[9px] font-bold transition-all cursor-pointer ${
-              category === "classic"
-                ? "bg-[#E8793A] text-[#1C1512]"
-                : "text-[#B8ADA3] hover:text-[#F3EDE7] hover:bg-white/[0.02]"
-            }`}
-          >
-            Classic
-          </button>
-          <button
-            onClick={() => setCategory("new")}
-            className={`py-1.5 rounded-lg text-[9px] font-bold transition-all cursor-pointer ${
-              category === "new"
-                ? "bg-[#E8793A] text-[#1C1512]"
-                : "text-[#B8ADA3] hover:text-[#F3EDE7] hover:bg-white/[0.02]"
-            }`}
-          >
-            New
-          </button>
-          <button
-            onClick={() => setCategory("favorites")}
-            className={`py-1.5 rounded-lg text-[9px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-              category === "favorites"
-                ? "bg-[#E8793A] text-[#1C1512]"
-                : "text-[#B8ADA3] hover:text-[#F3EDE7] hover:bg-white/[0.02]"
-            }`}
-            title="My Favorited Presets"
-          >
-            <Heart className={`w-3 h-3 ${category === "favorites" ? "fill-[#1C1512]" : "fill-transparent text-[#B8ADA3]"}`} />
-            <span>Favs</span>
-          </button>
+        <div className="flex gap-1 overflow-x-auto rounded-xl border border-white/5 bg-black/30 p-1 [scrollbar-width:thin]">
+          {([
+            ["all", "All"],
+            ["ultra", "ULTRA"],
+            ["pro", "PRO FX"],
+            ["new", "New"],
+            ["classic", "Classic"],
+            ["favorites", "Favs"],
+          ] as const).map(([value, label]) => (
+            <button
+              key={value}
+              onClick={() => setCategory(value)}
+              className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[9px] font-bold transition-all cursor-pointer ${
+                category === value
+                  ? "bg-[#E8793A] text-[#1C1512]"
+                  : "text-[#B8ADA3] hover:text-[#F3EDE7] hover:bg-white/[0.02]"
+              }`}
+              title={value === "favorites" ? "My Favorited Presets" : `${label} presets`}
+            >
+              {value === "favorites" && (
+                <Heart className="mr-1 inline h-3 w-3" />
+              )}
+              {label}
+            </button>
+          ))}
         </div>
 
         {/* Grid of Preset Cards */}
         {filteredPresets.length === 0 ? (
           <div className="text-center py-8 px-4 rounded-xl border border-dashed border-white/10 bg-black/15">
             <Heart className="w-5 h-5 text-neutral-600 mx-auto mb-1.5" />
-            <p className="text-xs text-neutral-400 font-bold">No favorites yet!</p>
-            <p className="text-[10px] text-neutral-500 mt-0.5 leading-normal">Tap the heart on any preset to save it here.</p>
+            <p className="text-xs text-neutral-400 font-bold">
+              {category === "favorites" && !searchTerm ? "No favorites yet!" : "No matching effects"}
+            </p>
+            <p className="text-[10px] text-neutral-500 mt-0.5 leading-normal">
+              {category === "favorites" && !searchTerm
+                ? "Tap the heart on any preset to save it here."
+                : "Try another search or category."}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2.5">
@@ -1409,6 +1360,17 @@ export const EffectGallery: React.FC<EffectGalleryProps> = ({
                   title={`${p.title}: ${p.description}`}
                 >
                   {/* Heart Button at Top Right */}
+                  {(p.tier === "ultra" || p.tier === "pro") && (
+                    <span
+                      className={`absolute left-1.5 top-1.5 rounded border px-1.5 py-0.5 text-[7px] font-black tracking-wide ${
+                        p.tier === "ultra"
+                          ? "border-cyan-300/30 bg-cyan-300/10 text-cyan-200"
+                          : "border-violet-300/30 bg-violet-300/10 text-violet-200"
+                      }`}
+                    >
+                      {p.tier === "ultra" ? "ULTRA" : "PRO"}
+                    </span>
+                  )}
                   <button
                     onClick={(e) => toggleFavorite(e, p.id)}
                     className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/40 border border-white/5 hover:border-[#E8793A] transition-all hover:scale-110 cursor-pointer z-10"
@@ -1430,13 +1392,13 @@ export const EffectGallery: React.FC<EffectGalleryProps> = ({
                   {/* Truncated Text Title */}
                   <div className="w-full text-center mt-1.5">
                     <h4 className={`text-[10px] font-bold leading-tight truncate px-1 transition-colors ${isSelected ? "text-[#E8793A]" : "text-[#B8ADA3] group-hover:text-[#F3EDE7]"}`}>
-                      {p.title.replace(/^[\s\S]*?\s+/, "")}
+                      {p.shortTitle}
                     </h4>
                   </div>
 
                   {/* Active Indicator */}
                   {isSelected && (
-                    <div className="absolute left-1.5 top-1.5 bg-[#E8793A]/15 text-[#E8793A] text-[7px] font-black px-1.5 py-0.5 rounded border border-[#E8793A]/25 uppercase tracking-wide">
+                    <div className="absolute bottom-1.5 left-1.5 bg-[#E8793A]/15 text-[#E8793A] text-[7px] font-black px-1.5 py-0.5 rounded border border-[#E8793A]/25 uppercase tracking-wide">
                       Active
                     </div>
                   )}

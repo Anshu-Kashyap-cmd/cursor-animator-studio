@@ -1,5 +1,6 @@
 const { app, BrowserWindow, shell, Menu } = require('electron');
 const path = require('path');
+const { showFirstLaunchDialog, showAboutDialog } = require('./firstLaunchDialog.cjs');
 
 const APP_NAME = 'Cursor Animator Studio';
 const SINGLE_INSTANCE_LOCK = app.requestSingleInstanceLock();
@@ -100,6 +101,14 @@ if (!SINGLE_INSTANCE_LOCK) {
         label: 'Help',
         submenu: [
           {
+            label: 'About',
+            click: () =>
+              showAboutDialog(mainWindow).catch((error) =>
+                console.error('Unable to show the About dialog:', error),
+              ),
+          },
+          { type: 'separator' },
+          {
             label: 'Creator Hub (Anshu Kashyap)',
             click: () => shell.openExternal('https://aicreation2026.blogspot.com'),
           },
@@ -116,6 +125,9 @@ if (!SINGLE_INSTANCE_LOCK) {
 
     mainWindow.once('ready-to-show', () => {
       mainWindow.show();
+      showFirstLaunchDialog(mainWindow).catch((error) =>
+        console.error('Unable to show the first-launch dialog:', error),
+      );
     });
 
     mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
