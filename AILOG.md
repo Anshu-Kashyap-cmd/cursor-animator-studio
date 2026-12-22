@@ -119,3 +119,12 @@
 - **Dependency Check:** `npm audit` reports zero vulnerabilities after compatible dependency updates and targeted overrides.
 - **Release Verification:** The v1.1.4 Windows build and release-publishing jobs passed; Setup, Portable, and `SHA256SUMS.txt` are published. GitHub Pages deployed successfully and `/downloads/` returns HTTP 200.
 - **Security Scope:** The workflow token exposure/build supply-chain findings were mitigated, and the local npm audit is clean. GitHub's push notification reported 21 Dependabot alerts, but the alert-list API returned 403 with the available token, so those alerts could not be individually reviewed; this is not a guarantee against all session or account attacks.
+
+## [2026-12-22] — Entry 12: AI Handoff Docs & Windows Installer Test Guidance
+- **Files Updated:**
+  - `VERSION.md` — Set v1.1.4 as the current Windows package release, recorded its artifacts and workflow status, and clarified that the older v1.2.0 label was a documentation milestone.
+  - `README.md` — Added direct v1.1.4 Setup and Portable links plus guidance on which one tests the installer wizard and how to verify checksums.
+  - `SECURITY.md` — Documented least-privilege release/deploy jobs, token-handling rules, current npm audit result, and the unreviewed GitHub alert limitation.
+  - `PROMPT.md` — Recorded the screenshot/context handoff request for future AI-assisted work.
+- **Installer Choice:** Use `Cursor.Animator.Studio-Setup-1.1.4-x64.exe` to test the Windows install wizard; use `Cursor.Animator.Studio-Portable-1.1.4-x64.exe` only to test running without installation.
+- **Screenshot Note:** The supplied screenshot shows successful GitHub Actions workflow runs; it does not display an access token. No token or secret was copied into the repository.

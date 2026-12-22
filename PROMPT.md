@@ -81,3 +81,9 @@
 ## Prompt 17 — Versioned Windows Downloads & Security Hardening
 - Requested a GitHub Pages download center listing current and previous Windows `.EXE` versions, with the site header linked to downloads, creator/official-site branding, and version-specific GitHub releases.
 - Requested a review and hardening against CI permission misuse, dependency supply-chain issues, and unauthorized access or session bypasses.
+
+## Prompt 18 — Cross-AI Release Context & Local Installer Testing
+- Shared a GitHub Actions screenshot showing the successful v1.1.4 Windows build and Pages deployments.
+- Requested updating `AILOG.md`, `PROMPT.md`, `VERSION.md`, and related project docs so Google AI Studio and other assistants can understand the current release and its implementation.
+- Asked which downloaded `.EXE` to use for testing the installation flow on a Windows PC; clarified that Setup tests the wizard while Portable skips installation.
+- Screenshot contains workflow status, not an access token. Never add access tokens or signing credentials to these docs.

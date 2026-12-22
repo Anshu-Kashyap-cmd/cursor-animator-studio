@@ -1,7 +1,8 @@
 # VERSION.md — Cursor Animator Studio Release History
 
-> **Package Manifest Version (`package.json`):** `1.0.0`
-> **Documentation & Feature Milestone:** `v1.2.0`
+> **Current Windows Release (`package.json`):** `v1.1.4` (2026-12-22)
+> **Release Tag:** [`v1.1.4`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.4)
+> **All Windows Downloads:** [GitHub Pages archive](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/)
 > **Maintainer:** Anshu Kashyap ([https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com))
 > **License:** MIT (100% Free & Open-Source)
 
@@ -12,13 +13,28 @@
 |---|---|---|
 | **Web Studio (AI Studio)** | Active | `https://cursor-animator-studio.ai.studio` |
 | **GitHub Pages** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` |
+| **Windows Downloads Archive** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/` |
 | **PWA (Offline / Installable)** | Active | `public/manifest.json` + `public/sw.js` (`v4`) |
-| **Windows 10/11 (x64 Setup `.EXE`)** | CI Ready | `.github/workflows/build-windows-exe.yml` (`Cursor Animator Studio-Setup-*-x64.exe`) |
-| **Windows 10/11 (x64 Portable `.EXE`)** | CI Ready | `.github/workflows/build-windows-exe.yml` (`Cursor Animator Studio-Portable-*-x64.exe`) |
+| **Windows 10/11 (x64 Setup `.EXE`)** | Published | `Cursor.Animator.Studio-Setup-1.1.4-x64.exe` |
+| **Windows 10/11 (x64 Portable `.EXE`)** | Published | `Cursor.Animator.Studio-Portable-1.1.4-x64.exe` |
+
+---
+
+## Current Release — `v1.1.4` (2026-12-22)
+
+- **GitHub Release:** https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.4
+- **Setup installer:** `Cursor.Animator.Studio-Setup-1.1.4-x64.exe`
+- **Portable app:** `Cursor.Animator.Studio-Portable-1.1.4-x64.exe`
+- **Checksums:** `SHA256SUMS.txt` is attached to the release. Verify the downloaded `.EXE` against it before running.
+- **Installation test:** Download the **Setup installer** to test the Windows installation wizard, install-location selection, and shortcuts. The **Portable app** runs without installation and does not test the installer wizard.
+- **Signing note:** SignPath signing was not configured for this release. Windows SmartScreen may show a warning; verify the file and publisher before deciding whether to continue.
+- **Build status:** The v1.1.4 Windows build/release workflow and GitHub Pages deployment completed successfully.
 
 ---
 
 ## Milestone `v1.2.0` — 2026-12-21
+> Historical documentation/feature milestone label; it is not the current Windows package version.
+
 ### Added
 - Dedicated **Legal, Safety & Docs Center** (`src/pages/LegalCenter.tsx`) covering Privacy Policy, Terms of Service, Disclaimer, Security Policy, DMCA, About & FAQ, and Version Log.
 - Gaming-console branded Windows NSIS installer assets generator (`scripts/windows/generate-installer-assets.mjs` → `build/icon.ico`, `build/installerSidebar.bmp`, `build/installerHeader.bmp`).

@@ -256,7 +256,24 @@ If you find **Cursor Animator Studio** useful for your projects, animations, or 
 
 Browse every published Windows 10/11 (x64) version on the **[Windows Downloads page](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/)**, including Setup and Portable installers and per-release SHA-256 files. Each version also has its own **[GitHub Release page](https://github.com/anshu-kashyap-cmd/cursor-animator-studio/releases)** with release notes.
 
+### Which download should I test?
+
+- **Test the installation process:** Download the version's **Setup `.EXE`** (v1.1.4: [`Cursor.Animator.Studio-Setup-1.1.4-x64.exe`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/download/v1.1.4/Cursor.Animator.Studio-Setup-1.1.4-x64.exe)). It opens the Windows setup wizard.
+- **Test without installing:** Choose the **Portable `.EXE`**. It runs directly and does not exercise the setup wizard.
+- Before running either file, compare its SHA-256 hash with that release's `SHA256SUMS.txt`. Signing is not configured for v1.1.4, so SmartScreen may show a warning.
+
 > **Code Signing Policy:** Free code signing provided by **[SignPath.io](https://signpath.io/)**, certificate by **[SignPath Foundation](https://signpath.org/)** *(Open Source MIT license program — CI workflow ready in `.github/workflows/build-windows-exe.yml`)*.
+
+### Project handoff for maintainers and AI tools
+
+When continuing work in Google AI Studio or another coding assistant, use these repository files as context:
+
+- [PROMPT.md](./PROMPT.md) — chronological owner requirements.
+- [AILOG.md](./AILOG.md) — implemented changes and verification notes.
+- [VERSION.md](./VERSION.md) — current release and installer guidance.
+- [SECURITY.md](./SECURITY.md) — security controls and known review limitations.
+
+The current Windows release is **v1.1.4**. Never put access tokens, signing keys, passwords, or other credentials in prompts, source files, or these documentation files.
 
 ---
 
