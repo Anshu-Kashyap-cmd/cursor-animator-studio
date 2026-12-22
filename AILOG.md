@@ -117,4 +117,5 @@
   - `README.md`, `public/sitemap.xml` — Documented and listed the versioned download archive.
 - **Release:** Bumped the Windows desktop package to v1.1.4 so its GitHub Release will appear alongside prior versions in the download archive.
 - **Dependency Check:** `npm audit` reports zero vulnerabilities after compatible dependency updates and targeted overrides.
-- **Security Scope:** The workflow token exposure/build supply-chain finding was mitigated. This does not constitute a guarantee against all session or account attacks; the Windows release build must pass the GitHub Actions workflow before it is considered published.
+- **Release Verification:** The v1.1.4 Windows build and release-publishing jobs passed; Setup, Portable, and `SHA256SUMS.txt` are published. GitHub Pages deployed successfully and `/downloads/` returns HTTP 200.
+- **Security Scope:** The workflow token exposure/build supply-chain findings were mitigated, and the local npm audit is clean. GitHub's push notification reported 21 Dependabot alerts, but the alert-list API returned 403 with the available token, so those alerts could not be individually reviewed; this is not a guarantee against all session or account attacks.
