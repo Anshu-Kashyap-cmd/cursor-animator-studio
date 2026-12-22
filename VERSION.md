@@ -24,7 +24,7 @@
 
 - **GitHub Release:** https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.4
 - **Auto-updating website:** https://anshu-kashyap-cmd.github.io/cursor-animator-studio/ — updated by pushes to `main` through the GitHub Pages Actions workflow.
-- **Separate AI Studio host:** https://cursor-animator-studio.ai.studio — not deployed by this repository's current GitHub Actions workflow; publish/configure that host separately.
+- **Separate AI Studio host:** https://cursor-animator-studio.ai.studio — Google AI Studio publishes Build-mode apps to managed Cloud Run. Update the app there and click **Publish** to republish; this repository's workflows do not deploy to that host. See [Google's publishing guide](https://aistudio.google.com/docs/aistudio-deploying).
 - **Setup installer:** `Cursor.Animator.Studio-Setup-1.1.4-x64.exe`
 - **Portable app:** `Cursor.Animator.Studio-Portable-1.1.4-x64.exe`
 - **Checksums:** `SHA256SUMS.txt` is attached to the release. Verify the downloaded `.EXE` against it before running.
@@ -36,7 +36,8 @@
 
 1. Push website/source changes to `main`; GitHub Actions redeploys to the same GitHub Pages URL. Repository Pages settings do not need to be changed on each push.
 2. To publish a new Windows installer version, bump `package.json`, create and push the matching `v*` tag, and wait for the Windows workflow to finish. The download archive lists published releases automatically.
-3. Update the Google AI Studio host separately unless its own GitHub integration/deployment is explicitly configured.
+3. To update the Google AI Studio URL, open that app in AI Studio Build mode, ensure it has the desired source, and click **Publish**. A GitHub push alone does not update that Cloud Run deployment.
+4. The current workflows do not sync source between AI Studio and GitHub. If both URLs should show the same code, sync the source to both deployments.
 
 ---
 

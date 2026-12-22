@@ -136,3 +136,10 @@
   - `PROMPT.md` — Captured the hosting/update question for future AI-assisted work.
 - **Deployment Facts:** `.github/workflows/deploy.yml` deploys `dist/` to GitHub Pages on pushes to `main`. `.github/workflows/build-windows-exe.yml` listens for `v*` tags. Neither workflow deploys to `cursor-animator-studio.ai.studio`.
 - **URL Stability:** GitHub Pages keeps the same project URL after every deployment; the repository's Pages source setting is configured once, not per release.
+
+## [2026-12-22] — Entry 14: Clarify Google AI Studio Publishing
+- **Files Updated:**
+  - `README.md`, `VERSION.md` — Added the Google AI Studio Build-mode **Publish** flow and linked Google's official deployment guide.
+  - `PROMPT.md` — Recorded the clarification for future AI-assisted work.
+- **Deployment Distinction:** GitHub Pages deploys from this repository on pushes to `main`; Google AI Studio publishes its Build-mode app to managed Cloud Run when **Publish** is used. Neither current workflow syncs changes between those deployments.
+- **Workflow:** For GitHub Pages, push to `main`. For the AI Studio URL, open the same AI Studio app, ensure it has the latest desired code, then publish it there. For `.EXE` releases, push a matching version tag to the repository; AI Studio publishing does not create Windows installers.

@@ -33,11 +33,13 @@
 The project has two separate website URLs:
 
 - **GitHub Pages (automatically deployed from this repository):** [https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/). Pushing a change to the `main` branch runs `.github/workflows/deploy.yml`, builds `dist/`, and deploys it to this same URL.
-- **Google AI Studio site:** [https://cursor-animator-studio.ai.studio](https://cursor-animator-studio.ai.studio). This is a separate host. The repository currently has no workflow that publishes to that domain, so a GitHub push alone does not guarantee that the AI Studio site changes. Publish from AI Studio or configure its GitHub connection/deployment separately.
+- **Google AI Studio site:** [https://cursor-animator-studio.ai.studio](https://cursor-animator-studio.ai.studio). Google AI Studio publishes Build-mode apps to a managed Cloud Run service ([official publishing guide](https://aistudio.google.com/docs/aistudio-deploying)). To update that live app, open the same app in AI Studio, make sure it contains the latest code, then use **Publish** to republish it. This repository has no workflow that publishes to that domain, so a GitHub push alone does not update it.
 
 GitHub Pages setup is a **one-time** repository setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**. It is already configured and has deployed successfully; there is no need to change the URL or revisit Pages settings for every update.
 
-For a normal website update, commit and push changes to `main`; the existing URL stays the same. For a new Windows installer release, update the package version and push a matching `v*` tag (for example `v1.1.5`): the Windows workflow builds and publishes the `.EXE` files, and the downloads archive reads the published GitHub Releases automatically.
+For a normal GitHub Pages update, commit and push changes to `main`; the existing URL stays the same. Edits published from AI Studio update its Cloud Run app, not GitHub Pages. To keep both sites in sync, ensure both deployments use the same latest source; syncing from AI Studio to this repository is not automated by the current workflows.
+
+For a new Windows installer release, update the package version and push a matching `v*` tag (for example `v1.1.5`): the Windows workflow builds and publishes the `.EXE` files, and the downloads archive reads published GitHub Releases automatically. Publishing from AI Studio does not build or publish the Windows installer.
 
 ---
 
