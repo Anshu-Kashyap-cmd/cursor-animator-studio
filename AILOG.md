@@ -128,3 +128,11 @@
   - `PROMPT.md` — Recorded the screenshot/context handoff request for future AI-assisted work.
 - **Installer Choice:** Use `Cursor.Animator.Studio-Setup-1.1.4-x64.exe` to test the Windows install wizard; use `Cursor.Animator.Studio-Portable-1.1.4-x64.exe` only to test running without installation.
 - **Screenshot Note:** The supplied screenshot shows successful GitHub Actions workflow runs; it does not display an access token. No token or secret was copied into the repository.
+
+## [2026-12-22] — Entry 13: Document Website Hosting & Update Flow
+- **Files Updated:**
+  - `README.md` — Explained the separate GitHub Pages and Google AI Studio URLs, one-time Pages configuration, and routine update/release steps.
+  - `VERSION.md` — Recorded which host is auto-deployed from `main` and which requires a separate AI Studio deployment.
+  - `PROMPT.md` — Captured the hosting/update question for future AI-assisted work.
+- **Deployment Facts:** `.github/workflows/deploy.yml` deploys `dist/` to GitHub Pages on pushes to `main`. `.github/workflows/build-windows-exe.yml` listens for `v*` tags. Neither workflow deploys to `cursor-animator-studio.ai.studio`.
+- **URL Stability:** GitHub Pages keeps the same project URL after every deployment; the repository's Pages source setting is configured once, not per release.

@@ -87,3 +87,7 @@
 - Requested updating `AILOG.md`, `PROMPT.md`, `VERSION.md`, and related project docs so Google AI Studio and other assistants can understand the current release and its implementation.
 - Asked which downloaded `.EXE` to use for testing the installation flow on a Windows PC; clarified that Setup tests the wizard while Portable skips installation.
 - Screenshot contains workflow status, not an access token. Never add access tokens or signing credentials to these docs.
+
+## Prompt 19 — Website Hosting & Update Workflow
+- Asked whether the Google AI Studio domain or the GitHub Pages URL is the automatically updated website, whether the URL changes after each build, and whether GitHub Pages settings must be changed each time.
+- Requested documenting the deployment flow for future work: pushes to `main` update GitHub Pages; version tags trigger Windows release builds; the Google AI Studio host is separate unless explicitly connected.

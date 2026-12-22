@@ -23,12 +23,20 @@
 ## Current Release — `v1.1.4` (2026-12-22)
 
 - **GitHub Release:** https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.4
+- **Auto-updating website:** https://anshu-kashyap-cmd.github.io/cursor-animator-studio/ — updated by pushes to `main` through the GitHub Pages Actions workflow.
+- **Separate AI Studio host:** https://cursor-animator-studio.ai.studio — not deployed by this repository's current GitHub Actions workflow; publish/configure that host separately.
 - **Setup installer:** `Cursor.Animator.Studio-Setup-1.1.4-x64.exe`
 - **Portable app:** `Cursor.Animator.Studio-Portable-1.1.4-x64.exe`
 - **Checksums:** `SHA256SUMS.txt` is attached to the release. Verify the downloaded `.EXE` against it before running.
 - **Installation test:** Download the **Setup installer** to test the Windows installation wizard, install-location selection, and shortcuts. The **Portable app** runs without installation and does not test the installer wizard.
 - **Signing note:** SignPath signing was not configured for this release. Windows SmartScreen may show a warning; verify the file and publisher before deciding whether to continue.
 - **Build status:** The v1.1.4 Windows build/release workflow and GitHub Pages deployment completed successfully.
+
+### Routine update flow
+
+1. Push website/source changes to `main`; GitHub Actions redeploys to the same GitHub Pages URL. Repository Pages settings do not need to be changed on each push.
+2. To publish a new Windows installer version, bump `package.json`, create and push the matching `v*` tag, and wait for the Windows workflow to finish. The download archive lists published releases automatically.
+3. Update the Google AI Studio host separately unless its own GitHub integration/deployment is explicitly configured.
 
 ---
 
