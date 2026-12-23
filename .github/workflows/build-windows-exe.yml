@@ -126,13 +126,29 @@ jobs:
           files: |
             release/*.exe
             release/SHA256SUMS.txt
+          name: Cursor Animator Studio ${{ github.ref_name }}
           body: |
-            ## Cursor Animator Studio
+            ## Cursor Animator Studio ${{ github.ref_name }}
 
             **Creator:** Anshu Kashyap — https://aicreation2026.blogspot.com
             **Live Web App:** https://anshu-kashyap-cmd.github.io/cursor-animator-studio/
-            **License:** MIT (Free)
+            **Downloads Archive:** https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/
+            **License:** MIT (100% Free & Open-Source)
 
+            ### What's New in This Release
+            - **Interactive 3D Field Manual (14 Pages):** Soft paper-curl interior sheets, rigid embossed hardcovers, stacked paper thickness, unclipped sticky index tabs, Quick Search, Page Thumbnail Strip, and **Try in Editor** launch buttons.
+            - **16 Looping HD Feature GIF Demos:** Step-by-step practical visual guides (`Upload → Hotspot → Effects → Export → Windows Install`) with a Fullscreen Cinema Lightbox.
+            - **Daylight Dial & Background Color Palette:** Rotary `Night ↔ Daylight` knob that locks and persists at ANY exact percentage (`0%–100%`) with fine-tune slider + presets, plus **12 curated background color themes & custom color picker**.
+            - **Venom Button Sign-In Effect:** Interactive WebGL2 liquid symbiote tendrils & brief fullscreen transition on Google Sign-In across Web and Windows `.EXE`.
+            - **Support & Updates Page (48–72h SLA):** Submit support requests with email reply SLA, track tickets, guest email fallback, and opt-in release notifications.
+            - **Video-to-Cursor Auto-Fit Zoom & HD Sizing:** Automatic bounding-box crop removes empty video margins so small cursors fill the canvas crisply, new **`64×64` default** (`32 / 48 / 64 / 96 / 128 px` options), and manual **`1.0×–4.0×` Zoom** slider.
+            - **5 New `ULTRA` Animated Presets:** **Christmas Aurora**, **Spiralized Vortex**, **Starlight Glitter**, **Rainbow Comet**, and **Neon Pulse Ribbon** with live animated previews in the Visual Preset Gallery.
+            - **Reload-Safe Page & Editor Persistence:** URL hash routing (`#/editor`, `#/guidebook`, `#/support`, `#/legal/:section`) keeps you on the exact same screen, flipbook spread, and active Editor project after refreshing.
+            - **Privacy-First Cookie Preferences:** Local-only consent banner with opt-in preference memory and in-app `What's New` alerts.
+            - **Desktop Loopback Google Sign-In & Lockfile Sync:** Reliable `127.0.0.1` loopback OAuth inside Windows `.EXE` and synced `package-lock.json` for clean CI builds.
+
+            ### Verification & SmartScreen Note
             *"Free code signing provided by SignPath.io, certificate by SignPath Foundation"* (when SignPath signing is configured for this build).
 
-            Verify the downloaded installers against `SHA256SUMS.txt`. Unsigned Windows executables may show a Microsoft Defender SmartScreen warning because the publisher reputation is not established; do not bypass the warning unless you trust and have verified the download.
+            Verify the downloaded Setup (`Cursor Animator Studio-Setup-*.exe`) or Portable (`Cursor Animator Studio-Portable-*.exe`) executable against `SHA256SUMS.txt`. Unsigned Windows executables may show a Microsoft Defender SmartScreen warning because publisher reputation is not established; do not bypass the warning unless you trust and have verified the download checksum.
+

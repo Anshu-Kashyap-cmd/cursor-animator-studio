@@ -389,9 +389,11 @@ export const CookieConsentManager: React.FC<CookieConsentManagerProps> = ({
             </button>
           </div>
           <p className="text-[11px] text-[#C9BDB2] leading-relaxed mt-1.5">
-            New 14-page interactive <strong className="text-[#FAF5EC]">3D Field Manual</strong>{" "}
-            with soft paper curl, 16 fullscreen feature GIF demos, and improved desktop loopback
-            Google Sign-In.
+            New 14-page <strong className="text-[#FAF5EC]">3D Field Manual</strong> (16 GIFs),{" "}
+            <strong className="text-[#FAF5EC]">Daylight Dial + 12-Color Palette</strong>,{" "}
+            <strong className="text-[#FAF5EC]">Venom Sign-In</strong>, Support page (48–72h SLA),
+            Auto-Fit Video-to-Cursor HD zoom, <strong className="text-[#FAF5EC]">5 new Ultra presets</strong>,
+            and reload-safe routing!
           </p>
           <div className="flex items-center gap-2 mt-3">
             <button

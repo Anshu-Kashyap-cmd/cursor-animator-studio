@@ -458,15 +458,47 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
                   Version History &amp; Documentation Files
                 </h2>
                 <div className="space-y-3 text-xs sm:text-sm">
-                  <div className="p-4 rounded-xl bg-[#E8793A]/10 border border-[#E8793A]/30 space-y-1">
-                    <div className="font-extrabold text-white">v1.2.0 — December 2026 (Current)</div>
-                    <ul className="list-disc list-inside text-[#D6CAC0] space-y-0.5 text-xs">
-                      <li>Gaming-console branded Windows NSIS Setup &amp; Portable `.EXE` installer assets (`build/icon.ico`, sidebar/header BMPs, custom `installer.nsh`).</li>
-                      <li>Dedicated Legal, Safety &amp; Docs Center page (Privacy, Terms, Disclaimer, Security, DMCA, FAQ, Changelog).</li>
-                      <li>Video-to-Cursor reliability upgrades: seek hang prevention, timeout fallback, inline errors (no `alert()`), live progress bar, saturation control, hotspot presets, preview play/pause.</li>
-                      <li>SEO ranking suite (`robots.txt`, `sitemap.xml`, JSON-LD `SoftwareApplication`).</li>
-                      <li>Added `PROMPT.md`, `AILOG.md`, `UIACK.md`, and `VERSION.md` project memory files.</li>
+                  <div className="p-4 rounded-xl bg-[#E8793A]/12 border border-[#E8793A]/35 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-extrabold text-white">v1.1.6 — December 2026 (Latest Release · Web &amp; Windows .EXE)</div>
+                      <a
+                        href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#E8793A] text-[#1C1512] hover:bg-[#F2925C] transition-colors"
+                      >
+                        Download .EXE →
+                      </a>
+                    </div>
+                    <ul className="list-disc list-inside text-[#D6CAC0] space-y-1 text-xs leading-relaxed">
+                      <li><strong className="text-white">Interactive 3D Field Manual (14 Pages):</strong> Rigid embossed hardcovers, soft paper-curl inner sheets, stacked paper edges, unclipped sticky index tabs, Quick Search, Page Thumbnail Strip, and chapter <em>Try in Editor</em> buttons.</li>
+                      <li><strong className="text-white">16 Looping HD Feature GIF Demos:</strong> Dedicated Visual Tutorial spreads covering Upload, Hotspot, Ultra Effects, FPS Tuning, .ZIP Export, Video Trim, and Windows install with a Fullscreen Cinema Lightbox.</li>
+                      <li><strong className="text-white">Daylight Dial &amp; Theme Color Palette:</strong> Exact <code className="text-[#FFA873]">0%–100%</code> Night↔Daylight percentage lock &amp; save (rotary knob + slider + presets) with <strong>12 background color themes + custom color picker</strong>.</li>
+                      <li><strong className="text-white">Venom Button Sign-In Effect:</strong> Interactive WebGL2 liquid symbiote tendrils &amp; fullscreen flood transition on Google Sign-In across Web and Windows Desktop.</li>
+                      <li><strong className="text-white">Support &amp; Updates Page (48–72h SLA):</strong> Ticket form with email reply SLA, owner triage view, guest email fallback, and opt-in release update subscriptions.</li>
+                      <li><strong className="text-white">Video-to-Cursor Auto-Fit Zoom &amp; HD Sizes:</strong> Union bounding-box auto-crop removes empty video margins so cursors fill the canvas cleanly; default raised to <code className="text-[#FFA873]">64×64</code> (with <code className="text-[#FFA873]">96 / 128 px</code> HD options) plus manual <code className="text-[#FFA873]">1.0×–4.0×</code> Zoom.</li>
+                      <li><strong className="text-white">5 New ULTRA Animated Presets:</strong> <em>Christmas Aurora</em>, <em>Spiralized Vortex</em>, <em>Starlight Glitter</em>, <em>Rainbow Comet</em>, and <em>Neon Pulse Ribbon</em> with live gallery previews.</li>
+                      <li><strong className="text-white">Reload-Safe Routing &amp; Editor Recovery:</strong> Hash routing (<code className="text-[#FFA873]">#/editor</code>, <code className="text-[#FFA873]">#/guidebook</code>, <code className="text-[#FFA873]">#/support</code>) keeps you on the exact page, legal tab, flipbook spread, and active Editor project after reload.</li>
+                      <li><strong className="text-white">Privacy-First Cookie Preferences &amp; Loopback Login:</strong> Local-only consent banner, opt-in release alerts, strict <code className="text-[#FFA873]">127.0.0.1</code> desktop OAuth loopback server, and synced <code className="text-[#FFA873]">package-lock.json</code>.</li>
                     </ul>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">
+                    <div className="font-bold text-white">v1.1.5 — Windows Desktop Logo Fix &amp; CI Release</div>
+                    <p className="text-xs text-[#B8ADA3]">
+                      Bundled app logos directly into Vite assets so installed Electron Setup &amp;
+                      Portable <code className="text-[#FFA873]">.EXE</code> builds display icons cleanly
+                      offline, with automated GitHub Actions build and <code className="text-[#FFA873]">SHA256SUMS.txt</code>.
+                    </p>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">
+                    <div className="font-bold text-white">v1.1.4 — Gaming Installer, Legal Center &amp; Real-Time Silhouette FX</div>
+                    <p className="text-xs text-[#B8ADA3]">
+                      12 Ultra alpha-contour effects, NSIS gaming-style Windows installer assets,
+                      first-launch publisher dialog, Legal &amp; Docs Center, SEO suite, and versioned
+                      Windows Downloads archive.
+                    </p>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">

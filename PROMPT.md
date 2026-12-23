@@ -153,3 +153,6 @@
 ## Prompt 34 — Persist Active Page & Editor Session Across Reloads + GitHub Sync
 - Reported that refreshing/reloading the browser jumped back to the Landing page instead of staying on the exact page currently open.
 - Requested persisting the active route/view (plus current 3D Field Manual spread and active Editor project) across reloads, working cleanly on both GitHub Pages and Windows Desktop `.EXE`, and syncing the update to GitHub.
+
+## Prompt 35 — Prepare Updated Windows `.EXE` Release (`v1.1.6`) via CI/CD Workflow & Full Website Version Notes
+- Requested launching the updated Windows `.EXE` installer through the GitHub Actions CI/CD workflow (`.github/workflows/build-windows-exe.yml`) with a complete feature changelog listed on both the GitHub Release and the website's Version History page.

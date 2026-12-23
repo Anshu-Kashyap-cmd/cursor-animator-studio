@@ -262,3 +262,12 @@
   - `src/pages/Editor.tsx` — Added optional debounced `onProjectChange` sync so live edits (frames, preset, easing, duration) survive page reloads cleanly.
   - `src/pages/Guidebook.tsx` — Persisted active spread & mobile page in `sessionStorage` for seamless tab reloads while keeping long-term `localStorage` memory gated behind Cookie Preferences consent.
   - `PROMPT.md`, `AILOG.md`, `VERSION.md` — Documented Prompt 34, Entry 29, and `v1.1.6` notes.
+
+## [2026-12-23] — Entry 30: `v1.1.6` Release Prep — CI/CD Windows `.EXE` Release Notes & Website Version Log
+- **Files Updated:**
+  - `.github/workflows/build-windows-exe.yml` — Added full `v1.1.6` release notes & release title (`Cursor Animator Studio ${{ github.ref_name }}`) to `softprops/action-gh-release@v2` covering every new Web & Desktop feature plus SHA-256 verification guidance.
+  - `src/pages/LegalCenter.tsx` — Added comprehensive **`v1.1.6 — December 2026 (Latest Release)`** card (plus `v1.1.5` & `v1.1.4`) to the website Version History tab with a direct Windows `.EXE` downloads link.
+  - `src/components/CookieConsentModal.tsx` — Updated `What's New · v1.1.6` alert copy with all major release highlights.
+  - `public/sw.js` — Bumped service worker cache from `v4` to **`v5`**.
+  - `PROMPT.md`, `AILOG.md` — Logged Prompt 35 & Entry 30.
+- **Note:** `package.json` and `package-lock.json` are already synced at `1.1.6`. Pushing to `main` updates GitHub Pages; creating & pushing tag `v1.1.6` triggers the Windows Setup + Portable `.EXE` CI/CD release build.

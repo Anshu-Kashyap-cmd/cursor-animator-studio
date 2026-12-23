@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cursor-animator-studio-v4';
+const CACHE_NAME = 'cursor-animator-studio-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
