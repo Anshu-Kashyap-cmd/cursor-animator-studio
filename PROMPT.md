@@ -124,3 +124,6 @@
 
 ## Prompt 27 — Clickable Feature Walkthrough GIFs & Fullscreen Viewer in Flipbook Pages
 - Requested adding separate animated mini-GIF demonstrations inside the flipbook's interior pages showing how Cursor Animator Studio practically runs across small features, playable on click and expandable to fullscreen.
+
+## Prompt 28 — Extra Dedicated Visual Tutorial GIF Pages (Upload → Hotspot → Effects → Install)
+- Requested adding extra pages inside the flipbook holding step-by-step animated GIFs showing practically how to upload a `.CUR` file, set the hotspot, apply effects, tune timing, export a theme, trim video, and install on Windows.

@@ -200,3 +200,10 @@
   - `src/pages/Guidebook.tsx` — Embedded all 8 clickable GIF demo cards across interior Pages 03–10 (`data-no-flip="true"`) and mounted `BookClipLightbox`.
   - `src/components/Flipbook3D.tsx` — Guarded keyboard shortcuts when `document.body.dataset.clipLightboxOpen === "true"` so arrow keys browse demos without flipping book pages underneath.
   - `PROMPT.md`, `AILOG.md` — Logged Prompt 27 and Entry 22.
+
+## [2026-12-23] — Entry 23: Extra Visual GIF Tutorial Pages (Pages 08–11) — 8 Hands-On Step-by-Step UI Demos
+- **Files Updated:**
+  - `src/components/BookFeatureClips.tsx` — Added 8 new realistic end-to-end UI tutorial walkthrough animations (`upload-cur-ui`, `hotspot-editor-ui`, `apply-effect-ui`, `timeline-fps-ui`, `export-zip-ui`, `video-trim-ui`, `win-inf-install-ui`, `win-mouse-props-ui`), bringing the Fullscreen Cinema Lightbox library to **16 practical demos**. Added `size="tall"` (`h-[144px]`) card display mode for the extra tutorial spreads. Updated `win-setup` / `loopback-auth` / `cloud-sync` page labels to `Page 12` / `Page 13` / `Page 14`.
+  - `src/pages/Guidebook.tsx` — Expanded flipbook from 6 sheets (10 pages) to **8 physical sheets (14 pages + Front/Back Covers)** by adding **2 extra soft-paper Visual Tutorial sheets** (`Pages 08–11`) with a new **`Demos`** sticky right-edge index tab. Updated Chapter Index TOC targets and renumbered Desktop (`12–13`) and Colophon (`14`) spreads.
+  - `src/components/Flipbook3D.tsx` — Refined 8-sheet stacked thickness scaling and slightly tightened sticky tab vertical gap so all 7 right-edge tabs (`Cover`, `Start`, `FX Lab`, `Export`, `Demos`, `Desktop`, `Colophon`) sit balanced and unclipped outside the book edge.
+  - `PROMPT.md`, `AILOG.md` — Logged Prompt 28 and Entry 23.

@@ -866,9 +866,9 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
     return `Pages ${leftPage}–${rightPage}`;
   })();
 
-  const leftStackPx = flippedCount > 0 ? Math.min(13, 3 + flippedCount * 2) : 0;
+  const leftStackPx = flippedCount > 0 ? Math.min(15, 3 + flippedCount * 1.6) : 0;
   const rightStackPx =
-    flippedCount < totalSheets ? Math.min(13, 3 + (totalSheets - flippedCount) * 2) : 0;
+    flippedCount < totalSheets ? Math.min(15, 3 + (totalSheets - flippedCount) * 1.6) : 0;
 
   const tabsLeftOffset =
     flippedCount === totalSheets
@@ -1365,7 +1365,7 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
               {/* Right-edge sticky index tabs — ALWAYS cleanly outside the cover AND page stack */}
               {showSideTabs && (
                 <div
-                  className="flex flex-col gap-2 absolute top-[8%] transition-[left] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="flex flex-col gap-1.5 absolute top-[7%] transition-[left] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                   style={{
                     left: tabsLeftOffset,
                     zIndex: totalSheets + 55,

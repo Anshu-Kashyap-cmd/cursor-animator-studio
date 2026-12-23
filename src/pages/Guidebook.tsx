@@ -354,8 +354,9 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
                 { num: "04", title: "80+ Effects & Ultra Shaders", spread: 3, m: 5 },
                 { num: "05", title: "Hotspot & Live Playground", spread: 3, m: 6 },
                 { num: "06", title: "1-Click .INF Theme Export", spread: 4, m: 7 },
-                { num: "07", title: "Windows .EXE Desktop Setup", spread: 4, m: 8 },
-                { num: "08", title: "Desktop Login & Cloud Sync", spread: 5, m: 9 },
+                { num: "07", title: "GIF Demos: Upload, Hotspot & FX", spread: 4, m: 8 },
+                { num: "08", title: "GIF Demos: Export & Win Install", spread: 5, m: 10 },
+                { num: "09", title: "Windows .EXE & Cloud Sync", spread: 6, m: 12 },
               ].map((ch) => (
                 <button
                   key={ch.num}
@@ -589,14 +590,147 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
       ),
     },
 
-    // SHEET 4: Page 08 (Windows EXE) | Page 09 (Desktop Auth & Security)
+    // SHEET 4 (EXTRA): Page 08 (Upload & Hotspot GIFs) | Page 09 (Effects & Timeline GIFs)
+    {
+      id: "demos",
+      tabLabel: "Demos",
+      tabColor: "#9A4319",
+      targetSpread: 4,
+      front: (
+        <PageShell section="Visual Tutorials" pageNumber="08" align="right">
+          <div className="space-y-2.5">
+            <div>
+              <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
+                Practical GIF Lab · Part 1
+              </p>
+              <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
+                Upload &amp; Set Hotspot
+              </h2>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px] text-[#3B332B]">
+                <strong className="font-semibold text-[#1C1917]">Step 1 · Upload .CUR / PNG</strong>
+                <span className="text-[#847563]">Tap to enlarge</span>
+              </div>
+              <BookClipCard clipId="upload-cur-ui" onOpen={setActiveClip} size="tall" />
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px] text-[#3B332B]">
+                <strong className="font-semibold text-[#1C1917]">Step 2 · Lock Click Hotspot</strong>
+                <span className="text-[#847563]">Tap to enlarge</span>
+              </div>
+              <BookClipCard clipId="hotspot-editor-ui" onOpen={setActiveClip} size="tall" />
+            </div>
+          </div>
+        </PageShell>
+      ),
+      back: (
+        <PageShell section="Visual Tutorials" pageNumber="09" align="left">
+          <div className="space-y-2.5">
+            <div>
+              <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
+                Practical GIF Lab · Part 2
+              </p>
+              <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
+                Apply Effects &amp; Speed
+              </h2>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px] text-[#3B332B]">
+                <strong className="font-semibold text-[#1C1917]">Step 3 · Apply Ultra Effect</strong>
+                <span className="text-[#847563]">Tap to enlarge</span>
+              </div>
+              <BookClipCard clipId="apply-effect-ui" onOpen={setActiveClip} size="tall" />
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px] text-[#3B332B]">
+                <strong className="font-semibold text-[#1C1917]">Step 4 · Tune Timeline &amp; FPS</strong>
+                <span className="text-[#847563]">Tap to enlarge</span>
+              </div>
+              <BookClipCard clipId="timeline-fps-ui" onOpen={setActiveClip} size="tall" />
+            </div>
+          </div>
+        </PageShell>
+      ),
+    },
+
+    // SHEET 5 (EXTRA): Page 10 (Export & Video GIFs) | Page 11 (Windows Install GIFs)
+    {
+      id: "demos-2",
+      front: (
+        <PageShell section="Visual Tutorials" pageNumber="10" align="right">
+          <div className="space-y-2.5">
+            <div>
+              <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
+                Practical GIF Lab · Part 3
+              </p>
+              <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
+                Export &amp; Video Clips
+              </h2>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px] text-[#3B332B]">
+                <strong className="font-semibold text-[#1C1917]">Step 5 · Export Theme (.ZIP)</strong>
+                <span className="text-[#847563]">Tap to enlarge</span>
+              </div>
+              <BookClipCard clipId="export-zip-ui" onOpen={setActiveClip} size="tall" />
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px] text-[#3B332B]">
+                <strong className="font-semibold text-[#1C1917]">Step 6 · Video-to-Cursor Trim</strong>
+                <span className="text-[#847563]">Tap to enlarge</span>
+              </div>
+              <BookClipCard clipId="video-trim-ui" onOpen={setActiveClip} size="tall" />
+            </div>
+          </div>
+        </PageShell>
+      ),
+      back: (
+        <PageShell section="Visual Tutorials" pageNumber="11" align="left">
+          <div className="space-y-2.5">
+            <div>
+              <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
+                Practical GIF Lab · Part 4
+              </p>
+              <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
+                Install on Windows PC
+              </h2>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px] text-[#3B332B]">
+                <strong className="font-semibold text-[#1C1917]">Step 7 · Right-Click install.inf</strong>
+                <span className="text-[#847563]">Tap to enlarge</span>
+              </div>
+              <BookClipCard clipId="win-inf-install-ui" onOpen={setActiveClip} size="tall" />
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10.5px] text-[#3B332B]">
+                <strong className="font-semibold text-[#1C1917]">Step 8 · Apply in Mouse Settings</strong>
+                <span className="text-[#847563]">Tap to enlarge</span>
+              </div>
+              <BookClipCard clipId="win-mouse-props-ui" onOpen={setActiveClip} size="tall" />
+            </div>
+          </div>
+        </PageShell>
+      ),
+    },
+
+    // SHEET 6: Page 12 (Windows EXE) | Page 13 (Desktop Auth & Security)
     {
       id: "desktop",
       tabLabel: "Desktop",
       tabColor: "#354F6B",
-      targetSpread: 4,
+      targetSpread: 6,
       front: (
-        <PageShell section="Windows App" pageNumber="08" align="right">
+        <PageShell section="Windows App" pageNumber="12" align="right">
           <div className="space-y-3">
             <h2 className="font-book-serif text-xl font-semibold text-[#1C1917]">
               Windows .EXE Installer
@@ -644,7 +778,7 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
         </PageShell>
       ),
       back: (
-        <PageShell section="Architecture" pageNumber="09" align="left">
+        <PageShell section="Architecture" pageNumber="13" align="left">
           <div className="space-y-3">
             <h2 className="font-book-serif text-xl font-semibold text-[#1C1917]">
               Loopback Login & Safety
@@ -681,15 +815,15 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
       ),
     },
 
-    // SHEET 5: Page 10 (Sync & Legal) | Back Cover (Colophon)
+    // SHEET 7: Page 14 (Sync & Legal) | Back Cover (Colophon)
     {
       id: "colophon",
       isBackCover: true,
       tabLabel: "Colophon",
       tabColor: "#533A4B",
-      targetSpread: 5,
+      targetSpread: 7,
       front: (
-        <PageShell section="Cloud & Trust" pageNumber="10" align="right">
+        <PageShell section="Cloud & Trust" pageNumber="14" align="right">
           <div className="space-y-3">
             <h2 className="font-book-serif text-xl font-semibold text-[#1C1917]">
               Guest Mode & Cloud Sync

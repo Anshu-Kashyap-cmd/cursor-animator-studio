@@ -18,7 +18,15 @@ export type FeatureClipId =
   | "inf-export"
   | "win-setup"
   | "loopback-auth"
-  | "cloud-sync";
+  | "cloud-sync"
+  | "upload-cur-ui"
+  | "hotspot-editor-ui"
+  | "apply-effect-ui"
+  | "timeline-fps-ui"
+  | "export-zip-ui"
+  | "video-trim-ui"
+  | "win-inf-install-ui"
+  | "win-mouse-props-ui";
 
 export interface ClipMeta {
   id: FeatureClipId;
@@ -103,7 +111,7 @@ export const CLIP_LIST: ClipMeta[] = [
   },
   {
     id: "win-setup",
-    pageLabel: "Page 08",
+    pageLabel: "Page 12",
     title: "Windows .EXE Setup & Checksum",
     shortLabel: "Watch Installer Demo",
     durationSec: 6.0,
@@ -117,7 +125,7 @@ export const CLIP_LIST: ClipMeta[] = [
   },
   {
     id: "loopback-auth",
-    pageLabel: "Page 09",
+    pageLabel: "Page 13",
     title: "Safe Loopback Desktop Login",
     shortLabel: "Watch Login Demo",
     durationSec: 5.6,
@@ -131,7 +139,7 @@ export const CLIP_LIST: ClipMeta[] = [
   },
   {
     id: "cloud-sync",
-    pageLabel: "Page 10",
+    pageLabel: "Page 14",
     title: "Guest Mode & Cross-Device Sync",
     shortLabel: "Watch Sync Demo",
     durationSec: 5.6,
@@ -141,6 +149,118 @@ export const CLIP_LIST: ClipMeta[] = [
       "Export locally anytime in Guest Mode",
       "Save projects to Firebase cloud",
       "Access seamlessly on Web & .EXE",
+    ],
+  },
+  {
+    id: "upload-cur-ui",
+    pageLabel: "Page 08",
+    title: "How to Upload a .CUR / PNG File",
+    shortLabel: "1. Upload .CUR File",
+    durationSec: 6.2,
+    summary:
+      "Open the Editor, click Upload Cursor, choose your .CUR, .ICO, .GIF, or .PNG file, and inspect the crisp pixel preview instantly loaded onto the canvas.",
+    steps: [
+      "Click Upload .CUR / PNG in Editor",
+      "Pick neon_arrow.cur from your PC",
+      "Canvas loads clean pixels automatically",
+    ],
+  },
+  {
+    id: "hotspot-editor-ui",
+    pageLabel: "Page 08",
+    title: "How to Set the Exact Click Hotspot",
+    shortLabel: "2. Set Click Hotspot",
+    durationSec: 6.0,
+    summary:
+      "Switch to the Hotspot Tool, tap the exact arrow tip pixel (0, 0), and verify your cursor clicks target buttons cleanly with zero offset.",
+    steps: [
+      "Select Hotspot tool (crosshair icon)",
+      "Click the exact pointer tip pixel",
+      "Confirm accurate button click test",
+    ],
+  },
+  {
+    id: "apply-effect-ui",
+    pageLabel: "Page 09",
+    title: "How to Apply an Animated Effect",
+    shortLabel: "3. Apply Ultra Effect",
+    durationSec: 6.4,
+    summary:
+      "Open the Effect Gallery, pick the Ultra tab, choose Contour Electric or Gold Foil, and click Apply to generate seamless looping animation frames.",
+    steps: [
+      "Browse Ultra / Pro effect presets",
+      "Click Contour Electric preset card",
+      "Auto-generate 24 seamless frames",
+    ],
+  },
+  {
+    id: "timeline-fps-ui",
+    pageLabel: "Page 09",
+    title: "How to Tune Speed & Frame Timeline",
+    shortLabel: "4. Timeline & Speed",
+    durationSec: 5.8,
+    summary:
+      "Slide the frame duration control between slow graceful loops (80ms) and snappy gaming pointers (35ms), preview live, and remove unwanted frames.",
+    steps: [
+      "Drag frame speed slider (ms/frame)",
+      "Preview live FPS animation loop",
+      "Lock smooth timing before export",
+    ],
+  },
+  {
+    id: "export-zip-ui",
+    pageLabel: "Page 10",
+    title: "How to Export .ZIP + install.inf Theme",
+    shortLabel: "5. Export .ZIP Theme",
+    durationSec: 6.2,
+    summary:
+      "Click Export in the top bar, choose the 1-Click Windows Theme (.ZIP) option containing .ANI files plus install.inf, and download instantly.",
+    steps: [
+      "Click Export button inside Editor",
+      "Select Windows Theme (.ZIP + .INF)",
+      "Download ready-to-install archive",
+    ],
+  },
+  {
+    id: "video-trim-ui",
+    pageLabel: "Page 10",
+    title: "How to Convert Video Clip to Cursor",
+    shortLabel: "6. Video to Cursor",
+    durationSec: 6.4,
+    summary:
+      "Open Video Extractor, drop an MP4/WebM clip, trim your favorite 1-second loop, strip the background with chroma key, and send frames to the Editor.",
+    steps: [
+      "Drop MP4 / WebM video clip",
+      "Trim start/end & enable chroma key",
+      "Send extracted frames to Editor",
+    ],
+  },
+  {
+    id: "win-inf-install-ui",
+    pageLabel: "Page 11",
+    title: "How to Install via install.inf (Windows)",
+    shortLabel: "7. Right-Click Install",
+    durationSec: 6.2,
+    summary:
+      "Unzip the downloaded theme archive in Windows File Explorer, right-click install.inf, and choose Install to register your animated scheme automatically.",
+    steps: [
+      "Extract my-cursor-theme.zip folder",
+      "Right-click install.inf file",
+      "Click Install to register scheme",
+    ],
+  },
+  {
+    id: "win-mouse-props-ui",
+    pageLabel: "Page 11",
+    title: "How to Activate in Mouse Properties",
+    shortLabel: "8. Apply in Windows",
+    durationSec: 6.2,
+    summary:
+      "Open Windows Mouse Properties → Pointers, pick your newly installed scheme from the dropdown menu, and click Apply & OK to see it live everywhere.",
+    steps: [
+      "Open Mouse Properties → Pointers",
+      "Pick your custom scheme name",
+      "Click Apply & OK to activate",
     ],
   },
 ];
@@ -799,6 +919,541 @@ function drawClipFrame(
       }
       break;
     }
+
+    case "upload-cur-ui": {
+      drawWindowChrome(ctx, w, h, "Editor · Upload .CUR / PNG");
+      const showPicker = t >= 0.2 && t < 0.62;
+      const loaded = t >= 0.62;
+
+      // Left toolbar buttons
+      roundRect(ctx, w * 0.05, h * 0.2, w * 0.22, h * 0.16, 7);
+      ctx.fillStyle = t < 0.22 ? "#E8793A" : "#2B221E";
+      ctx.fill();
+      ctx.fillStyle = t < 0.22 ? "#1C1512" : "#FAF5EC";
+      ctx.font = `700 ${Math.max(8, Math.round(h * 0.044))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("Upload .CUR", w * 0.16, h * 0.28);
+
+      ["Resize", "Hotspot", "Effects"].forEach((lbl, idx) => {
+        roundRect(ctx, w * 0.05, h * (0.4 + idx * 0.16), w * 0.22, h * 0.125, 6);
+        ctx.fillStyle = "rgba(255,255,255,0.04)";
+        ctx.fill();
+        ctx.fillStyle = "#9E9185";
+        ctx.font = `500 ${Math.max(7.5, Math.round(h * 0.04))}px Inter, sans-serif`;
+        ctx.fillText(lbl, w * 0.16, h * (0.462 + idx * 0.16));
+      });
+
+      // Center canvas area
+      roundRect(ctx, w * 0.31, h * 0.2, w * 0.63, h * 0.68, 9);
+      ctx.fillStyle = "#191412";
+      ctx.fill();
+      ctx.strokeStyle = loaded ? "#10B981" : "rgba(255,255,255,0.1)";
+      ctx.stroke();
+
+      if (showPicker) {
+        // Simulated OS file picker dialog
+        roundRect(ctx, w * 0.38, h * 0.28, w * 0.49, h * 0.48, 8);
+        ctx.fillStyle = "#26201D";
+        ctx.fill();
+        ctx.strokeStyle = "#E8793A";
+        ctx.stroke();
+        ctx.fillStyle = "#F5EEE3";
+        ctx.font = `600 ${Math.max(8, Math.round(h * 0.044))}px Inter, sans-serif`;
+        ctx.textAlign = "left";
+        ctx.fillText("Select cursor file", w * 0.41, h * 0.36);
+
+        const selNeon = t > 0.42;
+        ["arrow_classic.ico", "neon_arrow.cur", "spin_ring.gif"].forEach((file, idx) => {
+          const fy = h * (0.43 + idx * 0.105);
+          roundRect(ctx, w * 0.4, fy, w * 0.45, h * 0.088, 5);
+          ctx.fillStyle = idx === 1 && selNeon ? "rgba(232,121,58,0.28)" : "rgba(255,255,255,0.04)";
+          ctx.fill();
+          ctx.fillStyle = idx === 1 && selNeon ? "#FFA873" : "#D6C9B8";
+          ctx.font = `500 ${Math.max(7.5, Math.round(h * 0.038))}px monospace`;
+          ctx.fillText(file, w * 0.425, fy + h * 0.044);
+        });
+      } else if (loaded) {
+        const pop = easeInOut(seg(t, 0.62, 0.78));
+        drawPointer(
+          ctx,
+          w * 0.56,
+          h * 0.3,
+          Math.max(0.85, h * 0.0085) * (0.6 + pop * 0.4),
+          "#FAF5EC",
+          "#38BDF8"
+        );
+        ctx.fillStyle = "#6EE7B7";
+        ctx.font = `600 ${Math.max(8, Math.round(h * 0.044))}px monospace`;
+        ctx.textAlign = "center";
+        ctx.fillText("neon_arrow.cur loaded · 256×256 ✓", w * 0.625, h * 0.78);
+      } else {
+        ctx.fillStyle = "#7D6F5E";
+        ctx.font = `500 ${Math.max(8, Math.round(h * 0.044))}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("Click Upload .CUR to start", w * 0.625, h * 0.54);
+      }
+
+      // Gliding hand pointer
+      let px = w * 0.16;
+      let py = h * 0.28;
+      if (t < 0.2) {
+        const p = easeInOut(seg(t, 0, 0.18));
+        px = w * 0.42 + (w * 0.16 - w * 0.42) * p;
+        py = h * 0.58 + (h * 0.28 - h * 0.58) * p;
+      } else if (t < 0.45) {
+        const p = easeInOut(seg(t, 0.24, 0.42));
+        px = w * 0.16 + (w * 0.58 - w * 0.16) * p;
+        py = h * 0.28 + (h * 0.57 - h * 0.28) * p;
+      } else {
+        px = w * 0.58;
+        py = h * 0.57;
+      }
+      drawClickRipple(ctx, w * 0.16, h * 0.28, seg(t, 0.16, 0.3), h * 0.1);
+      drawClickRipple(ctx, w * 0.58, h * 0.57, seg(t, 0.46, 0.62), h * 0.1);
+      drawPointer(ctx, px, py, Math.max(0.65, h * 0.0048), "#FAF5EC", "#1C1512");
+      break;
+    }
+
+    case "hotspot-editor-ui": {
+      drawWindowChrome(ctx, w, h, "Editor · Hotspot Tool (Exact Click Tip)");
+      // 6x6 Pixel grid on left
+      const gSize = 6;
+      const cell = Math.min(h * 0.095, w * 0.058);
+      const gx0 = w * 0.09;
+      const gy0 = h * 0.26;
+      const locked = t >= 0.46;
+
+      for (let gy = 0; gy < gSize; gy++) {
+        for (let gx = 0; gx < gSize; gx++) {
+          const isBody =
+            (gx === 0 && gy <= 4) ||
+            (gx === 1 && gy >= 1 && gy <= 3) ||
+            (gx === 2 && gy >= 2 && gy <= 4) ||
+            (gx === 3 && gy >= 3 && gy <= 4);
+          const isTip = gx === 0 && gy === 0;
+          const x = gx0 + gx * (cell + 2);
+          const y = gy0 + gy * (cell + 2);
+          ctx.fillStyle =
+            isTip && locked
+              ? "#EF4444"
+              : isBody
+              ? "#FAF5EC"
+              : "rgba(255,255,255,0.06)";
+          roundRect(ctx, x, y, cell, cell, 3);
+          ctx.fill();
+          if (isTip && locked) {
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.fillStyle = locked ? "#6EE7B7" : "#FFA873";
+      ctx.font = `600 ${Math.max(8, Math.round(h * 0.044))}px monospace`;
+      ctx.textAlign = "left";
+      ctx.fillText(locked ? "Hotspot: (0, 0) LOCKED ✓" : "Tap tip pixel (0, 0)", gx0, h * 0.9);
+
+      // Live target button test on right
+      roundRect(ctx, w * 0.54, h * 0.24, w * 0.39, h * 0.62, 10);
+      ctx.fillStyle = "#221C19";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.stroke();
+
+      const btnHit = t > 0.72 && t < 0.88;
+      roundRect(ctx, w * 0.62, h * 0.48, w * 0.23, h * 0.16, 7);
+      ctx.fillStyle = btnHit ? "#10B981" : "#E8793A";
+      ctx.fill();
+      ctx.fillStyle = "#1C1512";
+      ctx.font = `700 ${Math.max(8, Math.round(h * 0.044))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(btnHit ? "Exact Hit ✓" : "Click Me", w * 0.735, h * 0.56);
+
+      // Simulated pointer moving from tip pixel to test button
+      let px = gx0 + cell * 0.5;
+      let py = gy0 + cell * 0.5;
+      if (t < 0.46) {
+        const p = easeInOut(seg(t, 0.08, 0.42));
+        px = gx0 + cell * 3 * (1 - p) + cell * 0.5;
+        py = gy0 + cell * 3 * (1 - p) + cell * 0.5;
+      } else {
+        const p = easeInOut(seg(t, 0.5, 0.72));
+        px = gx0 + cell * 0.5 + (w * 0.735 - (gx0 + cell * 0.5)) * p;
+        py = gy0 + cell * 0.5 + (h * 0.56 - (gy0 + cell * 0.5)) * p;
+      }
+      drawClickRipple(ctx, gx0 + cell * 0.5, gy0 + cell * 0.5, seg(t, 0.42, 0.58), h * 0.1);
+      drawClickRipple(ctx, w * 0.735, h * 0.56, seg(t, 0.72, 0.9), h * 0.14);
+      drawPointer(ctx, px, py, Math.max(0.65, h * 0.0048), "#FAF5EC", "#1C1512");
+      ctx.fillStyle = "#EF4444";
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(2.5, h * 0.012), 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+
+    case "apply-effect-ui": {
+      drawWindowChrome(ctx, w, h, "Effect Gallery · Apply Ultra FX");
+      const applied = t >= 0.48;
+      const cards = [
+        { name: "Neon Rim", c: "#38BDF8" },
+        { name: "Electric", c: "#0EA5E9" },
+        { name: "Gold Foil", c: "#FBBF24" },
+      ];
+      cards.forEach((cd, idx) => {
+        const active = idx === 1 && t > 0.22;
+        const cx = w * 0.06 + idx * w * 0.165;
+        roundRect(ctx, cx, h * 0.24, w * 0.15, h * 0.34, 8);
+        ctx.fillStyle = active ? "rgba(56,189,248,0.18)" : "rgba(255,255,255,0.04)";
+        ctx.fill();
+        ctx.strokeStyle = active ? cd.c : "rgba(255,255,255,0.1)";
+        ctx.lineWidth = active ? 2 : 1;
+        ctx.stroke();
+        drawPointer(ctx, cx + w * 0.05, h * 0.3, Math.max(0.55, h * 0.0046), "#1E293B", cd.c);
+        ctx.fillStyle = active ? "#FAF5EC" : "#9E9185";
+        ctx.font = `600 ${Math.max(7, Math.round(h * 0.037))}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(cd.name, cx + w * 0.075, h * 0.53);
+      });
+
+      // Apply button
+      roundRect(ctx, w * 0.06, h * 0.65, w * 0.48, h * 0.16, 7);
+      ctx.fillStyle = applied ? "#10B981" : "#E8793A";
+      ctx.fill();
+      ctx.fillStyle = "#1C1512";
+      ctx.font = `700 ${Math.max(8, Math.round(h * 0.044))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(applied ? "24 Frames Generated ✓" : "Apply Selected Effect", w * 0.3, h * 0.73);
+
+      // Right live preview box
+      roundRect(ctx, w * 0.59, h * 0.24, w * 0.35, h * 0.57, 10);
+      ctx.fillStyle = "#14100E";
+      ctx.fill();
+      ctx.strokeStyle = applied ? "#38BDF8" : "rgba(255,255,255,0.1)";
+      ctx.stroke();
+
+      if (applied) {
+        ctx.save();
+        ctx.shadowColor = "#38BDF8";
+        ctx.shadowBlur = 16;
+        drawPointer(ctx, w * 0.73, h * 0.34, Math.max(0.85, h * 0.0078), "#0F172A", "#38BDF8");
+        ctx.restore();
+        ctx.save();
+        ctx.setLineDash([12, 24]);
+        ctx.lineDashOffset = -t * 280;
+        drawPointer(ctx, w * 0.73, h * 0.34, Math.max(0.85, h * 0.0078), "transparent", "#FFFFFF");
+        ctx.restore();
+      } else {
+        drawPointer(ctx, w * 0.73, h * 0.34, Math.max(0.85, h * 0.0078), "#FAF5EC", "#1C1512");
+      }
+
+      // Pointer clicking preset then Apply button
+      let px = w * 0.3;
+      let py = h * 0.4;
+      if (t < 0.24) {
+        const p = easeInOut(seg(t, 0, 0.2));
+        px = w * 0.12 + (w * 0.3 - w * 0.12) * p;
+        py = h * 0.4;
+      } else if (t < 0.48) {
+        const p = easeInOut(seg(t, 0.28, 0.45));
+        px = w * 0.3;
+        py = h * 0.4 + (h * 0.73 - h * 0.4) * p;
+      } else {
+        px = w * 0.3;
+        py = h * 0.73;
+      }
+      drawClickRipple(ctx, w * 0.3, h * 0.4, seg(t, 0.2, 0.34), h * 0.1);
+      drawClickRipple(ctx, w * 0.3, h * 0.73, seg(t, 0.46, 0.62), h * 0.12);
+      drawPointer(ctx, px, py, Math.max(0.6, h * 0.0046), "#FAF5EC", "#1C1512");
+      break;
+    }
+
+    case "timeline-fps-ui": {
+      drawWindowChrome(ctx, w, h, "Timeline · Tune Speed & Loop FPS");
+      const speedP = easeInOut(seg(t, 0.15, 0.65));
+      const ms = Math.round(90 - speedP * 50); // 90ms -> 40ms
+      const fps = Math.round(1000 / ms);
+
+      // Top live preview + speed readout
+      roundRect(ctx, w * 0.06, h * 0.22, w * 0.28, h * 0.38, 8);
+      ctx.fillStyle = "#161110";
+      ctx.fill();
+      ctx.strokeStyle = "#E8793A";
+      ctx.stroke();
+      const wobble = Math.sin(t * Math.PI * (6 + speedP * 10)) * h * 0.035;
+      drawPointer(ctx, w * 0.17, h * 0.31 + wobble, Math.max(0.68, h * 0.0058), "#FAF5EC", "#E8793A");
+
+      ctx.fillStyle = "#FAF5EC";
+      ctx.font = `700 ${Math.max(10, Math.round(h * 0.075))}px monospace`;
+      ctx.textAlign = "left";
+      ctx.fillText(`${ms} ms / frame  ·  ${fps} FPS`, w * 0.38, h * 0.34);
+
+      // Speed slider bar
+      const sx = w * 0.38;
+      const sw = w * 0.54;
+      const sy = h * 0.48;
+      roundRect(ctx, sx, sy, sw, Math.max(6, h * 0.04), 4);
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      ctx.fill();
+      roundRect(ctx, sx, sy, sw * speedP, Math.max(6, h * 0.04), 4);
+      ctx.fillStyle = "#E8793A";
+      ctx.fill();
+      ctx.fillStyle = "#FAF5EC";
+      ctx.beginPath();
+      ctx.arc(sx + sw * speedP, sy + Math.max(3, h * 0.02), Math.max(6, h * 0.038), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Frame strip along bottom
+      const frames = 8;
+      const gap = w * 0.012;
+      const fw = (w * 0.88 - gap * (frames - 1)) / frames;
+      const activeIdx = Math.floor(t * (10 + speedP * 10)) % frames;
+      for (let i = 0; i < frames; i++) {
+        const fx = w * 0.06 + i * (fw + gap);
+        const active = i === activeIdx;
+        roundRect(ctx, fx, h * 0.66, fw, h * 0.22, 5);
+        ctx.fillStyle = active ? "rgba(232,121,58,0.3)" : "#241D1A";
+        ctx.fill();
+        ctx.strokeStyle = active ? "#E8793A" : "rgba(255,255,255,0.08)";
+        ctx.stroke();
+        ctx.fillStyle = active ? "#FFA873" : "#7D6F5E";
+        ctx.font = `600 ${Math.max(7, Math.round(h * 0.036))}px monospace`;
+        ctx.textAlign = "center";
+        ctx.fillText(`F${i + 1}`, fx + fw / 2, h * 0.77);
+      }
+      break;
+    }
+
+    case "export-zip-ui": {
+      drawWindowChrome(ctx, w, h, "Export Modal · .ZIP + install.inf");
+      const chosen = t >= 0.28;
+      const dlDone = t >= 0.78;
+      const dlP = easeInOut(seg(t, 0.44, 0.78));
+
+      // Format choices
+      [".CUR Static", ".ANI Loop", "Theme .ZIP + .INF"].forEach((lbl, idx) => {
+        const bx = w * 0.07 + idx * w * 0.295;
+        const active = idx === 2 && chosen;
+        roundRect(ctx, bx, h * 0.26, w * 0.27, h * 0.22, 8);
+        ctx.fillStyle = active ? "rgba(232,121,58,0.2)" : "rgba(255,255,255,0.04)";
+        ctx.fill();
+        ctx.strokeStyle = active ? "#E8793A" : "rgba(255,255,255,0.12)";
+        ctx.lineWidth = active ? 2 : 1;
+        ctx.stroke();
+        ctx.fillStyle = active ? "#FFA873" : "#D6C9B8";
+        ctx.font = `600 ${Math.max(7.5, Math.round(h * 0.042))}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(lbl, bx + w * 0.135, h * 0.37);
+      });
+
+      // Download progress button
+      roundRect(ctx, w * 0.07, h * 0.56, w * 0.86, h * 0.18, 8);
+      ctx.fillStyle = "#221C19";
+      ctx.fill();
+      if (dlP > 0) {
+        roundRect(ctx, w * 0.07, h * 0.56, w * 0.86 * dlP, h * 0.18, 8);
+        ctx.fillStyle = dlDone ? "#10B981" : "#E8793A";
+        ctx.fill();
+      }
+      ctx.fillStyle = dlP > 0.4 ? "#1C1512" : "#FAF5EC";
+      ctx.font = `700 ${Math.max(8, Math.round(h * 0.048))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(
+        dlDone
+          ? "Downloaded: my-cursor-theme.zip ✓"
+          : dlP > 0
+          ? `Packing .ANI + install.inf... ${Math.round(dlP * 100)}%`
+          : "Download Windows Theme (.ZIP)",
+        w * 0.5,
+        h * 0.65
+      );
+
+      // Helper toast
+      if (dlDone) {
+        ctx.fillStyle = "#6EE7B7";
+        ctx.font = `500 ${Math.max(7.5, Math.round(h * 0.04))}px monospace`;
+        ctx.fillText("Contains: normal.ani · busy.ani · install.inf", w * 0.5, h * 0.84);
+      }
+
+      drawClickRipple(ctx, w * 0.795, h * 0.37, seg(t, 0.24, 0.38), h * 0.11);
+      drawClickRipple(ctx, w * 0.5, h * 0.65, seg(t, 0.42, 0.56), h * 0.12);
+      break;
+    }
+
+    case "video-trim-ui": {
+      drawWindowChrome(ctx, w, h, "Video Extractor · Trim & Chroma Key");
+      const trimmed = t >= 0.35;
+      const done = t >= 0.8;
+      const p = easeInOut(seg(t, 0.48, 0.8));
+
+      // Timeline track
+      roundRect(ctx, w * 0.08, h * 0.28, w * 0.84, h * 0.2, 6);
+      ctx.fillStyle = "#251E1B";
+      ctx.fill();
+      const sOff = trimmed ? 0.18 : 0.02;
+      const eOff = trimmed ? 0.78 : 0.98;
+      roundRect(ctx, w * (0.08 + 0.84 * sOff), h * 0.28, w * 0.84 * (eOff - sOff), h * 0.2, 6);
+      ctx.fillStyle = "rgba(232,121,58,0.28)";
+      ctx.fill();
+      ctx.strokeStyle = "#E8793A";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Handles
+      ctx.fillStyle = "#FFA873";
+      roundRect(ctx, w * (0.08 + 0.84 * sOff) - 4, h * 0.25, 8, h * 0.26, 3);
+      ctx.fill();
+      roundRect(ctx, w * (0.08 + 0.84 * eOff) - 4, h * 0.25, 8, h * 0.26, 3);
+      ctx.fill();
+
+      // Chroma toggle + Extract progress
+      roundRect(ctx, w * 0.08, h * 0.58, w * 0.38, h * 0.18, 7);
+      ctx.fillStyle = trimmed ? "rgba(16,185,129,0.18)" : "rgba(255,255,255,0.05)";
+      ctx.fill();
+      ctx.strokeStyle = trimmed ? "#10B981" : "rgba(255,255,255,0.12)";
+      ctx.stroke();
+      ctx.fillStyle = trimmed ? "#6EE7B7" : "#D6C9B8";
+      ctx.font = `600 ${Math.max(8, Math.round(h * 0.042))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(trimmed ? "Chroma Key: ON ✓" : "Chroma Key: OFF", w * 0.27, h * 0.67);
+
+      roundRect(ctx, w * 0.5, h * 0.58, w * 0.42, h * 0.18, 7);
+      ctx.fillStyle = "#221C19";
+      ctx.fill();
+      if (p > 0) {
+        roundRect(ctx, w * 0.5, h * 0.58, w * 0.42 * p, h * 0.18, 7);
+        ctx.fillStyle = done ? "#10B981" : "#E8793A";
+        ctx.fill();
+      }
+      ctx.fillStyle = p > 0.45 ? "#1C1512" : "#FAF5EC";
+      ctx.fillText(done ? "Sent to Editor ✓" : "Extract 24 Frames", w * 0.71, h * 0.67);
+      break;
+    }
+
+    case "win-inf-install-ui": {
+      drawWindowChrome(ctx, w, h, "Windows Explorer · Right-Click install.inf");
+      const menuOpen = t >= 0.32 && t < 0.72;
+      const installed = t >= 0.72;
+
+      // File rows
+      ["normal.ani", "install.inf", "busy.ani"].forEach((name, idx) => {
+        const fy = h * (0.24 + idx * 0.16);
+        const sel = idx === 1;
+        roundRect(ctx, w * 0.07, fy, w * 0.44, h * 0.13, 6);
+        ctx.fillStyle = sel ? "rgba(232,121,58,0.22)" : "rgba(255,255,255,0.035)";
+        ctx.fill();
+        ctx.strokeStyle = sel ? "#E8793A" : "rgba(255,255,255,0.08)";
+        ctx.stroke();
+        ctx.fillStyle = sel ? "#FFA873" : "#D6C9B8";
+        ctx.font = `600 ${Math.max(8, Math.round(h * 0.044))}px monospace`;
+        ctx.textAlign = "left";
+        ctx.fillText(name, w * 0.1, fy + h * 0.065);
+      });
+
+      if (menuOpen) {
+        roundRect(ctx, w * 0.44, h * 0.34, w * 0.32, h * 0.4, 8);
+        ctx.fillStyle = "#29221F";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.stroke();
+        ["Open", "Install", "Properties"].forEach((cmd, idx) => {
+          const cy = h * (0.37 + idx * 0.115);
+          if (idx === 1 && t > 0.5) {
+            roundRect(ctx, w * 0.455, cy, w * 0.29, h * 0.095, 5);
+            ctx.fillStyle = "#E8793A";
+            ctx.fill();
+          }
+          ctx.fillStyle = idx === 1 && t > 0.5 ? "#1C1512" : "#FAF5EC";
+          ctx.font = `${idx === 1 ? "700" : "500"} ${Math.max(8, Math.round(h * 0.042))}px Inter, sans-serif`;
+          ctx.textAlign = "left";
+          ctx.fillText(cmd, w * 0.485, cy + h * 0.048);
+        });
+      }
+
+      if (installed) {
+        roundRect(ctx, w * 0.56, h * 0.34, w * 0.36, h * 0.32, 9);
+        ctx.fillStyle = "rgba(16,185,129,0.16)";
+        ctx.fill();
+        ctx.strokeStyle = "#10B981";
+        ctx.stroke();
+        ctx.fillStyle = "#6EE7B7";
+        ctx.font = `700 ${Math.max(8.5, Math.round(h * 0.048))}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("Scheme Installed ✓", w * 0.74, h * 0.47);
+        ctx.fillStyle = "#D6C9B8";
+        ctx.font = `500 ${Math.max(7, Math.round(h * 0.036))}px Inter, sans-serif`;
+        ctx.fillText("Added to Mouse Properties", w * 0.74, h * 0.58);
+      }
+
+      drawClickRipple(ctx, w * 0.58, h * 0.53, seg(t, 0.52, 0.68), h * 0.1);
+      break;
+    }
+
+    case "win-mouse-props-ui": {
+      drawWindowChrome(ctx, w, h, "Windows · Mouse Properties → Pointers");
+      const picked = t >= 0.36;
+      const applied = t >= 0.74;
+
+      roundRect(ctx, w * 0.12, h * 0.22, w * 0.76, h * 0.64, 9);
+      ctx.fillStyle = "#221C19";
+      ctx.fill();
+      ctx.strokeStyle = applied ? "#10B981" : "rgba(255,255,255,0.14)";
+      ctx.stroke();
+
+      ctx.fillStyle = "#B8ADA3";
+      ctx.font = `500 ${Math.max(7.5, Math.round(h * 0.04))}px Inter, sans-serif`;
+      ctx.textAlign = "left";
+      ctx.fillText("Scheme:", w * 0.17, h * 0.32);
+
+      // Dropdown box
+      roundRect(ctx, w * 0.17, h * 0.37, w * 0.46, h * 0.14, 6);
+      ctx.fillStyle = "#181311";
+      ctx.fill();
+      ctx.strokeStyle = picked ? "#E8793A" : "rgba(255,255,255,0.16)";
+      ctx.stroke();
+      ctx.fillStyle = picked ? "#FFA873" : "#D6C9B8";
+      ctx.font = `600 ${Math.max(7.5, Math.round(h * 0.04))}px Inter, sans-serif`;
+      ctx.fillText(picked ? "Cursor Animator Custom ▾" : "Windows Default ▾", w * 0.195, h * 0.44);
+
+      // Right live preview box
+      roundRect(ctx, w * 0.68, h * 0.3, w * 0.15, h * 0.28, 7);
+      ctx.fillStyle = "#14100E";
+      ctx.fill();
+      ctx.strokeStyle = applied ? "#10B981" : "rgba(255,255,255,0.1)";
+      ctx.stroke();
+      drawPointer(
+        ctx,
+        w * 0.725,
+        h * 0.34,
+        Math.max(0.65, h * 0.0056),
+        picked ? "#0F172A" : "#FAF5EC",
+        picked ? "#38BDF8" : "#1C1512"
+      );
+
+      // Apply & OK buttons
+      roundRect(ctx, w * 0.56, h * 0.65, w * 0.14, h * 0.13, 6);
+      ctx.fillStyle = applied ? "#10B981" : "#E8793A";
+      ctx.fill();
+      ctx.fillStyle = "#1C1512";
+      ctx.font = `700 ${Math.max(8, Math.round(h * 0.042))}px Inter, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(applied ? "Done ✓" : "Apply", w * 0.63, h * 0.715);
+
+      roundRect(ctx, w * 0.72, h * 0.65, w * 0.11, h * 0.13, 6);
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.fill();
+      ctx.fillStyle = "#FAF5EC";
+      ctx.fillText("OK", w * 0.775, h * 0.715);
+
+      if (applied) {
+        ctx.fillStyle = "#6EE7B7";
+        ctx.font = `600 ${Math.max(8, Math.round(h * 0.04))}px Inter, sans-serif`;
+        ctx.textAlign = "left";
+        ctx.fillText("New animated cursor is now active!", w * 0.17, h * 0.715);
+      }
+
+      drawClickRipple(ctx, w * 0.63, h * 0.715, seg(t, 0.7, 0.86), h * 0.11);
+      break;
+    }
   }
 
   ctx.restore();
@@ -810,15 +1465,18 @@ interface BookClipCardProps {
   clipId: FeatureClipId;
   onOpen: (id: FeatureClipId) => void;
   compact?: boolean;
+  size?: "compact" | "default" | "tall";
 }
 
 export const BookClipCard: React.FC<BookClipCardProps> = ({
   clipId,
   onOpen,
   compact = false,
+  size,
 }) => {
   const meta = CLIP_MAP[clipId];
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const resolvedSize = size ?? (compact ? "compact" : "default");
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -865,7 +1523,11 @@ export const BookClipCard: React.FC<BookClipCardProps> = ({
         onOpen(clipId);
       }}
       className={`group relative w-full rounded-lg overflow-hidden border border-[#CBBDA7] bg-[#14100E] text-left cursor-pointer transition-all hover:border-[#E8793A] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#E8793A]/60 ${
-        compact ? "h-[74px]" : "h-[92px]"
+        resolvedSize === "tall"
+          ? "h-[144px]"
+          : resolvedSize === "compact"
+          ? "h-[74px]"
+          : "h-[92px]"
       }`}
       title={`Open "${meta.title}" in fullscreen`}
       aria-label={`Play fullscreen demo: ${meta.title}`}
