@@ -7,7 +7,7 @@ export interface VideoExtractionOptions {
   startTime?: number; // seconds
   endTime?: number; // seconds
   frameCount?: number; // total frames to extract
-  resolution?: number; // width & height in px (e.g. 32, 48, 64)
+  resolution?: number; // width & height in px (e.g. 32, 48, 64, 96, 128)
   frameDurationMs?: number; // duration per frame in ms
   hotspotX?: number;
   hotspotY?: number;
@@ -22,6 +22,10 @@ export interface VideoExtractionOptions {
   neonGlow?: boolean;
   neonColor?: string;
   pixelate?: boolean;
+  /** Automatically detects the non-transparent subject bounding box across frames so small cursors fill the output canvas cleanly */
+  autoCropSubject?: boolean;
+  /** Additional manual zoom factor (1.0 = normal, up to 4.0x) */
+  zoomScale?: number;
   onProgress?: (progressPercentage: number, currentFrame: number, totalFrames: number) => void;
 }
 
@@ -49,7 +53,7 @@ export async function getVideoMetadata(videoUrl: string): Promise<VideoMetadata>
       });
     };
 
-    const onError = (e: Event) => {
+    const onError = () => {
       cleanup();
       reject(new Error("Failed to load video metadata from URL"));
     };
@@ -116,9 +120,9 @@ export function applyCanvasPixelEffects(
   const tol = (keyTolerance / 100) * 255;
 
   for (let i = 0; i < data.length; i += 4) {
-    let r = data[i];
-    let g = data[i + 1];
-    let b = data[i + 2];
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
 
     let makeTransparent = false;
 
@@ -175,8 +179,40 @@ export function applyCanvasPixelEffects(
   }
 }
 
+interface Bounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+function findOpaqueBounds(img: ImageData): Bounds | null {
+  const { width, height, data } = img;
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const alpha = data[(y * width + x) * 4 + 3];
+      if (alpha > 24) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX < minX || maxY < minY) return null;
+  return { minX, minY, maxX, maxY };
+}
+
 /**
  * Extracts frames from a video URL using HTML5 Video element and Canvas API.
+ * Uses a high-res working canvas + union bounding-box auto-crop so small cursors inside
+ * wide videos fill the target cursor canvas cleanly at crisp resolution.
  */
 export async function extractFramesFromVideoUrl(options: VideoExtractionOptions): Promise<CursorFrame[]> {
   const {
@@ -184,7 +220,7 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
     startTime = 0,
     endTime,
     frameCount = 16,
-    resolution = 32,
+    resolution = 64,
     frameDurationMs = 80,
     hotspotX = 0,
     hotspotY = 0,
@@ -199,6 +235,8 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
     neonGlow = false,
     neonColor = "#E8793A",
     pixelate = false,
+    autoCropSubject = true,
+    zoomScale = 1,
     onProgress,
   } = options;
 
@@ -214,6 +252,7 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
     };
 
     video.addEventListener("loadedmetadata", async () => {
+      const workCanvases: HTMLCanvasElement[] = [];
       try {
         const vDuration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1;
         const actualEndTime = endTime !== undefined ? Math.min(endTime, vDuration) : Math.min(3, vDuration);
@@ -221,19 +260,24 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
         const totalDuration = Math.max(0.05, actualEndTime - actualStartTime);
         const safeCount = Math.max(1, Math.min(64, frameCount));
         const timeStep = safeCount === 1 ? 0 : totalDuration / safeCount;
+        const safeZoom = Math.max(1, Math.min(4, zoomScale));
 
-        const canvas = document.createElement("canvas");
-        canvas.width = resolution;
-        canvas.height = resolution;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const vWidth = video.videoWidth || resolution;
+        const vHeight = video.videoHeight || resolution;
+        const minDim = Math.min(vWidth, vHeight);
 
-        if (!ctx) {
-          cleanupVideo();
-          reject(new Error("Failed to get 2D canvas context"));
-          return;
-        }
+        // High-res square crop working size so auto-crop zooming stays razor sharp
+        const maxWorkSize = safeCount > 32 ? 256 : 384;
+        const workSize = Math.max(resolution, Math.min(minDim, maxWorkSize));
 
-        const extractedFrames: CursorFrame[] = [];
+        // Base square crop centered on video frame (zoomed by manual zoomScale first)
+        const cropDim = minDim / safeZoom;
+        const sx = (vWidth - cropDim) / 2;
+        const sy = (vHeight - cropDim) / 2;
+
+        // Track union bounding box across all sampled frames for jitter-free auto-fit
+        let unionBounds: Bounds | null = null;
+        const shouldAutoCrop = autoCropSubject && bgMode !== "none";
 
         for (let i = 0; i < safeCount; i++) {
           const targetTime = Math.min(
@@ -264,49 +308,128 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
             }
           });
 
-          // Clear canvas
-          ctx.clearRect(0, 0, resolution, resolution);
-
-          // Apply video CSS filters
-          ctx.filter = `hue-rotate(${hueRotate}deg) brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
-
-          // Center crop video to square aspect ratio
-          const vWidth = video.videoWidth || resolution;
-          const vHeight = video.videoHeight || resolution;
-          const minDim = Math.min(vWidth, vHeight);
-          const sx = (vWidth - minDim) / 2;
-          const sy = (vHeight - minDim) / 2;
-
-          if (pixelate) {
-            const tempCanvas = document.createElement("canvas");
-            tempCanvas.width = 16;
-            tempCanvas.height = 16;
-            const tempCtx = tempCanvas.getContext("2d");
-            if (tempCtx) {
-              tempCtx.filter = ctx.filter;
-              tempCtx.drawImage(video, sx, sy, minDim, minDim, 0, 0, 16, 16);
-              ctx.filter = "none";
-              ctx.imageSmoothingEnabled = false;
-              ctx.drawImage(tempCanvas, 0, 0, 16, 16, 0, 0, resolution, resolution);
-            }
-          } else {
-            ctx.drawImage(video, sx, sy, minDim, minDim, 0, 0, resolution, resolution);
+          const wCanvas = document.createElement("canvas");
+          wCanvas.width = workSize;
+          wCanvas.height = workSize;
+          const wCtx = wCanvas.getContext("2d", { willReadFrequently: true });
+          if (!wCtx) {
+            continue;
           }
 
-          ctx.filter = "none";
+          wCtx.clearRect(0, 0, workSize, workSize);
+          wCtx.filter = `hue-rotate(${hueRotate}deg) brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
+          wCtx.drawImage(video, sx, sy, cropDim, cropDim, 0, 0, workSize, workSize);
+          wCtx.filter = "none";
 
-          // Apply background removal / keying & effects
-          applyCanvasPixelEffects(ctx, resolution, resolution, {
+          // Remove background & invert at high-res BEFORE cropping/scaling so edges stay crisp
+          applyCanvasPixelEffects(wCtx, workSize, workSize, {
             bgMode,
             keyColor,
             keyTolerance,
             invert,
-            neonGlow,
+            neonGlow: false, // applied after final scaling so halo is crisp and doesn't bloat crop bounds
             neonColor,
           });
 
-          const imgData = ctx.getImageData(0, 0, resolution, resolution);
-          const dataUrl = canvas.toDataURL("image/png");
+          if (shouldAutoCrop) {
+            const imgData = wCtx.getImageData(0, 0, workSize, workSize);
+            const b = findOpaqueBounds(imgData);
+            if (b) {
+              if (!unionBounds) {
+                unionBounds = { ...b };
+              } else {
+                unionBounds.minX = Math.min(unionBounds.minX, b.minX);
+                unionBounds.minY = Math.min(unionBounds.minY, b.minY);
+                unionBounds.maxX = Math.max(unionBounds.maxX, b.maxX);
+                unionBounds.maxY = Math.max(unionBounds.maxY, b.maxY);
+              }
+            }
+          }
+
+          workCanvases.push(wCanvas);
+
+          if (onProgress) {
+            // Pass 1 accounts for 75% of progress
+            const progress = Math.round(((i + 1) / safeCount) * 75);
+            onProgress(progress, i + 1, safeCount);
+          }
+        }
+
+        // Compute stable square crop box from union bounding box with subtle 6% breathing room
+        let fitX = 0;
+        let fitY = 0;
+        let fitSize = workSize;
+
+        if (shouldAutoCrop && unionBounds) {
+          const bw = unionBounds.maxX - unionBounds.minX + 1;
+          const bh = unionBounds.maxY - unionBounds.minY + 1;
+          const maxSide = Math.max(bw, bh);
+
+          // Only auto-crop if the subject occupies less than 88% of the frame (avoids pointless resampling)
+          if (maxSide >= 6 && maxSide < workSize * 0.88) {
+            const padded = Math.min(workSize, Math.ceil(maxSide * 1.12));
+            const cx = (unionBounds.minX + unionBounds.maxX) / 2;
+            const cy = (unionBounds.minY + unionBounds.maxY) / 2;
+            fitSize = padded;
+            fitX = Math.max(0, Math.min(workSize - fitSize, cx - fitSize / 2));
+            fitY = Math.max(0, Math.min(workSize - fitSize, cy - fitSize / 2));
+          }
+        }
+
+        // Pass 2: Render every high-res frame cleanly into target cursor resolution
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = resolution;
+        outCanvas.height = resolution;
+        const outCtx = outCanvas.getContext("2d", { willReadFrequently: true });
+
+        if (!outCtx) {
+          cleanupVideo();
+          reject(new Error("Failed to get 2D output canvas context"));
+          return;
+        }
+
+        const extractedFrames: CursorFrame[] = [];
+
+        for (let i = 0; i < workCanvases.length; i++) {
+          const srcCanvas = workCanvases[i];
+          outCtx.clearRect(0, 0, resolution, resolution);
+
+          if (pixelate) {
+            const pixSize = Math.max(16, Math.round(resolution / 2));
+            const tempCanvas = document.createElement("canvas");
+            tempCanvas.width = pixSize;
+            tempCanvas.height = pixSize;
+            const tempCtx = tempCanvas.getContext("2d");
+            if (tempCtx) {
+              tempCtx.drawImage(srcCanvas, fitX, fitY, fitSize, fitSize, 0, 0, pixSize, pixSize);
+              outCtx.imageSmoothingEnabled = false;
+              outCtx.drawImage(tempCanvas, 0, 0, pixSize, pixSize, 0, 0, resolution, resolution);
+            }
+          } else {
+            outCtx.imageSmoothingEnabled = true;
+            outCtx.imageSmoothingQuality = "high";
+            outCtx.drawImage(srcCanvas, fitX, fitY, fitSize, fitSize, 0, 0, resolution, resolution);
+          }
+
+          if (neonGlow) {
+            const glowRgb = hexToRgb(neonColor);
+            const snapCanvas = document.createElement("canvas");
+            snapCanvas.width = resolution;
+            snapCanvas.height = resolution;
+            const snapCtx = snapCanvas.getContext("2d");
+            if (snapCtx) {
+              snapCtx.drawImage(outCanvas, 0, 0);
+              outCtx.clearRect(0, 0, resolution, resolution);
+              outCtx.save();
+              outCtx.shadowColor = `rgba(${glowRgb.r}, ${glowRgb.g}, ${glowRgb.b}, 0.9)`;
+              outCtx.shadowBlur = Math.max(4, Math.round(resolution / 6));
+              outCtx.drawImage(snapCanvas, 0, 0);
+              outCtx.restore();
+            }
+          }
+
+          const imgData = outCtx.getImageData(0, 0, resolution, resolution);
+          const dataUrl = outCanvas.toDataURL("image/png");
 
           extractedFrames.push({
             width: resolution,
@@ -314,19 +437,27 @@ export async function extractFramesFromVideoUrl(options: VideoExtractionOptions)
             hotspotX: Math.max(0, Math.min(hotspotX, resolution - 1)),
             hotspotY: Math.max(0, Math.min(hotspotY, resolution - 1)),
             imageData: imgData,
-            dataUrl: dataUrl,
+            dataUrl,
             durationMs: frameDurationMs,
           });
 
+          // Release intermediate working buffer eagerly
+          srcCanvas.width = 0;
+          srcCanvas.height = 0;
+
           if (onProgress) {
-            const progress = Math.round(((i + 1) / safeCount) * 100);
-            onProgress(progress, i + 1, safeCount);
+            const progress = 75 + Math.round(((i + 1) / workCanvases.length) * 25);
+            onProgress(progress, i + 1, workCanvases.length);
           }
         }
 
         cleanupVideo();
         resolve(extractedFrames);
       } catch (err) {
+        workCanvases.forEach((c) => {
+          c.width = 0;
+          c.height = 0;
+        });
         cleanupVideo();
         reject(err);
       }

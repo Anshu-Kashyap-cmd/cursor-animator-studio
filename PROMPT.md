@@ -145,3 +145,7 @@
 ## Prompt 32 — Free-Percentage Daylight Dial Lock & Background Theme Color Palette
 - Reported that the Daylight Dial was snapping back to `0%` or `100%` instead of staying locked at the exact dialed percentage between Night and Day.
 - Requested allowing users to lock the Day/Night blend at ANY exact percentage (persisted across reloads) and adding a multi-color Background Theme Palette selector (plus custom color picker) so users can customize the app's background theme color globally.
+
+## Prompt 33 — Fix Tiny Video-to-Cursor Scaling & Add 5 Animated Ultra Presets (`cursors-4u` Inspired)
+- Reported that uploading a video in Video-to-Cursor split it into frames properly, but the extracted mouse cursor became very tiny (tiny default 32×32 canvas + uncropped wide video background margins).
+- Requested adding 5 new animated cursor effect styles inspired by `cursors-4u.com` (`christmas-aurora-link-select`, `spiralized-set`, `animated/p6`, `animated/p10`, `animated/p11`) into the Visual Preset Gallery.

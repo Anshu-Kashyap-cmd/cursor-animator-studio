@@ -114,6 +114,11 @@ const advancedPresets: Array<[EffectPreset, string, string, string]> = [
   ["radarPulseLock", "Radar Pulse Lock", "Seamless sonar rings radiate from the exact cursor hotspot.", "#22D3EE"],
   ["frostCrystalGrow", "Frost Crystal Grow", "Icy contour glow and rotating micro-crystal facets.", "#67E8F9"],
   ["obsidianPulse", "Obsidian Pulse", "Dark metallic sheen with a crimson and amber breathing rim.", "#B91C1C"],
+  ["christmasAurora", "Christmas Aurora", "Northern Lights emerald, cyan, and violet shimmer with twinkling festive stars.", "#34D399"],
+  ["spiralizedVortex", "Spiralized Vortex", "Hand-drawn monochrome and vivid orange spiral ribbons swirling around the pointer.", "#FB923C"],
+  ["starlightGlitter", "Starlight Glitter", "Pearlescent pastel diamond glitters sparkling along the cursor silhouette.", "#F9A8D4"],
+  ["rainbowComet", "Rainbow Comet", "Flowing spectrum wave across the pointer with dual orbiting pastel comet arcs.", "#38BDF8"],
+  ["neonPulseRibbon", "Neon Pulse Ribbon", "Electric magenta-cyan contour trace with radiating diamond hotspot pulses.", "#E879F9"],
 ];
 
 export const EFFECT_PRESETS: PresetMetadata[] = [

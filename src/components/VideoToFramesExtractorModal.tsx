@@ -35,8 +35,10 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
 
   // Extraction parameters
   const [frameCount, setFrameCount] = useState<number>(16);
-  const [canvasResolution, setCanvasResolution] = useState<number>(32); // 32x32, 48x48, 64x64
+  const [canvasResolution, setCanvasResolution] = useState<number>(64); // 32, 48, 64, 96, 128
   const [frameDurationMs, setFrameDurationMs] = useState<number>(80);
+  const [autoCropSubject, setAutoCropSubject] = useState<boolean>(true);
+  const [zoomScale, setZoomScale] = useState<number>(1);
   const [hotspotX, setHotspotX] = useState<number>(0);
   const [hotspotY, setHotspotY] = useState<number>(0);
 
@@ -191,6 +193,8 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
         neonGlow,
         neonColor,
         pixelate,
+        autoCropSubject,
+        zoomScale,
         onProgress: (pct) => setExtractProgress(pct),
       });
 
@@ -441,12 +445,19 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
                     <label className="block text-[11px] font-semibold text-[#B8ADA3] mb-1">Cursor Canvas</label>
                     <select
                       value={canvasResolution}
-                      onChange={(e) => setCanvasResolution(parseInt(e.target.value))}
+                      onChange={(e) => {
+                        const nextRes = parseInt(e.target.value);
+                        setCanvasResolution(nextRes);
+                        setHotspotX((x) => Math.min(x, nextRes - 1));
+                        setHotspotY((y) => Math.min(y, nextRes - 1));
+                      }}
                       className="w-full px-2 py-1.5 rounded-lg bg-black/60 border border-white/10 text-xs text-white focus:outline-none focus:border-[#E8793A]"
                     >
-                      <option value={32}>32 x 32 px (Standard)</option>
-                      <option value={48}>48 x 48 px (HD Pointer)</option>
-                      <option value={64}>64 x 64 px (4K Pointer)</option>
+                      <option value={32}>32 x 32 px (Classic)</option>
+                      <option value={48}>48 x 48 px (Medium)</option>
+                      <option value={64}>64 x 64 px (HD Default)</option>
+                      <option value={96}>96 x 96 px (Large HD)</option>
+                      <option value={128}>128 x 128 px (Ultra HD)</option>
                     </select>
                   </div>
 
@@ -463,6 +474,37 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
                       <option value={100}>100 ms (10 FPS)</option>
                       <option value={150}>150 ms (6.6 FPS)</option>
                     </select>
+                  </div>
+                </div>
+
+                {/* Cursor Framing & Auto-Fit Zoom */}
+                <div className="pt-2.5 border-t border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={autoCropSubject}
+                      onChange={(e) => setAutoCropSubject(e.target.checked)}
+                      className="accent-[#E8793A] w-3.5 h-3.5 cursor-pointer"
+                    />
+                    <span className="text-[11px] font-semibold text-[#F3EDE7]">
+                      Auto-Fit Cursor
+                      <span className="text-[#B8ADA3] font-normal ml-1">(trim empty BG margins)</span>
+                    </span>
+                  </label>
+                  <div className="flex items-center gap-2 min-w-[155px]">
+                    <span className="text-[11px] text-[#B8ADA3] whitespace-nowrap">
+                      Zoom: <strong className="text-[#E8793A] font-mono">{zoomScale.toFixed(1)}×</strong>
+                    </span>
+                    <input
+                      type="range"
+                      min="1"
+                      max="4"
+                      step="0.1"
+                      value={zoomScale}
+                      onChange={(e) => setZoomScale(parseFloat(e.target.value))}
+                      className="w-24 accent-[#E8793A] cursor-pointer"
+                      aria-label="Manual video crop zoom scale"
+                    />
                   </div>
                 </div>
               </div>
@@ -772,7 +814,7 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
               </div>
 
               {/* Loop Preview Box */}
-              <div className="relative w-full h-36 rounded-xl bg-black/60 border border-white/10 flex items-center justify-center overflow-hidden">
+              <div className="relative w-full h-40 rounded-xl bg-black/60 border border-white/10 flex items-center justify-center overflow-hidden">
                 {/* Checkerboard background for transparency */}
                 <div
                   className="absolute inset-0 opacity-20 pointer-events-none"
@@ -784,11 +826,11 @@ export const VideoToFramesExtractorModal: React.FC<VideoToFramesExtractorModalPr
 
                 {extractedFrames.length > 0 ? (
                   <div className="relative flex flex-col items-center justify-center">
-                    <div className="relative w-16 h-16">
+                    <div className="relative w-24 h-24">
                       <img
                         src={extractedFrames[activePreviewIndex]?.dataUrl}
                         alt={`Frame ${activePreviewIndex}`}
-                        className="w-16 h-16 object-contain image-rendering-pixelated drop-shadow-xl"
+                        className="w-24 h-24 object-contain image-rendering-pixelated drop-shadow-xl"
                       />
                       <div
                         className="absolute w-2.5 h-2.5 rounded-full bg-[#E8793A] border border-white -translate-x-1/2 -translate-y-1/2 pointer-events-none"

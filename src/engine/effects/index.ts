@@ -81,7 +81,12 @@ export type EffectPreset =
   | "waterCaustics"
   | "radarPulseLock"
   | "frostCrystalGrow"
-  | "obsidianPulse";
+  | "obsidianPulse"
+  | "christmasAurora"
+  | "spiralizedVortex"
+  | "starlightGlitter"
+  | "rainbowComet"
+  | "neonPulseRibbon";
 
 export interface EffectGeneratorConfig {
   frameCount: number;
@@ -2435,7 +2440,12 @@ export function generateEffectFrames(
       case "waterCaustics":
       case "radarPulseLock":
       case "frostCrystalGrow":
-      case "obsidianPulse": {
+      case "obsidianPulse":
+      case "christmasAurora":
+      case "spiralizedVortex":
+      case "starlightGlitter":
+      case "rainbowComet":
+      case "neonPulseRibbon": {
         const sc = Math.max(1, Math.min(width, height) / 32);
         renderAdvancedPresetFrame(
           ctx,

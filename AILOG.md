@@ -248,3 +248,10 @@
   - `src/components/ThemeDialButton.tsx` — Upgraded popover with exact percentage display pill, fine-tune `0%–100%` range slider, `Night` / `50%` / `Daylight` presets, 12-swatch Background Color Palette grid, custom `<input type="color">` picker, and Reset button.
   - `src/App.tsx`, `src/pages/Landing.tsx`, `src/pages/Guidebook.tsx`, `src/pages/Support.tsx` — Persisted `cas_daylight_progress`, `cas_bg_theme_id`, and `cas_bg_custom_hex` in `localStorage`, derived `themeMode` smoothly, exported `--cas-bg-0/1/2` CSS vars, and applied live palette gradients globally across the Studio shell and 3D Field Manual reading desk.
   - `PROMPT.md`, `AILOG.md`, `VERSION.md` — Documented Prompt 32, Entry 27, and `v1.1.6` notes.
+
+## [2026-12-23] — Entry 28: Video-to-Cursor Auto-Fit Crop & 5 New Animated Ultra Presets
+- **Files Updated:**
+  - `src/services/videoProcessor.ts` — Added high-res working buffer (`up to 384px`), union opaque bounding-box **Auto-Fit Cursor** crop across all sampled frames (with jitter-free `12%` padded framing so tiny pointers inside wide videos fill the canvas crisply), manual `zoomScale` (`1.0×–4.0×`), and post-scale neon glow rendering.
+  - `src/components/VideoToFramesExtractorModal.tsx` — Raised default `canvasResolution` from `32px` to **`64px`**, added `96×96` and `128×128` HD options, added **Auto-Fit Cursor** checkbox + **Zoom** slider, clamped hotspot coordinates on resolution change, and enlarged the loop preview to `96×96px`.
+  - `src/engine/effects/index.ts`, `src/engine/effects/advancedPresets.ts`, `src/engine/effects/presetRegistry.ts`, `src/components/EffectGallery.tsx` — Added 5 seamless, offline-safe procedural `ULTRA` animation presets inspired by the user's `cursors-4u` references: **Christmas Aurora**, **Spiralized Vortex**, **Starlight Glitter**, **Rainbow Comet**, and **Neon Pulse Ribbon** (with live animated gallery previews).
+  - `PROMPT.md`, `AILOG.md`, `VERSION.md` — Logged Prompt 33, Entry 28, and `v1.1.6` notes.

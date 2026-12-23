@@ -103,6 +103,11 @@ const MiniEffectPreview: React.FC<{ preset: EffectPreset }> = ({ preset }) => {
         case "radarPulseLock":
         case "frostCrystalGrow":
         case "obsidianPulse":
+        case "christmasAurora":
+        case "spiralizedVortex":
+        case "starlightGlitter":
+        case "rainbowComet":
+        case "neonPulseRibbon":
           buildSeamlessPreviewFrame(ctx, sourceCanvas, preset, (now / 2.4) % 1);
           break;
 
