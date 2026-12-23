@@ -141,3 +141,7 @@
 ## Prompt 31 — Venom Button Sign-In Effect, Support Page (48–72h SLA) & Update Notification Subscribe
 - Shared `@apfertkz/venom-button` (`21st.dev`) reference URL requesting the living Venom symbiote animation button effect whenever users sign in via Google on both web and desktop.
 - Requested adding a dedicated Support page with an email contact/ticket form (48–72 hour response SLA) plus an opt-in Subscribe for Feature Update Notifications section so subscribed users get notified first when new releases ship across Web and Windows `.EXE`.
+
+## Prompt 32 — Free-Percentage Daylight Dial Lock & Background Theme Color Palette
+- Reported that the Daylight Dial was snapping back to `0%` or `100%` instead of staying locked at the exact dialed percentage between Night and Day.
+- Requested allowing users to lock the Day/Night blend at ANY exact percentage (persisted across reloads) and adding a multi-color Background Theme Palette selector (plus custom color picker) so users can customize the app's background theme color globally.

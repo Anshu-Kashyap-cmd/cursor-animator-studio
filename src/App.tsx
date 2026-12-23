@@ -17,16 +17,11 @@ import { auth, signInWithGoogle, signOut } from "./db/firebase.ts";
 import { onAuthStateChanged } from "firebase/auth";
 import { AlertCircle, Settings as SettingsIcon, X, Key } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-
-function mixHex(darkHex: string, lightHex: string, t: number): string {
-  const c = Math.max(0, Math.min(1, t));
-  const d = parseInt(darkHex.slice(1), 16);
-  const l = parseInt(lightHex.slice(1), 16);
-  const r = Math.round(((d >> 16) & 255) + (((l >> 16) & 255) - ((d >> 16) & 255)) * c);
-  const g = Math.round(((d >> 8) & 255) + (((l >> 8) & 255) - ((d >> 8) & 255)) * c);
-  const b = Math.round((d & 255) + ((l & 255) - (d & 255)) * c);
-  return `rgb(${r}, ${g}, ${b})`;
-}
+import {
+  buildShellGradient,
+  mixHex,
+  resolveBgPalette,
+} from "./lib/themePalettes.ts";
 
 /** Generate a crisp 64×64 starter pointer arrow so "Try in Editor" opens instantly offline */
 function createStarterCursorFrame(): CursorFrame {
@@ -88,17 +83,39 @@ export default function App() {
   const [user, setUser] = useState<any>(() => auth.currentUser);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
-  // Adjustable Daylight Dial theme state
-  const [themeMode, setThemeMode] = useState<"dark" | "light">(() => {
+  // Adjustable Daylight Dial theme state (persists exact 0..1 percentage + background color palette)
+  const [daylightProgress, setDaylightProgress] = useState<number>(() => {
     try {
-      return localStorage.getItem("cas_theme_mode") === "light" ? "light" : "dark";
+      const saved = localStorage.getItem("cas_daylight_progress");
+      if (saved !== null) {
+        const parsed = parseFloat(saved);
+        if (Number.isFinite(parsed)) {
+          return Math.max(0, Math.min(1, parsed));
+        }
+      }
+      return localStorage.getItem("cas_theme_mode") === "light" ? 1 : 0;
     } catch {
-      return "dark";
+      return 0;
     }
   });
-  const [daylightProgress, setDaylightProgress] = useState<number>(() =>
-    themeMode === "light" ? 1 : 0
+  const [themeMode, setThemeMode] = useState<"dark" | "light">(() =>
+    daylightProgress > 0.55 ? "light" : "dark"
   );
+  const [bgThemeId, setBgThemeId] = useState<string>(() => {
+    try {
+      return localStorage.getItem("cas_bg_theme_id") || "espresso";
+    } catch {
+      return "espresso";
+    }
+  });
+  const [customBgHex, setCustomBgHex] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem("cas_bg_custom_hex");
+      return saved && /^#[0-9a-fA-F]{6}$/.test(saved) ? saved : "#6366F1";
+    } catch {
+      return "#6366F1";
+    }
+  });
 
   // Global settings
   const [accentColor, setAccentColor] = useState<string>("#E8793A");
@@ -143,19 +160,44 @@ export default function App() {
     document.documentElement.style.setProperty("--accent-orange-hover", hoverColor);
   }, [accentColor]);
 
-  // Keep root data-theme attribute, CSS variable, and localStorage synced with Daylight Dial
+  // Keep root data-theme attribute, CSS variables, and localStorage synced with Daylight Dial & palette
+  const activePalette = resolveBgPalette(bgThemeId, customBgHex);
+
   useEffect(() => {
-    document.documentElement.dataset.theme = themeMode;
+    const derivedMode: "dark" | "light" = daylightProgress > 0.55 ? "light" : "dark";
+    if (derivedMode !== themeMode) {
+      setThemeMode(derivedMode);
+    }
+    document.documentElement.dataset.theme = derivedMode;
+    document.documentElement.style.setProperty("--daylight", daylightProgress.toFixed(3));
+    document.documentElement.style.setProperty(
+      "--cas-bg-0",
+      mixHex(activePalette.dark[0], activePalette.light[0], daylightProgress)
+    );
+    document.documentElement.style.setProperty(
+      "--cas-bg-1",
+      mixHex(activePalette.dark[1], activePalette.light[1], daylightProgress)
+    );
+    document.documentElement.style.setProperty(
+      "--cas-bg-2",
+      mixHex(activePalette.dark[2], activePalette.light[2], daylightProgress)
+    );
     try {
-      localStorage.setItem("cas_theme_mode", themeMode);
+      localStorage.setItem("cas_daylight_progress", daylightProgress.toFixed(3));
+      localStorage.setItem("cas_theme_mode", derivedMode);
     } catch {
       // Ignore storage restrictions
     }
-  }, [themeMode]);
+  }, [daylightProgress, themeMode, activePalette]);
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--daylight", daylightProgress.toFixed(3));
-  }, [daylightProgress]);
+    try {
+      localStorage.setItem("cas_bg_theme_id", bgThemeId);
+      localStorage.setItem("cas_bg_custom_hex", customBgHex);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [bgThemeId, customBgHex]);
 
   const handleGoogleSignIn = async () => {
     try {
@@ -241,7 +283,7 @@ export default function App() {
   };
 
   const isLightShell = daylightProgress > 0.55;
-  const shellBackground = `linear-gradient(135deg, ${mixHex("#1C1512", "#F6EFE4", daylightProgress)} 0%, ${mixHex("#20171B", "#EFE5D6", daylightProgress)} 52%, ${mixHex("#241A22", "#E8DCCB", daylightProgress)} 100%)`;
+  const shellBackground = buildShellGradient(activePalette, daylightProgress);
 
   return (
     <div
@@ -257,6 +299,10 @@ export default function App() {
           daylightProgress={daylightProgress}
           onThemeModeChange={setThemeMode}
           onDaylightProgress={setDaylightProgress}
+          bgThemeId={bgThemeId}
+          customBgHex={customBgHex}
+          onBgThemeChange={setBgThemeId}
+          onCustomBgHexChange={setCustomBgHex}
           onLogin={() => setIsAuthModalOpen(true)}
           onLogout={handleSignOut}
           onSelectProject={handleSelectProject}
@@ -329,6 +375,10 @@ export default function App() {
           daylightProgress={daylightProgress}
           onThemeModeChange={setThemeMode}
           onDaylightProgress={setDaylightProgress}
+          bgThemeId={bgThemeId}
+          customBgHex={customBgHex}
+          onBgThemeChange={setBgThemeId}
+          onCustomBgHexChange={setCustomBgHex}
           onTryInEditor={handleTryInEditor}
           onNavigateHome={() => setCurrentPage("landing")}
           onNavigateTo={(page, section) => {
@@ -347,6 +397,10 @@ export default function App() {
           daylightProgress={daylightProgress}
           onThemeModeChange={setThemeMode}
           onDaylightProgress={setDaylightProgress}
+          bgThemeId={bgThemeId}
+          customBgHex={customBgHex}
+          onBgThemeChange={setBgThemeId}
+          onCustomBgHexChange={setCustomBgHex}
           onLogin={() => setIsAuthModalOpen(true)}
           onNavigateHome={() => setCurrentPage("landing")}
           onNavigateTo={(page, section) => {

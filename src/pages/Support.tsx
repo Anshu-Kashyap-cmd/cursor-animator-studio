@@ -45,6 +45,10 @@ interface SupportProps {
   daylightProgress?: number;
   onThemeModeChange?: (next: "dark" | "light") => void;
   onDaylightProgress?: (p: number) => void;
+  bgThemeId?: string;
+  customBgHex?: string;
+  onBgThemeChange?: (id: string) => void;
+  onCustomBgHexChange?: (hex: string) => void;
   onLogin: () => void;
   onNavigateHome: () => void;
   onNavigateTo: (
@@ -103,6 +107,10 @@ export const Support: React.FC<SupportProps> = ({
   daylightProgress = 0,
   onThemeModeChange,
   onDaylightProgress,
+  bgThemeId,
+  customBgHex,
+  onBgThemeChange,
+  onCustomBgHexChange,
   onLogin,
   onNavigateHome,
   onNavigateTo,
@@ -385,6 +393,10 @@ export const Support: React.FC<SupportProps> = ({
               progress={daylightProgress}
               onThemeChange={onThemeModeChange}
               onProgressChange={onDaylightProgress}
+              bgThemeId={bgThemeId}
+              customBgHex={customBgHex}
+              onBgThemeChange={onBgThemeChange}
+              onCustomBgHexChange={onCustomBgHexChange}
               lightSurface={isLight}
             />
           )}

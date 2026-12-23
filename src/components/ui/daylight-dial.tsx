@@ -28,6 +28,10 @@ export interface DaylightDialProps
   dayColor?: string;
   nightBackground?: string;
   dayBackground?: string;
+  /** When true, releasing the dial locks at any exact percentage (0..1) instead of snapping to 0% or 100% */
+  freePosition?: boolean;
+  /** Optional starting/controlled exact progress (0..1) when using freePosition */
+  initialProgress?: number;
   disabled?: boolean;
 }
 
@@ -297,6 +301,8 @@ export function DaylightDial({
   dayColor = DAY_ACCENT,
   nightBackground = NIGHT_BG,
   dayBackground = DAY_BG,
+  freePosition = false,
+  initialProgress,
   disabled = false,
   className,
   style,
@@ -311,7 +317,7 @@ export function DaylightDial({
   const [grabbing, setGrabbing] = React.useState(false);
   const current = value ?? own;
 
-  const start = current === "light" ? 1 : 0;
+  const start = initialProgress !== undefined ? clamp01(initialProgress) : current === "light" ? 1 : 0;
   const sim = React.useRef<Sim>({
     angle: angleOf(progress ?? start),
     vel: 0,
@@ -333,6 +339,7 @@ export function DaylightDial({
   const live = React.useRef({
     value,
     progress,
+    freePosition,
     onChange,
     onProgress,
     scene,
@@ -349,6 +356,7 @@ export function DaylightDial({
     ...live.current,
     value,
     progress,
+    freePosition,
     onChange,
     onProgress,
     scene,
@@ -361,17 +369,35 @@ export function DaylightDial({
   };
 
   const kickRef = React.useRef<() => void>(() => {});
+  const lastEmittedRef = React.useRef<number>(progress ?? start);
   const kick = () => kickRef.current();
 
   React.useEffect(() => {
     const s = sim.current;
     s.committed = current;
     s.requested = null;
-    if (progress === undefined && !s.held && !s.settleAt) {
+    if (!freePosition && progress === undefined && !s.held && !s.settleAt) {
       s.target = angleOf(current === "light" ? 1 : 0);
     }
     kick();
-  }, [current, progress]);
+  }, [current, progress, freePosition]);
+
+  // Allow external presets or slider to smoothly drive the knob even in freePosition mode
+  React.useEffect(() => {
+    if (initialProgress === undefined) return;
+    const clamped = clamp01(initialProgress);
+    // Ignore values that were just emitted by the dial itself during drag/spring settle
+    if (Math.abs(clamped - lastEmittedRef.current) < 0.008) return;
+    const s = sim.current;
+    if (s.held) return;
+    lastEmittedRef.current = clamped;
+    const targetAng = angleOf(clamped);
+    if (Math.abs(s.target - targetAng) > 0.25) {
+      s.target = targetAng;
+      s.settleAt = 0;
+      kick();
+    }
+  }, [initialProgress]);
 
   React.useEffect(() => {
     live.current.demo = autoplay;
@@ -447,7 +473,9 @@ export function DaylightDial({
       }
       if (s.requested && L.value !== undefined && L.value !== s.requested && now - s.requestedAt > 120) {
         s.requested = null;
-        s.target = angleOf(L.value === "light" ? 1 : 0);
+        if (!L.freePosition) {
+          s.target = angleOf(L.value === "light" ? 1 : 0);
+        }
       }
     };
 
@@ -467,7 +495,11 @@ export function DaylightDial({
       }
       if (s.settleAt && now >= s.settleAt && !s.held) {
         s.settleAt = 0;
-        s.target = angleOf(pOf(s.target) >= 0.5 ? 1 : 0);
+        if (!L.freePosition) {
+          s.target = angleOf(pOf(s.target) >= 0.5 ? 1 : 0);
+        } else {
+          s.target = angleOf(clamp01(pOf(s.target)));
+        }
       }
       if (L.reduced) {
         s.angle = s.target;
@@ -736,6 +768,7 @@ export function DaylightDial({
       const p = clamp01(pOf(sim.current.angle));
       if (Math.abs(p - lastP) > 1e-5) {
         lastP = p;
+        lastEmittedRef.current = p;
         live.current.onProgress?.(p);
       }
       draw();
@@ -821,8 +854,13 @@ export function DaylightDial({
   const nudge = (dp: number) => {
     const s = sim.current;
     s.held = false;
-    s.target = angleOf(Math.min(1.08, Math.max(-0.08, pOf(s.target) + dp)));
-    s.settleAt = performance.now() + 380;
+    if (live.current.freePosition) {
+      s.settleAt = 0;
+      s.target = angleOf(clamp01(pOf(s.target) + dp));
+    } else {
+      s.target = angleOf(Math.min(1.08, Math.max(-0.08, pOf(s.target) + dp)));
+      s.settleAt = performance.now() + 380;
+    }
     kick();
   };
 
@@ -877,6 +915,11 @@ export function DaylightDial({
       toggle();
       return;
     }
+    if (live.current.freePosition) {
+      s.target = angleOf(clamp01(pOf(s.target)));
+      kick();
+      return;
+    }
     const proj = pOf(s.angle) + (s.vel / (A_LIGHT - A_DARK)) * 0.12;
     s.target = angleOf(proj >= 0.5 ? 1 : 0);
     kick();
@@ -894,13 +937,13 @@ export function DaylightDial({
     if (k2 === "ArrowRight" || k2 === "ArrowUp") {
       e.preventDefault();
       takeOver();
-      nudge(0.34);
+      nudge(live.current.freePosition ? 0.05 : 0.34);
       return;
     }
     if (k2 === "ArrowLeft" || k2 === "ArrowDown") {
       e.preventDefault();
       takeOver();
-      nudge(-0.34);
+      nudge(live.current.freePosition ? -0.05 : -0.34);
       return;
     }
     if (k2 === "Home" || k2 === "End") {

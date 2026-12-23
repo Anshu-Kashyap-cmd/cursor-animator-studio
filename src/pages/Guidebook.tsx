@@ -7,22 +7,17 @@ import { readCookieConsent, openCookieSettings } from "../components/CookieConse
 import coverArt from "../assets/images/guidebook_cover_art_1798043763721.jpg";
 import deskPhoto from "../assets/images/guidebook_studio_desk_1798043763206.jpg";
 import logoAsset from "../assets/logo.png";
-
-function mixHex(darkHex: string, lightHex: string, t: number): string {
-  const c = Math.max(0, Math.min(1, t));
-  const d = parseInt(darkHex.slice(1), 16);
-  const l = parseInt(lightHex.slice(1), 16);
-  const r = Math.round(((d >> 16) & 255) + (((l >> 16) & 255) - ((d >> 16) & 255)) * c);
-  const g = Math.round(((d >> 8) & 255) + (((l >> 8) & 255) - ((d >> 8) & 255)) * c);
-  const b = Math.round((d & 255) + ((l & 255) - (d & 255)) * c);
-  return `rgb(${r}, ${g}, ${b})`;
-}
+import { buildDeskGradient, resolveBgPalette } from "../lib/themePalettes.ts";
 
 interface GuidebookProps {
   themeMode?: "dark" | "light";
   daylightProgress?: number;
   onThemeModeChange?: (next: "dark" | "light") => void;
   onDaylightProgress?: (p: number) => void;
+  bgThemeId?: string;
+  customBgHex?: string;
+  onBgThemeChange?: (id: string) => void;
+  onCustomBgHexChange?: (hex: string) => void;
   onTryInEditor?: (target?: "editor" | "upload") => void;
   onNavigateHome: () => void;
   onNavigateTo: (page: "landing" | "gallery" | "dashboard" | "settings" | "legal" | "support", section?: string) => void;
@@ -266,6 +261,10 @@ export const Guidebook: React.FC<GuidebookProps> = ({
   daylightProgress = 0,
   onThemeModeChange,
   onDaylightProgress,
+  bgThemeId = "espresso",
+  customBgHex = "#6366F1",
+  onBgThemeChange,
+  onCustomBgHexChange,
   onTryInEditor,
   onNavigateHome,
   onNavigateTo,
@@ -1166,15 +1165,8 @@ export const Guidebook: React.FC<GuidebookProps> = ({
     },
   ];
 
-  const deskBackground = `radial-gradient(ellipse 75% 55% at 50% 36%, ${mixHex(
-    "#2C211E",
-    "#FAF3E8",
-    daylightProgress
-  )} 0%, ${mixHex("#191315", "#EFE5D5", daylightProgress)} 58%, ${mixHex(
-    "#100C0D",
-    "#E3D4BE",
-    daylightProgress
-  )} 100%)`;
+  const activePalette = resolveBgPalette(bgThemeId, customBgHex);
+  const deskBackground = buildDeskGradient(activePalette, daylightProgress);
 
   return (
     <div
@@ -1216,6 +1208,10 @@ export const Guidebook: React.FC<GuidebookProps> = ({
               progress={daylightProgress}
               onThemeChange={onThemeModeChange}
               onProgressChange={onDaylightProgress}
+              bgThemeId={bgThemeId}
+              customBgHex={customBgHex}
+              onBgThemeChange={onBgThemeChange}
+              onCustomBgHexChange={onCustomBgHexChange}
               lightSurface={isLight}
             />
           )}

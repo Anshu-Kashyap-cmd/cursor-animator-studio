@@ -24,6 +24,10 @@ interface LandingProps {
   daylightProgress?: number;
   onThemeModeChange?: (next: "dark" | "light") => void;
   onDaylightProgress?: (p: number) => void;
+  bgThemeId?: string;
+  customBgHex?: string;
+  onBgThemeChange?: (id: string) => void;
+  onCustomBgHexChange?: (hex: string) => void;
   onLogin?: () => void;
   onLogout?: () => void;
   onSelectProject: (project: ProjectData) => void;
@@ -40,6 +44,10 @@ export const Landing: React.FC<LandingProps> = ({
   daylightProgress = 0,
   onThemeModeChange,
   onDaylightProgress,
+  bgThemeId,
+  customBgHex,
+  onBgThemeChange,
+  onCustomBgHexChange,
   onLogin,
   onLogout,
   onSelectProject,
@@ -181,6 +189,10 @@ export const Landing: React.FC<LandingProps> = ({
               progress={daylightProgress}
               onThemeChange={onThemeModeChange}
               onProgressChange={onDaylightProgress}
+              bgThemeId={bgThemeId}
+              customBgHex={customBgHex}
+              onBgThemeChange={onBgThemeChange}
+              onCustomBgHexChange={onCustomBgHexChange}
               lightSurface={isLight}
             />
           )}

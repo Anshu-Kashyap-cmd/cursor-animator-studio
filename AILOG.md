@@ -239,3 +239,12 @@
 - **Files Updated:**
   - `firebase-blueprint.json`, `firestore.rules`, `DRAFT_firestore.rules` — Added `SupportTicket` and `UpdateSubscriber` schemas + hardened Eight-Pillars Firestore rules with strict PII isolation and verified `isAdmin()` check (`email_verified == true`), and deployed rules via Firebase RPC.
   - `src/components/AuthModal.tsx`, `src/pages/Landing.tsx`, `src/pages/Guidebook.tsx`, `src/App.tsx` — Wired `VenomButton` + fullscreen `VenomFloodOverlay` on Google Sign-In, added `support` route, header/footer `Support & Updates` links, and updated `VERSION.md` (`v1.1.6`).
+
+## [2026-12-23] — Entry 27: Free-Percentage Daylight Dial Lock & Background Theme Color Palette
+- **Files Created:**
+  - `src/lib/themePalettes.ts` — 12 curated background theme palettes (`Espresso Amber`, `Obsidian Violet`, `Midnight Ocean`, `Forest Slate`, `Crimson Velvet`, `Cyber Indigo`, `Deep Lagoon`, `Warm Bronze`, `Rosewood Dusk`, `Graphite Steel`, `Aurora Mint`, `Copper Sunset`) plus custom hex tinting, `mixHex`, `buildShellGradient`, and `buildDeskGradient`.
+- **Files Updated:**
+  - `src/components/ui/daylight-dial.tsx` — Added `freePosition` & `initialProgress` props, prevented `commitIfResting` from snapping back to `0%` / `100%` in free-position mode, and added `lastEmittedRef` echo guard so dragging, scroll wheel, arrow keys, slider, and presets lock cleanly at any exact percentage (`0%–100%`).
+  - `src/components/ThemeDialButton.tsx` — Upgraded popover with exact percentage display pill, fine-tune `0%–100%` range slider, `Night` / `50%` / `Daylight` presets, 12-swatch Background Color Palette grid, custom `<input type="color">` picker, and Reset button.
+  - `src/App.tsx`, `src/pages/Landing.tsx`, `src/pages/Guidebook.tsx`, `src/pages/Support.tsx` — Persisted `cas_daylight_progress`, `cas_bg_theme_id`, and `cas_bg_custom_hex` in `localStorage`, derived `themeMode` smoothly, exported `--cas-bg-0/1/2` CSS vars, and applied live palette gradients globally across the Studio shell and 3D Field Manual reading desk.
+  - `PROMPT.md`, `AILOG.md`, `VERSION.md` — Documented Prompt 32, Entry 27, and `v1.1.6` notes.
