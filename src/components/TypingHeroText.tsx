@@ -13,7 +13,7 @@ const SUBTITLE_SEGMENTS: TextSegment[] = [
   {
     text: " cursor schemes. Procedurally transform static pointers, order custom frames, or extract frames directly from ",
   },
-  { text: "Video Clips", className: "text-white font-semibold" },
+  { text: "Video Clips", className: "cas-hero-emphasis text-white font-semibold" },
   { text: "!" },
 ];
 
@@ -90,7 +90,7 @@ export const TypingHeroText: React.FC = () => {
         aria-label={HEADING_TEXT}
         className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight min-h-[2.4em] sm:min-h-[1.2em] flex flex-wrap items-center justify-center"
       >
-        <span className="bg-gradient-to-b from-white to-[#B8ADA3] bg-clip-text text-transparent">
+        <span className="cas-hero-heading bg-gradient-to-b from-white to-[#B8ADA3] bg-clip-text text-transparent">
           {HEADING_TEXT.slice(0, headingCount)}
         </span>
         {(phase === "heading" || phase === "pause") && (
@@ -103,7 +103,7 @@ export const TypingHeroText: React.FC = () => {
 
       <p
         aria-label={fullSubtitleAria}
-        className="text-sm text-[#B8ADA3] leading-relaxed min-h-[4.8em] sm:min-h-[3.2em]"
+        className="cas-hero-subtitle text-sm text-[#B8ADA3] leading-relaxed min-h-[4.8em] sm:min-h-[3.2em]"
       >
         {renderedSubtitle}
         {(phase === "subtitle" || phase === "done") && (

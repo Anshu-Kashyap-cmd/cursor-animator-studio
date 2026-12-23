@@ -207,3 +207,25 @@
   - `src/pages/Guidebook.tsx` — Expanded flipbook from 6 sheets (10 pages) to **8 physical sheets (14 pages + Front/Back Covers)** by adding **2 extra soft-paper Visual Tutorial sheets** (`Pages 08–11`) with a new **`Demos`** sticky right-edge index tab. Updated Chapter Index TOC targets and renumbered Desktop (`12–13`) and Colophon (`14`) spreads.
   - `src/components/Flipbook3D.tsx` — Refined 8-sheet stacked thickness scaling and slightly tightened sticky tab vertical gap so all 7 right-edge tabs (`Cover`, `Start`, `FX Lab`, `Export`, `Demos`, `Desktop`, `Colophon`) sit balanced and unclipped outside the book edge.
   - `PROMPT.md`, `AILOG.md` — Logged Prompt 28 and Entry 23.
+
+## [2026-12-23] — Entry 24: Privacy-First Cookie Preferences & Opt-In Feature Updates Popup
+- **Files Created:**
+  - `src/components/CookieConsentModal.tsx` — Non-intrusive first-visit banner (`Allow All`, `Essential Only`, `Manage`), full Preferences & Updates modal (`Essential Local Storage`, `Preferences & Flipbook Progress`, `Feature Update Alerts`), and opt-in `What's New · v1.1.6` in-app release alert linking directly to the 3D Field Manual and GitHub Releases for email notifications (zero ad trackers, zero dark patterns, strictly `localStorage`).
+- **Files Updated:**
+  - `src/App.tsx` — Mounted global `CookieConsentManager`.
+  - `src/pages/Landing.tsx` & `src/pages/Guidebook.tsx` — Added `Cookie Settings` link to both footers so users can edit/withdraw consent anytime; `Guidebook.tsx` saves/restores the last spread **only** when `preferences` consent is enabled.
+  - `VERSION.md`, `PROMPT.md`, `AILOG.md` — Synced `v1.1.6` changelog details including the 14-page 3D Field Manual, 16 fullscreen feature GIF demos, soft paper curl engine, loopback desktop Google login, and Cookie Preferences manager.
+- **CAPTCHA Recommendation:** Do **not** put Cloudflare Turnstile or Google reCAPTCHA on general site visits or the flipbook (hurts UX/SEO and static GitHub Pages cannot verify server secrets). Only add **Cloudflare Turnstile** later if a public backend form receives spam.
+
+
+## [2026-12-23] — Entry 25: Daylight Dial Rotary Theme Knob, Flipbook Search/Thumbnails & Try in Editor
+- **Files Created:**
+  - `src/components/ui/daylight-dial.tsx` — Zero-dependency Canvas 2D rotary theme knob (`pixel moon ↔ pixel sun` morph, spring physics, pointer drag/click/wheel/keyboard support, `prefers-reduced-motion` aware).
+  - `src/components/ThemeDialButton.tsx` — Header pill button opening a portal dialog hosting `<DaylightDial />`, live `Night Studio / Twilight / Daylight · XX%` readout, and quick preset buttons.
+- **Files Updated:**
+  - `src/index.css`, `src/components/GlassPanel.tsx`, `src/components/TypingHeroText.tsx` — Added warm archival `html[data-theme="light"]` surface/ink/scrollbar styles without changing dark mode.
+  - `src/App.tsx` — Added persisted `themeMode` (`cas_theme_mode`) & live `daylightProgress` (`--daylight`) smoothly interpolating the app background gradient, plus `createStarterCursorFrame()` and `handleTryInEditor(target)`.
+  - `src/pages/Landing.tsx` — Mounted `<ThemeDialButton />` beside `Guidebook` and refined Daylight mode contrast across header, banner, and footer.
+  - `src/components/Flipbook3D.tsx` — Exported `FlipbookSearchItem` and added inline **Quick Search** (chapter/tool/GIF jump chips) + scrollable **Page Thumbnail Strip** (`Cover` through `Back`) with dark & daylight contrast.
+  - `src/pages/Guidebook.tsx` — Mounted `<ThemeDialButton />`, interpolated reading desk gradient live with `daylightProgress`, indexed all 14 pages + GIF demos in `searchItems`, and added `Try Upload` / `Try Hotspot` / `Try in Editor` buttons (`data-no-flip="true"`) on Pages 03, 05, 06, 08, 09, and 10.
+  - `VERSION.md`, `PROMPT.md`, `AILOG.md` — Documented Prompt 30, Entry 25, and updated `v1.1.6` changelog notes.

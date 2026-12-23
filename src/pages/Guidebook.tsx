@@ -1,12 +1,29 @@
 import React, { useState, useEffect, useRef } from "react";
-import { ArrowLeft, ArrowUpRight, ExternalLink, Download, BookOpen, ShieldCheck } from "lucide-react";
-import { Flipbook3D, FlipbookSheet } from "../components/Flipbook3D.tsx";
+import { ArrowLeft, ArrowUpRight, ExternalLink, Download, BookOpen, ShieldCheck, Play } from "lucide-react";
+import { Flipbook3D, FlipbookSheet, FlipbookSearchItem } from "../components/Flipbook3D.tsx";
 import { BookClipCard, BookClipLightbox, FeatureClipId } from "../components/BookFeatureClips.tsx";
+import { ThemeDialButton } from "../components/ThemeDialButton.tsx";
+import { readCookieConsent, openCookieSettings } from "../components/CookieConsentModal.tsx";
 import coverArt from "../assets/images/guidebook_cover_art_1798043763721.jpg";
 import deskPhoto from "../assets/images/guidebook_studio_desk_1798043763206.jpg";
 import logoAsset from "../assets/logo.png";
 
+function mixHex(darkHex: string, lightHex: string, t: number): string {
+  const c = Math.max(0, Math.min(1, t));
+  const d = parseInt(darkHex.slice(1), 16);
+  const l = parseInt(lightHex.slice(1), 16);
+  const r = Math.round(((d >> 16) & 255) + (((l >> 16) & 255) - ((d >> 16) & 255)) * c);
+  const g = Math.round(((d >> 8) & 255) + (((l >> 8) & 255) - ((d >> 8) & 255)) * c);
+  const b = Math.round((d & 255) + ((l & 255) - (d & 255)) * c);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
 interface GuidebookProps {
+  themeMode?: "dark" | "light";
+  daylightProgress?: number;
+  onThemeModeChange?: (next: "dark" | "light") => void;
+  onDaylightProgress?: (p: number) => void;
+  onTryInEditor?: (target?: "editor" | "upload") => void;
   onNavigateHome: () => void;
   onNavigateTo: (page: "landing" | "gallery" | "dashboard" | "settings" | "legal", section?: string) => void;
 }
@@ -244,15 +261,172 @@ const PageShell: React.FC<{
   </div>
 );
 
-export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigateTo }) => {
-  const [flippedCount, setFlippedCount] = useState(0);
+export const Guidebook: React.FC<GuidebookProps> = ({
+  themeMode = "dark",
+  daylightProgress = 0,
+  onThemeModeChange,
+  onDaylightProgress,
+  onTryInEditor,
+  onNavigateHome,
+  onNavigateTo,
+}) => {
+  const isLight = daylightProgress > 0.55;
+  const [flippedCount, setFlippedCount] = useState<number>(() => {
+    try {
+      const consent = readCookieConsent();
+      if (!consent?.preferences) return 0;
+      const saved = Number(localStorage.getItem("cas_guidebook_last_spread"));
+      return Number.isFinite(saved) && saved >= 0 && saved <= 8 ? saved : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [mobilePage, setMobilePage] = useState(0);
   const [activeClip, setActiveClip] = useState<FeatureClipId | null>(null);
+
+  useEffect(() => {
+    try {
+      if (readCookieConsent()?.preferences) {
+        localStorage.setItem("cas_guidebook_last_spread", String(flippedCount));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [flippedCount]);
 
   const jumpTo = (spread: number, mPage: number) => {
     setFlippedCount(spread);
     setMobilePage(mPage);
   };
+
+  const searchItems: FlipbookSearchItem[] = [
+    {
+      id: "cover",
+      title: "Cover & Preface",
+      pageRange: "Cover · 01",
+      keywords: "welcome field manual intro start ram local",
+      spread: 0,
+      mobilePage: 0,
+      accentColor: "#2C221E",
+    },
+    {
+      id: "toc",
+      title: "Chapter Index",
+      pageRange: "Page 02",
+      keywords: "contents index chapters guide overview",
+      spread: 1,
+      mobilePage: 2,
+      accentColor: "#6B4423",
+    },
+    {
+      id: "cur-import",
+      title: ".CUR & .ICO Imports",
+      pageRange: "Page 03",
+      keywords: "upload cur ico png webp gif binary dib mask import",
+      spread: 2,
+      mobilePage: 3,
+      accentColor: "#6B4423",
+    },
+    {
+      id: "video-lab",
+      title: "Video-to-Cursor Extractor",
+      pageRange: "Page 04",
+      keywords: "video mp4 webm mov chroma key extract frames trim color",
+      spread: 2,
+      mobilePage: 4,
+      accentColor: "#8A4F2D",
+    },
+    {
+      id: "effects",
+      title: "80+ Effects & Ultra Shaders",
+      pageRange: "Page 05",
+      keywords: "effects ultra shader electric gold foil radar glitch contour animation",
+      spread: 3,
+      mobilePage: 5,
+      accentColor: "#8A4F2D",
+    },
+    {
+      id: "hotspot",
+      title: "Hotspot & Live Playground",
+      pageRange: "Page 06",
+      keywords: "hotspot click pixel tip coordinate playground test preview",
+      spread: 3,
+      mobilePage: 6,
+      accentColor: "#4E5F52",
+    },
+    {
+      id: "export",
+      title: "1-Click .INF Theme Export",
+      pageRange: "Page 07",
+      keywords: "export ani cur zip install.inf theme scheme registry windows",
+      spread: 4,
+      mobilePage: 7,
+      accentColor: "#4E5F52",
+    },
+    {
+      id: "gifs-1",
+      title: "GIF Lab: Upload & Hotspot",
+      pageRange: "Page 08",
+      keywords: "gif demo tutorial upload cur hotspot step 1 step 2",
+      spread: 4,
+      mobilePage: 8,
+      accentColor: "#9A4319",
+    },
+    {
+      id: "gifs-2",
+      title: "GIF Lab: Effects & FPS",
+      pageRange: "Page 09",
+      keywords: "gif demo tutorial effect ultra timeline fps speed step 3 step 4",
+      spread: 5,
+      mobilePage: 9,
+      accentColor: "#9A4319",
+    },
+    {
+      id: "gifs-3",
+      title: "GIF Lab: Export & Video",
+      pageRange: "Page 10",
+      keywords: "gif demo tutorial export zip video trim step 5 step 6",
+      spread: 5,
+      mobilePage: 10,
+      accentColor: "#9A4319",
+    },
+    {
+      id: "gifs-4",
+      title: "GIF Lab: Windows Install",
+      pageRange: "Page 11",
+      keywords: "gif demo tutorial install inf mouse properties pointers step 7 step 8",
+      spread: 6,
+      mobilePage: 11,
+      accentColor: "#354F6B",
+    },
+    {
+      id: "win-exe",
+      title: "Windows .EXE Installer",
+      pageRange: "Page 12",
+      keywords: "windows exe desktop setup portable sha256 smartscreen download",
+      spread: 6,
+      mobilePage: 12,
+      accentColor: "#354F6B",
+    },
+    {
+      id: "loopback",
+      title: "Loopback Login & Safety",
+      pageRange: "Page 13",
+      keywords: "google login auth loopback 127.0.0.1 electron sandbox security",
+      spread: 7,
+      mobilePage: 13,
+      accentColor: "#354F6B",
+    },
+    {
+      id: "colophon",
+      title: "Guest Sync & Colophon",
+      pageRange: "Page 14 · Back",
+      keywords: "guest cloud sync firebase gallery legal privacy mit anshu",
+      spread: 7,
+      mobilePage: 14,
+      accentColor: "#533A4B",
+    },
+  ];
 
   const sheets: FlipbookSheet[] = [
     // SHEET 0: Front Cover | Page 01 (Welcome)
@@ -421,9 +595,22 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
 
             <BookClipCard clipId="cur-import" onOpen={setActiveClip} compact />
 
-            <div className="space-y-1 text-[11px] text-[#453C33]">
-              <p>· Supports PNG, JPEG, WebP, GIF, CUR, and multi-size ICO.</p>
-              <p>· Automatic hotspot clamping keeps click tips inside canvas bounds.</p>
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#453C33]">
+              <div className="space-y-0.5 min-w-0">
+                <p>· Supports PNG, JPEG, WebP, GIF, CUR, and multi-size ICO.</p>
+                <p>· Auto hotspot clamping keeps click tips inside bounds.</p>
+              </div>
+              {onTryInEditor && (
+                <button
+                  type="button"
+                  data-no-flip="true"
+                  onClick={() => onTryInEditor("upload")}
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#1C1917] hover:bg-[#332B27] text-[#FAF5EC] text-[10px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Play className="w-2.5 h-2.5 fill-current text-[#E8793A]" />
+                  <span>Try Upload</span>
+                </button>
+              )}
             </div>
           </div>
         </PageShell>
@@ -504,15 +691,24 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
 
             <BookClipCard clipId="ultra-fx" onOpen={setActiveClip} compact />
 
-            <div className="text-[10.5px] leading-snug text-[#453C33] space-y-1">
-              <p>
-                <strong>Signature Ultra Presets:</strong> Contour Electric, Molten Gold Foil,
-                Prism Glass Refract, Cyber Outline Scan, Glitch VHS Pro, and Obsidian Pulse.
-              </p>
-              <p>
-                <strong>Smart Timing:</strong> Every preset carries recommended frame counts
-                (typically 24 frames / 1.2s) and easing curves.
-              </p>
+            <div className="flex items-end justify-between gap-2 text-[10.5px] leading-snug text-[#453C33]">
+              <div className="space-y-1 min-w-0">
+                <p>
+                  <strong>Signature Ultra Presets:</strong> Contour Electric, Molten Gold Foil,
+                  Prism Glass Refract, Cyber Outline Scan, Glitch VHS Pro.
+                </p>
+              </div>
+              {onTryInEditor && (
+                <button
+                  type="button"
+                  data-no-flip="true"
+                  onClick={() => onTryInEditor("editor")}
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#E8793A] hover:bg-[#F2925C] text-[#1C1512] text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowUpRight className="w-3 h-3" />
+                  <span>Try in Editor</span>
+                </button>
+              )}
             </div>
           </div>
         </PageShell>
@@ -541,10 +737,22 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
 
             <BookClipCard clipId="hotspot-test" onOpen={setActiveClip} compact />
 
-            <div className="space-y-1 text-[10.5px] text-[#453C33]">
-              <p>· Drag across the pixel painter canvas to reposition the click marker.</p>
-              <p>· Verify white/amber outlines stay visible on bright document pages.</p>
-              <p>· Check frame duration in milliseconds to avoid jerky or slow loops.</p>
+            <div className="flex items-end justify-between gap-2 text-[10.5px] text-[#453C33]">
+              <div className="space-y-1 min-w-0">
+                <p>· Drag across canvas to reposition the click marker.</p>
+                <p>· Verify outlines stay visible on bright pages.</p>
+              </div>
+              {onTryInEditor && (
+                <button
+                  type="button"
+                  data-no-flip="true"
+                  onClick={() => onTryInEditor("editor")}
+                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#1C1917] hover:bg-[#332B27] text-[#FAF5EC] text-[10px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowUpRight className="w-3 h-3 text-[#FFA873]" />
+                  <span>Try Hotspot</span>
+                </button>
+              )}
             </div>
           </div>
         </PageShell>
@@ -599,13 +807,26 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
       front: (
         <PageShell section="Visual Tutorials" pageNumber="08" align="right">
           <div className="space-y-2.5">
-            <div>
-              <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
-                Practical GIF Lab · Part 1
-              </p>
-              <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
-                Upload &amp; Set Hotspot
-              </h2>
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
+                  Practical GIF Lab · Part 1
+                </p>
+                <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
+                  Upload &amp; Set Hotspot
+                </h2>
+              </div>
+              {onTryInEditor && (
+                <button
+                  type="button"
+                  data-no-flip="true"
+                  onClick={() => onTryInEditor("upload")}
+                  className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded bg-[#E8793A] hover:bg-[#F2925C] text-[#1C1512] text-[9.5px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Try Upload</span>
+                  <ArrowUpRight className="w-2.5 h-2.5" />
+                </button>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -629,13 +850,26 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
       back: (
         <PageShell section="Visual Tutorials" pageNumber="09" align="left">
           <div className="space-y-2.5">
-            <div>
-              <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
-                Practical GIF Lab · Part 2
-              </p>
-              <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
-                Apply Effects &amp; Speed
-              </h2>
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
+                  Practical GIF Lab · Part 2
+                </p>
+                <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
+                  Apply Effects &amp; Speed
+                </h2>
+              </div>
+              {onTryInEditor && (
+                <button
+                  type="button"
+                  data-no-flip="true"
+                  onClick={() => onTryInEditor("editor")}
+                  className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded bg-[#E8793A] hover:bg-[#F2925C] text-[#1C1512] text-[9.5px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Try in Editor</span>
+                  <ArrowUpRight className="w-2.5 h-2.5" />
+                </button>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -664,13 +898,26 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
       front: (
         <PageShell section="Visual Tutorials" pageNumber="10" align="right">
           <div className="space-y-2.5">
-            <div>
-              <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
-                Practical GIF Lab · Part 3
-              </p>
-              <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
-                Export &amp; Video Clips
-              </h2>
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#9A3412] font-semibold">
+                  Practical GIF Lab · Part 3
+                </p>
+                <h2 className="font-book-serif text-lg font-semibold text-[#1C1917]">
+                  Export &amp; Video Clips
+                </h2>
+              </div>
+              {onTryInEditor && (
+                <button
+                  type="button"
+                  data-no-flip="true"
+                  onClick={() => onTryInEditor("editor")}
+                  className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded bg-[#E8793A] hover:bg-[#F2925C] text-[#1C1512] text-[9.5px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Try in Editor</span>
+                  <ArrowUpRight className="w-2.5 h-2.5" />
+                </button>
+              )}
             </div>
 
             <div className="space-y-1">
@@ -919,48 +1166,86 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
     },
   ];
 
+  const deskBackground = `radial-gradient(ellipse 75% 55% at 50% 36%, ${mixHex(
+    "#2C211E",
+    "#FAF3E8",
+    daylightProgress
+  )} 0%, ${mixHex("#191315", "#EFE5D5", daylightProgress)} 58%, ${mixHex(
+    "#100C0D",
+    "#E3D4BE",
+    daylightProgress
+  )} 100%)`;
+
   return (
     <div
-      className="min-h-screen flex flex-col text-[#F3EDE7] relative overflow-x-clip"
-      style={{
-        background:
-          "radial-gradient(ellipse 75% 55% at 50% 36%, #2C211E 0%, #191315 58%, #100C0D 100%)",
-      }}
+      className={`min-h-screen flex flex-col relative overflow-x-clip transition-colors duration-150 ${
+        isLight ? "text-[#1C1917]" : "text-[#F3EDE7]"
+      }`}
+      style={{ background: deskBackground }}
     >
       {/* Top Bar (3-zone editorial header) */}
-      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-6 border-b border-white/[0.08]">
+      <header
+        className={`w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-4 border-b transition-colors ${
+          isLight ? "border-black/[0.08]" : "border-white/[0.08]"
+        }`}
+      >
         <button
           type="button"
           onClick={onNavigateHome}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#D6CAC0] hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className={`inline-flex items-center gap-2 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            isLight ? "text-[#4A3E33] hover:text-[#1C1917]" : "text-[#D6CAC0] hover:text-white"
+          }`}
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Studio</span>
         </button>
 
-        <div className="hidden sm:flex items-center gap-2 text-sm text-[#F3EDE7] font-book-serif whitespace-nowrap shrink-0">
+        <div
+          className={`hidden sm:flex items-center gap-2 text-sm font-book-serif whitespace-nowrap shrink-0 ${
+            isLight ? "text-[#1C1917]" : "text-[#F3EDE7]"
+          }`}
+        >
           <BookOpen className="w-4 h-4 text-[#E8793A]" />
           <span>Field Manual</span>
         </div>
 
-        <a
-          href={WINDOWS_DOWNLOADS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-[#F3EDE7] transition-colors whitespace-nowrap shrink-0"
-        >
-          <Download className="w-3.5 h-3.5" />
-          <span>Windows .EXE</span>
-        </a>
+        <div className="flex items-center gap-2 shrink-0">
+          {onThemeModeChange && onDaylightProgress && (
+            <ThemeDialButton
+              theme={themeMode}
+              progress={daylightProgress}
+              onThemeChange={onThemeModeChange}
+              onProgressChange={onDaylightProgress}
+              lightSurface={isLight}
+            />
+          )}
+          <a
+            href={WINDOWS_DOWNLOADS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              isLight
+                ? "bg-black/[0.06] hover:bg-black/[0.11] border-black/15 text-[#1C1917]"
+                : "bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-[#F3EDE7]"
+            }`}
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Windows .EXE</span>
+          </a>
+        </div>
       </header>
 
       {/* Main Interactive Flipbook Stage */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col items-center justify-center">
         <div className="text-center max-w-xl mb-3 space-y-1.5">
-          <p className="text-xs text-[#C7B8A8]">
+          <p className={`text-xs ${isLight ? "text-[#5D5043]" : "text-[#C7B8A8]"}`}>
             Web Studio · Windows Desktop · Interactive Edition
           </p>
-          <h1 className="font-book-serif text-2xl sm:text-3xl font-semibold text-[#FAF5EC] tracking-tight text-balance">
+          <h1
+            className={`font-book-serif text-2xl sm:text-3xl font-semibold tracking-tight text-balance ${
+              isLight ? "text-[#1C1512]" : "text-[#FAF5EC]"
+            }`}
+          >
             How Cursor Animator Studio Works
           </h1>
         </div>
@@ -971,27 +1256,42 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
           onFlippedCountChange={setFlippedCount}
           mobilePage={mobilePage}
           onMobilePageChange={setMobilePage}
+          searchItems={searchItems}
+          lightMode={isLight}
         />
       </main>
 
       {/* Quiet Footer */}
-      <footer className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs text-[#A89A8C]">
+      <footer
+        className={`w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 border-t flex flex-wrap items-center justify-between gap-3 text-xs transition-colors ${
+          isLight
+            ? "border-black/[0.08] text-[#5D5043]"
+            : "border-white/[0.07] text-[#A89A8C]"
+        }`}
+      >
         <span>© 2026 Cursor Animator Studio · Anshu Kashyap</span>
         <div className="flex items-center gap-4">
           <a
             href={OFFICIAL_HUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-[#FFA873] transition-colors"
+            className="hover:text-[#E8793A] transition-colors"
           >
             aicreation2026.blogspot.com
           </a>
           <button
             type="button"
             onClick={() => onNavigateTo("legal", "privacy")}
-            className="hover:text-[#FFA873] transition-colors cursor-pointer"
+            className="hover:text-[#E8793A] transition-colors cursor-pointer"
           >
             Privacy &amp; Docs
+          </button>
+          <button
+            type="button"
+            onClick={openCookieSettings}
+            className="hover:text-[#E8793A] transition-colors cursor-pointer"
+          >
+            Cookie Settings
           </button>
         </div>
       </footer>

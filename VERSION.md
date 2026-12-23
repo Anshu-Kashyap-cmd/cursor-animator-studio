@@ -1,22 +1,33 @@
 # VERSION.md — Cursor Animator Studio Release History
 
-> **Current Windows Release (`package.json`):** `v1.1.5` (2026-12-22)
-> **Release Tag:** [`v1.1.5`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5)
+> **Current Release (`package.json`):** `v1.1.6` (2026-12-23)
+> **Previous Tagged Release:** [`v1.1.5`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5)
 > **All Windows Downloads:** [GitHub Pages archive](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/)
 > **Maintainer:** Anshu Kashyap ([https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com))
 > **License:** MIT (100% Free & Open-Source)
 
 ---
 
+## Upcoming / Unreleased Changes in `v1.1.6` (Ready to Tag & Push)
+- **Interactive 3D Field Manual (`src/pages/Guidebook.tsx`, `src/components/Flipbook3D.tsx`):** 8 physical sheets (14 pages + rigid embossed Front & Back Hardcovers) with true diagonal soft paper curl, hover corner-peel preview, damped drag physics, stacked paper edges, and 7 unclipped right-edge index tabs (`Cover`, `Start`, `FX Lab`, `Export`, `Demos`, `Desktop`, `Colophon`).
+- **16 Looping HD Feature GIF Demos (`src/components/BookFeatureClips.tsx`):** Dedicated Visual Tutorial spreads (`Pages 08–11`) plus inline clips on Pages 03–07 & 12–14 with a Fullscreen Cinema Lightbox (`Play/Pause`, scrubber, speed control, `Prev/Next`, keyboard shortcuts).
+- **Privacy-First Cookie Preferences & Opt-In Updates (`src/components/CookieConsentModal.tsx`):** Local-only consent banner, preferences popup, `Cookie Settings` footer links, opt-in Flipbook progress memory, and opt-in `What's New` in-app alert.
+- **Adjustable Daylight Dial Theme Knob (`src/components/ui/daylight-dial.tsx`, `src/components/ThemeDialButton.tsx`):** Interactive rotary `Night ↔ Daylight` knob with real-time pixel moon/sun morph and smooth background crossfade on both the Studio Landing and 3D Field Manual.
+- **Flipbook Quick Search, Page Thumbnail Strip & Try in Editor (`src/components/Flipbook3D.tsx`, `src/pages/Guidebook.tsx`):** Searchable chapter/GIF index with 1-click jump chips, scrollable spread thumbnail strip, and chapter `Try in Editor` / `Try Upload` / `Try Hotspot` buttons that launch straight into the editor with a starter pointer frame.
+- **Desktop Loopback Google Sign-In (`electron/main.cjs`, `src/components/AuthModal.tsx`):** Strict `127.0.0.1` loopback server for reliable Firebase Auth popups inside installed Windows `.EXE` builds.
+- **Lockfile Sync (`package-lock.json`):** Resynced with `package.json` (`1.1.6`) to resolve GitHub Actions `npm ci` mismatch.
+
+---
+
 ## Platform Compatibility Matrix
 | Target | Status | Entry / Artifact |
 |---|---|---|
-| **Web Studio (AI Studio)** | Active | `https://cursor-animator-studio.ai.studio` |
-| **GitHub Pages** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` |
+| **GitHub Pages (Primary Live Site)** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` |
 | **Windows Downloads Archive** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/` |
+| **Web Studio (AI Studio — separate)** | Active | `https://cursor-animator-studio.ai.studio` |
 | **PWA (Offline / Installable)** | Active | `public/manifest.json` + `public/sw.js` (`v4`) |
-| **Windows 10/11 (x64 Setup `.EXE`)** | Published | `Cursor.Animator.Studio-Setup-1.1.5-x64.exe` |
-| **Windows 10/11 (x64 Portable `.EXE`)** | Published | `Cursor.Animator.Studio-Portable-1.1.5-x64.exe` |
+| **Windows 10/11 (x64 Setup `.EXE`)** | Published (`v1.1.5`) | `Cursor.Animator.Studio-Setup-1.1.5-x64.exe` |
+| **Windows 10/11 (x64 Portable `.EXE`)** | Published (`v1.1.5`) | `Cursor.Animator.Studio-Portable-1.1.5-x64.exe` |
 
 ---
 

@@ -10,16 +10,93 @@ import { LegalCenter, LegalSectionId } from "./pages/LegalCenter.tsx";
 import { Guidebook } from "./pages/Guidebook.tsx";
 import { AuthModal } from "./components/AuthModal.tsx";
 import { OfflineIndicator } from "./components/OfflineIndicator.tsx";
+import { CookieConsentManager } from "./components/CookieConsentModal.tsx";
 import { auth, signInWithGoogle, signOut } from "./db/firebase.ts";
 import { onAuthStateChanged } from "firebase/auth";
 import { AlertCircle, Settings as SettingsIcon, X, Key } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+
+function mixHex(darkHex: string, lightHex: string, t: number): string {
+  const c = Math.max(0, Math.min(1, t));
+  const d = parseInt(darkHex.slice(1), 16);
+  const l = parseInt(lightHex.slice(1), 16);
+  const r = Math.round(((d >> 16) & 255) + (((l >> 16) & 255) - ((d >> 16) & 255)) * c);
+  const g = Math.round(((d >> 8) & 255) + (((l >> 8) & 255) - ((d >> 8) & 255)) * c);
+  const b = Math.round((d & 255) + ((l & 255) - (d & 255)) * c);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+/** Generate a crisp 64×64 starter pointer arrow so "Try in Editor" opens instantly offline */
+function createStarterCursorFrame(): CursorFrame {
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    ctx.clearRect(0, 0, size, size);
+    ctx.beginPath();
+    ctx.moveTo(6, 4);
+    ctx.lineTo(44, 34);
+    ctx.lineTo(27, 36);
+    ctx.lineTo(36, 56);
+    ctx.lineTo(27, 60);
+    ctx.lineTo(18, 40);
+    ctx.lineTo(6, 48);
+    ctx.closePath();
+
+    ctx.fillStyle = "#FAF5EC";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#1C1512";
+    ctx.stroke();
+
+    // Subtle amber inner highlight stripe
+    ctx.beginPath();
+    ctx.moveTo(10, 12);
+    ctx.lineTo(33, 30);
+    ctx.lineTo(23, 31.5);
+    ctx.closePath();
+    ctx.fillStyle = "#E8793A";
+    ctx.globalAlpha = 0.25;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  const imageData = ctx
+    ? ctx.getImageData(0, 0, size, size)
+    : new ImageData(size, size);
+
+  return {
+    width: size,
+    height: size,
+    hotspotX: 6,
+    hotspotY: 4,
+    imageData,
+    dataUrl: canvas.toDataURL("image/png"),
+    durationMs: 120,
+  };
+}
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<"landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook">("landing");
   const [legalSection, setLegalSection] = useState<LegalSectionId>("privacy");
   const [user, setUser] = useState<any>(() => auth.currentUser);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // Adjustable Daylight Dial theme state
+  const [themeMode, setThemeMode] = useState<"dark" | "light">(() => {
+    try {
+      return localStorage.getItem("cas_theme_mode") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
+  const [daylightProgress, setDaylightProgress] = useState<number>(() =>
+    themeMode === "light" ? 1 : 0
+  );
 
   // Global settings
   const [accentColor, setAccentColor] = useState<string>("#E8793A");
@@ -63,6 +140,20 @@ export default function App() {
     const hoverColor = accentColor === "#E8793A" ? "#F2925C" : `${accentColor}cc`;
     document.documentElement.style.setProperty("--accent-orange-hover", hoverColor);
   }, [accentColor]);
+
+  // Keep root data-theme attribute, CSS variable, and localStorage synced with Daylight Dial
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeMode;
+    try {
+      localStorage.setItem("cas_theme_mode", themeMode);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [themeMode]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--daylight", daylightProgress.toFixed(3));
+  }, [daylightProgress]);
 
   const handleGoogleSignIn = async () => {
     try {
@@ -136,11 +227,33 @@ export default function App() {
     setCurrentPage("editor");
   };
 
+  const handleTryInEditor = (target: "editor" | "upload" = "editor") => {
+    if (target === "upload") {
+      setCurrentPage("landing");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const starterFrame = createStarterCursorFrame();
+    handleCreateProjectFromFrames([starterFrame], "Field Manual Starter Pointer", "auto");
+  };
+
+  const isLightShell = daylightProgress > 0.55;
+  const shellBackground = `linear-gradient(135deg, ${mixHex("#1C1512", "#F6EFE4", daylightProgress)} 0%, ${mixHex("#20171B", "#EFE5D6", daylightProgress)} 52%, ${mixHex("#241A22", "#E8DCCB", daylightProgress)} 100%)`;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1C1512] via-[#20171B] to-[#241A22] font-sans antialiased text-[#F3EDE7]">
+    <div
+      className={`min-h-screen font-sans antialiased transition-colors duration-150 ${
+        isLightShell ? "text-[#1C1917]" : "text-[#F3EDE7]"
+      }`}
+      style={{ background: shellBackground }}
+    >
       {currentPage === "landing" && (
         <Landing
           user={user}
+          themeMode={themeMode}
+          daylightProgress={daylightProgress}
+          onThemeModeChange={setThemeMode}
+          onDaylightProgress={setDaylightProgress}
           onLogin={() => setIsAuthModalOpen(true)}
           onLogout={handleSignOut}
           onSelectProject={handleSelectProject}
@@ -209,6 +322,11 @@ export default function App() {
 
       {currentPage === "guidebook" && (
         <Guidebook
+          themeMode={themeMode}
+          daylightProgress={daylightProgress}
+          onThemeModeChange={setThemeMode}
+          onDaylightProgress={setDaylightProgress}
+          onTryInEditor={handleTryInEditor}
           onNavigateHome={() => setCurrentPage("landing")}
           onNavigateTo={(page, section) => {
             if (section) {
@@ -289,6 +407,15 @@ export default function App() {
 
       {/* Offline Connectivity Indicator */}
       <OfflineIndicator />
+
+      {/* Privacy-First Cookie Preferences & Opt-In Feature Updates */}
+      <CookieConsentManager
+        onOpenPrivacy={() => {
+          setLegalSection("privacy");
+          setCurrentPage("legal");
+        }}
+        onOpenGuidebook={() => setCurrentPage("guidebook")}
+      />
     </div>
   );
 }

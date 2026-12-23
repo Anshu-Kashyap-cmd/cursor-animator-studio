@@ -4,10 +4,12 @@ import logoAsset from "../assets/logo.png";
 import { UploadZone } from "../components/UploadZone.tsx";
 import { GlassPanel } from "../components/GlassPanel.tsx";
 import { VideoToFramesExtractorModal } from "../components/VideoToFramesExtractorModal.tsx";
+import { openCookieSettings } from "../components/CookieConsentModal.tsx";
 import { CreatorBanner } from "../components/CreatorBanner.tsx";
 import { PolicyModal, PolicyTab } from "../components/PolicyModal.tsx";
 import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
 import { TypingHeroText } from "../components/TypingHeroText.tsx";
+import { ThemeDialButton } from "../components/ThemeDialButton.tsx";
 import { CursorFrame } from "../engine/curParser.ts";
 import { ProjectData } from "../types.ts";
 import { loadProjectsFromDb, deleteProjectFromDb } from "../db/projects.ts";
@@ -17,6 +19,10 @@ const WINDOWS_DOWNLOADS_PAGE_URL =
 
 interface LandingProps {
   user?: any;
+  themeMode?: "dark" | "light";
+  daylightProgress?: number;
+  onThemeModeChange?: (next: "dark" | "light") => void;
+  onDaylightProgress?: (p: number) => void;
   onLogin?: () => void;
   onLogout?: () => void;
   onSelectProject: (project: ProjectData) => void;
@@ -29,12 +35,17 @@ interface LandingProps {
 
 export const Landing: React.FC<LandingProps> = ({
   user,
+  themeMode = "dark",
+  daylightProgress = 0,
+  onThemeModeChange,
+  onDaylightProgress,
   onLogin,
   onLogout,
   onSelectProject,
   onCreateProjectFromFrames,
   onNavigateTo,
 }) => {
+  const isLight = daylightProgress > 0.55;
   const [mode, setMode] = useState<"auto" | "manual" | "video">("auto");
   const [recentProjects, setRecentProjects] = useState<ProjectData[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -99,14 +110,24 @@ export const Landing: React.FC<LandingProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between py-8 px-4 text-[#F3EDE7]">
+    <div
+      className={`min-h-screen flex flex-col justify-between py-8 px-4 transition-colors duration-200 ${
+        isLight ? "text-[#1C1917]" : "text-[#F3EDE7]"
+      }`}
+    >
       {/* Header bar */}
       <header className="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-3 mb-8">
         <div className="flex items-center space-x-3 shrink-0">
           <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2A1810] via-[#1C1512] to-[#2E1838] flex items-center justify-center shadow-lg shadow-[#E8793A]/20 border border-[#E8793A]/40 overflow-hidden shrink-0">
             <img src={logoAsset} alt="Cursor Animator Studio Logo" className="w-full h-full object-contain p-1" />
           </div>
-          <span className="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-[#F3EDE7] to-[#B8ADA3] bg-clip-text text-transparent">
+          <span
+            className={`font-bold text-lg tracking-tight bg-clip-text text-transparent ${
+              isLight
+                ? "bg-gradient-to-r from-[#1C1512] via-[#3A2B22] to-[#6B5444]"
+                : "bg-gradient-to-r from-white via-[#F3EDE7] to-[#B8ADA3]"
+            }`}
+          >
             Cursor Animator Studio
           </span>
         </div>
@@ -116,10 +137,14 @@ export const Landing: React.FC<LandingProps> = ({
             href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 font-bold text-[11px] border border-emerald-500/30 transition-all"
+            className={`hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold text-[11px] border transition-all ${
+              isLight
+                ? "bg-emerald-600/10 hover:bg-emerald-600/15 text-emerald-800 border-emerald-700/25"
+                : "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+            }`}
             title="Live Production Web App"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>anshu-kashyap-cmd.github.io</span>
           </a>
 
@@ -129,7 +154,11 @@ export const Landing: React.FC<LandingProps> = ({
             href={WINDOWS_DOWNLOADS_PAGE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-xs font-bold text-sky-300 border border-sky-500/35 transition-all cursor-pointer whitespace-nowrap"
+            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap ${
+              isLight
+                ? "bg-sky-600/12 hover:bg-sky-600/20 text-sky-900 border-sky-700/25"
+                : "bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/35"
+            }`}
             title="Browse all Windows installer versions and checksums"
           >
             <Monitor className="w-3.5 h-3.5" />
@@ -145,9 +174,23 @@ export const Landing: React.FC<LandingProps> = ({
             <span>Guidebook</span>
           </button>
 
+          {onThemeModeChange && onDaylightProgress && (
+            <ThemeDialButton
+              theme={themeMode}
+              progress={daylightProgress}
+              onThemeChange={onThemeModeChange}
+              onProgressChange={onDaylightProgress}
+              lightSurface={isLight}
+            />
+          )}
+
           <button
             onClick={() => onNavigateTo("gallery")}
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-[#E8793A]/15 hover:bg-[#E8793A]/25 text-xs font-bold text-[#FFA873] border border-[#E8793A]/35 transition-all cursor-pointer"
+            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+              isLight
+                ? "bg-[#E8793A]/15 hover:bg-[#E8793A]/25 text-[#9A3412] border-[#E8793A]/40"
+                : "bg-[#E8793A]/15 hover:bg-[#E8793A]/25 text-[#FFA873] border-[#E8793A]/35"
+            }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#E8793A]" />
             <span>Gallery</span>
@@ -155,14 +198,22 @@ export const Landing: React.FC<LandingProps> = ({
 
           <button
             onClick={() => onNavigateTo("dashboard")}
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-white/[0.04] hover:bg-[#6E5A7B]/40 text-xs font-semibold border border-white/5 transition-all cursor-pointer"
+            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              isLight
+                ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/10 text-[#1C1917]"
+                : "bg-white/[0.04] hover:bg-[#6E5A7B]/40 border-white/5"
+            }`}
           >
             <LayoutGrid className="w-3.5 h-3.5 text-[#E8793A]" />
             <span>My Projects</span>
           </button>
           <button
             onClick={() => onNavigateTo("settings")}
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold border border-white/5 transition-all cursor-pointer"
+            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              isLight
+                ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/10 text-[#1C1917]"
+                : "bg-white/[0.04] hover:bg-white/[0.08] border-white/5"
+            }`}
           >
             <Settings className="w-3.5 h-3.5" />
             <span>Settings</span>
@@ -274,19 +325,29 @@ export const Landing: React.FC<LandingProps> = ({
         </GlassPanel>
 
         {/* Video to Cursor Feature Banner */}
-        <div className="w-full max-w-xl p-4 rounded-2xl bg-gradient-to-r from-[#E8793A]/10 via-[#1C1512] to-[#6E5A7B]/20 border border-[#E8793A]/30 flex items-center justify-between">
+        <div
+          className={`w-full max-w-xl p-4 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
+            isLight
+              ? "bg-gradient-to-r from-[#E8793A]/12 via-[#FAF5EC] to-[#E6D9C7] border-[#E8793A]/35"
+              : "bg-gradient-to-r from-[#E8793A]/10 via-[#1C1512] to-[#6E5A7B]/20 border-[#E8793A]/30"
+          }`}
+        >
           <div className="flex items-center space-x-3">
             <div className="p-2.5 rounded-xl bg-[#E8793A]/20 text-[#E8793A] border border-[#E8793A]/30">
               <Film className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
+              <h4
+                className={`text-xs font-bold flex items-center gap-1.5 ${
+                  isLight ? "text-[#1C1512]" : "text-white"
+                }`}
+              >
                 Convert Any Video into Cursor (.ANI)
                 <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#E8793A] text-[#1C1512] font-bold">
                   NEW
                 </span>
               </h4>
-              <p className="text-[11px] text-[#B8ADA3]">
+              <p className={`text-[11px] ${isLight ? "text-[#57493C]" : "text-[#B8ADA3]"}`}>
                 Extract video frames, remove backgrounds (Chroma key), and apply color FX.
               </p>
             </div>
@@ -387,14 +448,28 @@ export const Landing: React.FC<LandingProps> = ({
       </section>
 
       {/* Footer */}
-      <footer className="max-w-6xl mx-auto w-full text-xs text-[#B8ADA3] pt-6 pb-4 border-t border-white/10 flex flex-col gap-3">
+      <footer
+        className={`max-w-6xl mx-auto w-full text-xs pt-6 pb-4 border-t flex flex-col gap-3 transition-colors ${
+          isLight
+            ? "text-[#5E5042] border-black/10"
+            : "text-[#B8ADA3] border-white/10"
+        }`}
+      >
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-2 text-center sm:text-left">
-            <span className="text-[#F3EDE7]">© 2026 Cursor Animator Studio.</span>
-            <span className="hidden sm:inline text-white/20">•</span>
-            <span className="text-[#D6CAC0]">
+            <span className={isLight ? "text-[#1C1917]" : "text-[#F3EDE7]"}>
+              © 2026 Cursor Animator Studio.
+            </span>
+            <span className={isLight ? "hidden sm:inline text-black/20" : "hidden sm:inline text-white/20"}>•</span>
+            <span className={isLight ? "text-[#4A3E33]" : "text-[#D6CAC0]"}>
               Crafted with passion by{" "}
-              <strong className="text-white font-black bg-gradient-to-r from-[#FFA873] to-[#FFD1A4] bg-clip-text text-transparent text-sm tracking-wide px-1">
+              <strong
+                className={`font-black bg-clip-text text-transparent text-sm tracking-wide px-1 ${
+                  isLight
+                    ? "bg-gradient-to-r from-[#9A3412] to-[#D97706]"
+                    : "bg-gradient-to-r from-[#FFA873] to-[#FFD1A4]"
+                }`}
+              >
                 Anshu Kashyap
               </strong>
             </span>
@@ -405,7 +480,11 @@ export const Landing: React.FC<LandingProps> = ({
               href="https://aicreation2026.blogspot.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8793A]/15 hover:bg-[#E8793A]/30 border border-[#E8793A]/50 text-[#FFA873] hover:text-white font-extrabold text-xs transition-all shadow-sm shadow-[#E8793A]/10"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border font-extrabold text-xs transition-all shadow-sm shadow-[#E8793A]/10 ${
+                isLight
+                  ? "bg-[#E8793A]/15 hover:bg-[#E8793A]/25 border-[#E8793A]/45 text-[#9A3412]"
+                  : "bg-[#E8793A]/15 hover:bg-[#E8793A]/30 border-[#E8793A]/50 text-[#FFA873] hover:text-white"
+              }`}
             >
               <span>aicreation2026.blogspot.com</span>
               <span className="text-[10px]">&rarr;</span>
@@ -417,7 +496,13 @@ export const Landing: React.FC<LandingProps> = ({
         </div>
 
         {/* Security & Legal Links */}
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3.5 gap-y-2 pt-2 border-t border-white/5 text-[11px] text-[#B8ADA3]">
+        <div
+          className={`flex flex-wrap items-center justify-center sm:justify-start gap-x-3.5 gap-y-2 pt-2 border-t text-[11px] ${
+            isLight
+              ? "border-black/10 text-[#5E5042]"
+              : "border-white/5 text-[#B8ADA3]"
+          }`}
+        >
           <span className="text-neutral-500 font-mono uppercase tracking-wider text-[10px]">Legal &amp; Docs:</span>
           <button
             type="button"
@@ -481,6 +566,14 @@ export const Landing: React.FC<LandingProps> = ({
             className="hover:text-[#FFA873] text-[#F5E6D3] font-semibold transition-colors cursor-pointer"
           >
             3D Field Manual
+          </button>
+          <span className="text-white/10">•</span>
+          <button
+            type="button"
+            onClick={openCookieSettings}
+            className="hover:text-[#FFA873] transition-colors cursor-pointer"
+          >
+            Cookie Settings
           </button>
         </div>
       </footer>

@@ -22,7 +22,7 @@ export const GlassPanel: React.FC<GlassPanelProps> = ({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
-      className={`relative overflow-hidden rounded-[20px] ${className}`}
+      className={`cas-glass-panel relative overflow-hidden rounded-[20px] ${className}`}
       style={{
         background: "linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%)",
         backdropFilter: blurStrength,

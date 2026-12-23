@@ -212,3 +212,42 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.25);
 }
+
+/* Warm archival Daylight mode (controlled by the Daylight Dial rotary knob) */
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(28, 25, 23, 0.2);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(28, 25, 23, 0.36);
+}
+
+html[data-theme="light"] .cas-glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 252, 246, 0.88) 0%,
+    rgba(246, 238, 226, 0.78) 100%
+  ) !important;
+  border-color: rgba(28, 25, 23, 0.14) !important;
+  box-shadow:
+    0 12px 32px -12px rgba(45, 34, 24, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  color: #1c1917;
+}
+
+html[data-theme="light"] .cas-hero-heading {
+  background-image: linear-gradient(to bottom, #1c1512, #5c4b3d) !important;
+}
+
+html[data-theme="light"] .cas-hero-subtitle {
+  color: #4f4338 !important;
+}
+
+html[data-theme="light"] .cas-hero-emphasis {
+  color: #1c1512 !important;
+}
+

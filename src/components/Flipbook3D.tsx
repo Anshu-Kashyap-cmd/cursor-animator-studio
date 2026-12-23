@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { ChevronLeft, ChevronRight, RotateCcw, Compass } from "lucide-react";
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { ChevronLeft, ChevronRight, RotateCcw, Compass, Search, X } from "lucide-react";
 
 export interface FlipbookSheet {
   id: string;
@@ -13,6 +13,16 @@ export interface FlipbookSheet {
   isBackCover?: boolean;
 }
 
+export interface FlipbookSearchItem {
+  id: string;
+  title: string;
+  pageRange: string;
+  keywords: string;
+  spread: number;
+  mobilePage: number;
+  accentColor: string;
+}
+
 interface Flipbook3DProps {
   sheets: FlipbookSheet[];
   flippedCount: number;
@@ -20,6 +30,10 @@ interface Flipbook3DProps {
   /** Single-page index used on mobile viewports (< 860px) */
   mobilePage: number;
   onMobilePageChange: (page: number) => void;
+  /** Optional indexed chapters & GIF demos for quick search + thumbnail strip */
+  searchItems?: FlipbookSearchItem[];
+  /** Adjusts outer controls, progress bar, search box, and thumbnails for sunlit daylight desk */
+  lightMode?: boolean;
 }
 
 interface Point {
@@ -194,11 +208,25 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
   onFlippedCountChange,
   mobilePage,
   onMobilePageChange,
+  searchItems = [],
+  lightMode = false,
 }) => {
   const totalSheets = sheets.length;
   const totalFaces = totalSheets * 2;
   const reducedMotion = usePrefersReducedMotion();
   const { isCompact, showSideTabs } = useViewportFlags();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return searchItems.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.pageRange.toLowerCase().includes(q) ||
+        item.keywords.toLowerCase().includes(q)
+    );
+  }, [searchItems, searchQuery]);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
@@ -1206,7 +1234,11 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
               );
             })}
           </div>
-          <p className="text-center text-xs text-[#B8ADA3] mt-3">
+          <p
+            className={`text-center text-xs mt-3 ${
+              lightMode ? "text-[#5D5043]" : "text-[#B8ADA3]"
+            }`}
+          >
             Swipe left or right, or tap the tabs and arrows below.
           </p>
         </div>
@@ -1639,7 +1671,11 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
 
       {/* Navigation & Progress Controls */}
       <div className="w-full max-w-[760px] flex flex-col gap-3">
-        <div className="w-full h-[2px] bg-white/10 rounded-full overflow-hidden">
+        <div
+          className={`w-full h-[2px] rounded-full overflow-hidden ${
+            lightMode ? "bg-black/10" : "bg-white/10"
+          }`}
+        >
           <div
             className="h-full bg-[#E8793A] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ width: `${progressPct}%` }}
@@ -1652,7 +1688,11 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
               type="button"
               onClick={goPrev}
               disabled={isCompact ? mobilePage === 0 : flippedCount === 0}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-35 disabled:pointer-events-none text-xs font-semibold text-[#F3EDE7] border border-white/10 transition-colors cursor-pointer whitespace-nowrap"
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg disabled:opacity-35 disabled:pointer-events-none text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                lightMode
+                  ? "bg-black/[0.06] hover:bg-black/[0.12] text-[#1C1917] border-black/15"
+                  : "bg-white/[0.06] hover:bg-white/[0.12] text-[#F3EDE7] border-white/10"
+              }`}
               aria-label="Previous page"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -1670,11 +1710,15 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#B8ADA3] tabular-nums">
-            <span className="font-medium text-[#F3EDE7]">
+          <div
+            className={`flex items-center gap-3 text-xs tabular-nums ${
+              lightMode ? "text-[#5D5043]" : "text-[#B8ADA3]"
+            }`}
+          >
+            <span className={`font-medium ${lightMode ? "text-[#1C1917]" : "text-[#F3EDE7]"}`}>
               {isCompact ? `Page ${String(mobilePage + 1).padStart(2, "0")} / ${totalFaces}` : spreadLabel}
             </span>
-            <span aria-hidden="true" className="text-white/25">
+            <span aria-hidden="true" className={lightMode ? "text-black/25" : "text-white/25"}>
               ·
             </span>
             <span>Peel corner or arrow keys</span>
@@ -1692,7 +1736,11 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                   tiltEnabled
-                    ? "bg-[#E8793A]/15 border-[#E8793A]/35 text-[#FFA873]"
+                    ? lightMode
+                      ? "bg-[#E8793A]/20 border-[#E8793A]/50 text-[#9A3412]"
+                      : "bg-[#E8793A]/15 border-[#E8793A]/35 text-[#FFA873]"
+                    : lightMode
+                    ? "bg-black/[0.04] border-black/10 text-[#5D5043] hover:text-[#1C1917]"
                     : "bg-white/[0.04] border-white/10 text-[#B8ADA3] hover:text-white"
                 }`}
                 title="Toggle 3D mouse rotation"
@@ -1704,12 +1752,203 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
             <button
               type="button"
               onClick={goCover}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-xs font-medium text-[#D6CAC0] border border-white/10 transition-colors cursor-pointer whitespace-nowrap"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                lightMode
+                  ? "bg-black/[0.04] hover:bg-black/[0.1] text-[#3B332B] border-black/10"
+                  : "bg-white/[0.04] hover:bg-white/[0.1] text-[#D6CAC0] border-white/10"
+              }`}
               title="Return to Cover"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Cover</span>
             </button>
+          </div>
+        </div>
+
+        {/* Quick Search & Page Thumbnail Strip */}
+        <div
+          data-no-flip="true"
+          className={`pt-2.5 border-t flex flex-col gap-2.5 ${
+            lightMode ? "border-black/10" : "border-white/[0.08]"
+          }`}
+        >
+          {searchItems.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="relative">
+                <Search
+                  className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+                    lightMode ? "text-[#6B5E50]" : "text-[#A89A8C]"
+                  }`}
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search chapters, GIF demos, tools (e.g. hotspot, video, .INF, EXE)..."
+                  className={`w-full pl-9 pr-8 py-2 rounded-lg text-xs border outline-none transition-colors ${
+                    lightMode
+                      ? "bg-[#FAF5EC] border-black/15 text-[#1C1917] placeholder:text-[#847563] focus:border-[#E8793A]"
+                      : "bg-white/[0.05] border-white/10 text-[#F3EDE7] placeholder:text-[#9A8E82] focus:border-[#E8793A]/60"
+                  }`}
+                  aria-label="Search Field Manual pages and GIF demos"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className={`absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded transition-colors cursor-pointer ${
+                      lightMode
+                        ? "text-[#6B5E50] hover:bg-black/10"
+                        : "text-[#A89A8C] hover:bg-white/10"
+                    }`}
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {searchQuery.trim() && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {searchResults.length > 0 ? (
+                    searchResults.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          if (isCompact) onMobilePageChange(item.mobilePage);
+                          else jumpToSpread(item.spread);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+                          lightMode
+                            ? "bg-[#FAF5EC] hover:bg-[#EFE6D7] border-black/15 text-[#1C1917]"
+                            : "bg-white/[0.06] hover:bg-white/[0.12] border-white/12 text-[#F3EDE7]"
+                        }`}
+                      >
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: item.accentColor }}
+                        />
+                        <span>{item.title}</span>
+                        <span
+                          className={`text-[10px] font-mono ${
+                            lightMode ? "text-[#786A5A]" : "text-[#A89A8C]"
+                          }`}
+                        >
+                          {item.pageRange}
+                        </span>
+                      </button>
+                    ))
+                  ) : (
+                    <span
+                      className={`text-[11px] px-1 ${
+                        lightMode ? "text-[#6B5E50]" : "text-[#A89A8C]"
+                      }`}
+                    >
+                      No matching chapters or demos for “{searchQuery.trim()}”.
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Horizontal Scrollable Page Thumbnail Strip */}
+          <div
+            className="flex items-stretch gap-2 overflow-x-auto pb-1"
+            aria-label="Page thumbnail strip"
+          >
+            {Array.from({ length: totalSheets + 1 }).map((_, spreadIdx) => {
+              const isFront = spreadIdx === 0;
+              const isBack = spreadIdx === totalSheets;
+              const isActive = isCompact
+                ? isFront
+                  ? mobilePage === 0
+                  : isBack
+                  ? mobilePage === totalFaces - 1
+                  : Math.ceil(mobilePage / 2) === spreadIdx
+                : flippedCount === spreadIdx;
+
+              const leftNum = isFront ? "" : String(spreadIdx * 2 - 1).padStart(2, "0");
+              const rightNum = isBack ? "" : String(spreadIdx * 2).padStart(2, "0");
+              const label = isFront
+                ? "Cover"
+                : isBack
+                ? "Back"
+                : `${leftNum}–${rightNum}`;
+              const sheetForColor = isFront
+                ? sheets[0]
+                : isBack
+                ? sheets[totalSheets - 1]
+                : sheets[spreadIdx] || sheets[spreadIdx - 1];
+              const sub = isFront
+                ? "Front"
+                : isBack
+                ? "Colophon"
+                : sheets[spreadIdx]?.tabLabel ||
+                  (spreadIdx === 5 ? "GIFs 2" : `Spread ${spreadIdx}`);
+
+              return (
+                <button
+                  key={spreadIdx}
+                  type="button"
+                  onClick={() => {
+                    if (isCompact) {
+                      onMobilePageChange(
+                        isFront ? 0 : isBack ? totalFaces - 1 : Math.min(totalFaces - 1, spreadIdx * 2 - 1)
+                      );
+                    } else {
+                      jumpToSpread(spreadIdx);
+                    }
+                  }}
+                  className={`shrink-0 w-[76px] rounded-lg overflow-hidden border transition-all text-left cursor-pointer ${
+                    isActive
+                      ? "border-[#E8793A] ring-1 ring-[#E8793A]/60 -translate-y-0.5 shadow-md"
+                      : lightMode
+                      ? "border-black/15 hover:border-[#E8793A]/60 opacity-85 hover:opacity-100"
+                      : "border-white/12 hover:border-[#E8793A]/50 opacity-75 hover:opacity-100"
+                  }`}
+                  style={{
+                    backgroundColor:
+                      isFront || isBack
+                        ? "#1C1512"
+                        : lightMode
+                        ? "#FAF5EC"
+                        : "#251D1A",
+                  }}
+                  title={`Jump to ${isFront ? "Front Cover" : isBack ? "Back Cover" : `Pages ${label}`}`}
+                >
+                  <div
+                    className="h-1 w-full"
+                    style={{ backgroundColor: sheetForColor?.tabColor || "#E8793A" }}
+                  />
+                  <div className="px-2 py-1.5 flex flex-col gap-0.5">
+                    <span
+                      className={`text-[10px] font-bold tabular-nums leading-tight ${
+                        isFront || isBack
+                          ? "text-[#FAF5EC]"
+                          : lightMode
+                          ? "text-[#1C1917]"
+                          : "text-[#F3EDE7]"
+                      }`}
+                    >
+                      {label}
+                    </span>
+                    <span
+                      className={`text-[9px] truncate leading-tight ${
+                        isFront || isBack
+                          ? "text-[#CBB8A0]"
+                          : lightMode
+                          ? "text-[#6B5E50]"
+                          : "text-[#A89A8C]"
+                      }`}
+                    >
+                      {sub}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

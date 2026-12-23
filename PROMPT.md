@@ -127,3 +127,12 @@
 
 ## Prompt 28 — Extra Dedicated Visual Tutorial GIF Pages (Upload → Hotspot → Effects → Install)
 - Requested adding extra pages inside the flipbook holding step-by-step animated GIFs showing practically how to upload a `.CUR` file, set the hotspot, apply effects, tune timing, export a theme, trim video, and install on Windows.
+
+## Prompt 29 — Flipbook Ideas, Cookie Consent & Feature Updates Popup, and CAPTCHA Advice
+- Asked what more can be added to the 3D Flipbook, whether Cloudflare Turnstile or Google reCAPTCHA should be added, and confirmed whether `PROMPT.md` and other `.md` docs are kept updated.
+- Requested building an opt-in Cookie Preferences & Feature Update Alerts popup (data kept strictly per user opt-in) so users who enable updates learn about new features.
+
+
+## Prompt 30 — Daylight Dial Theme Knob, Flipbook Search/Thumbnails & Try in Editor Buttons
+- Shared the `Daylight Dial` (`21st.dev`) rotary theme knob reference/code so users can smoothly adjust between Dark Mode and Daylight Mode in real time.
+- Requested adding a Page Thumbnail Strip + Quick Search bar inside the interactive 3D Flipbook, plus "Try in Editor" buttons inside chapters so users can launch directly into testing.
