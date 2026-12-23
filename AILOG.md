@@ -182,3 +182,13 @@
   - `src/index.css` — Added hardcover bevel/hinge board framing, multi-layer paper stack edge gradients, embossed tab shadows, soft flex keyframes, and floating edge cue animations.
   - `PROMPT.md`, `AILOG.md` — Logged Prompt 25 and Entry 20.
 - **Content Integrity:** All existing `Guidebook.tsx` text, artwork, SVGs, live demos, fonts, colors, and navigation links remain untouched.
+
+## [2026-12-23] — Entry 21: True Diagonal Soft Paper Curl Engine for Interior Pages
+- **Root Cause:** Single flat CSS `rotateY()` rectangles visually read as stiff cardboard even with skew/easing.
+- **Files Updated:**
+  - `src/components/Flipbook3D.tsx` — Kept Front & Back Covers as rigid, heavy `rotateY` hardcover boards, while replacing interior sheet flips (`sheets[1..4]`, Pages 02–09) with a true Turn.js/Flipsnack-style **2-circle spine-tethered diagonal corner-peel & curved fold engine**:
+    - Exact Sutherland-Hodgman half-plane `clip-path` polygons split flat remaining front page from the curled folded backside.
+    - Pure rigid 2D reflection (`translate + rotate(±2α)`) keeps curled backside typography and SVGs razor-sharp and upright with zero mirroring.
+    - Live diagonal corner-peel preview on hover, silky rAF damped pointer drag, graceful curved arc completion on click/arrow keys, cylindrical specular highlight crest, floating flap drop-shadow, and cast shadow onto the revealed underlying page.
+    - No external Flipsnack iframe widgets embedded (100% offline-ready for Web + Windows `.EXE`).
+  - `PROMPT.md`, `AILOG.md` — Logged Prompt 26 and Entry 21.

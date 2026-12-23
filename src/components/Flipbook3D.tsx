@@ -22,21 +22,34 @@ interface Flipbook3DProps {
   onMobilePageChange: (page: number) => void;
 }
 
-interface DragState {
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface CurlState {
+  sheetIndex: number;
+  direction: "next" | "prev";
+  /** Origin outer corner in virtual right-page coords (always x = W, y = 0 or H) */
+  cornerIsTop: boolean;
+  /** Pulled corner position in virtual right-page coords (spine is x = 0, outer edge is x = W) */
+  cursor: Point;
+  /** true while hovering (subtle preview), false while dragging or animating */
+  isHover?: boolean;
+  /** true while auto-completing or snapping back via rAF */
+  isAnimating?: boolean;
+}
+
+interface CoverDragState {
   pointerId: number;
   startX: number;
   startTime: number;
   direction: "next" | "prev";
   sheetIndex: number;
-  isCover: boolean;
-  /** -1 (top edge) to +1 (bottom edge) for natural corner flex */
-  grabYRatio: number;
 }
 
-interface HoverZone {
-  side: "left" | "right";
-  corner: "top" | "bottom" | "mid";
-}
+const BOARD_INSET_X = 12;
+const BOARD_INSET_Y = 10;
 
 function usePrefersReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
@@ -72,6 +85,109 @@ function useViewportFlags(): { isCompact: boolean; showSideTabs: boolean } {
   return flags;
 }
 
+/** Clamp pulled corner against the two stitched spine anchor circles so paper never detaches */
+function clampCornerToSpine(
+  raw: Point,
+  W: number,
+  H: number,
+  cornerIsTop: boolean
+): Point {
+  let x = Math.min(W - 1.5, Math.max(-W, raw.x));
+  let y = raw.y;
+
+  const anchorSame: Point = { x: 0, y: cornerIsTop ? 0 : H };
+  const anchorOpp: Point = { x: 0, y: cornerIsTop ? H : 0 };
+  const diag = Math.hypot(W, H);
+
+  // Tether 1: same-side spine corner (max distance = page width W)
+  const dx1 = x - anchorSame.x;
+  const dy1 = y - anchorSame.y;
+  const d1 = Math.hypot(dx1, dy1);
+  if (d1 > W && d1 > 0.001) {
+    x = anchorSame.x + (dx1 / d1) * W;
+    y = anchorSame.y + (dy1 / d1) * W;
+  }
+
+  // Tether 2: opposite-side spine corner (max distance = page diagonal)
+  const dx2 = x - anchorOpp.x;
+  const dy2 = y - anchorOpp.y;
+  const d2 = Math.hypot(dx2, dy2);
+  if (d2 > diag && d2 > 0.001) {
+    x = anchorOpp.x + (dx2 / d2) * diag;
+    y = anchorOpp.y + (dy2 / d2) * diag;
+  }
+
+  return { x, y };
+}
+
+/** Sutherland-Hodgman single half-plane clip of rectangle [0..W, 0..H] */
+function clipRectByHalfPlane(
+  W: number,
+  H: number,
+  M: Point,
+  n: Point,
+  keepSide: "le" | "ge"
+): Point[] {
+  const rect: Point[] = [
+    { x: 0, y: 0 },
+    { x: W, y: 0 },
+    { x: W, y: H },
+    { x: 0, y: H },
+  ];
+
+  const evalDist = (p: Point) => (p.x - M.x) * n.x + (p.y - M.y) * n.y;
+  const inside = (d: number) => (keepSide === "le" ? d <= 0.001 : d >= -0.001);
+
+  const out: Point[] = [];
+  for (let i = 0; i < rect.length; i++) {
+    const a = rect[i];
+    const b = rect[(i + 1) % rect.length];
+    const da = evalDist(a);
+    const db = evalDist(b);
+    const aIn = inside(da);
+    const bIn = inside(db);
+
+    if (aIn && bIn) {
+      out.push(b);
+    } else if (aIn && !bIn) {
+      const denom = da - db;
+      const t = Math.abs(denom) > 1e-6 ? da / denom : 0;
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    } else if (!aIn && bIn) {
+      const denom = da - db;
+      const t = Math.abs(denom) > 1e-6 ? da / denom : 0;
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      out.push(b);
+    }
+  }
+  return out;
+}
+
+function toPolygonCss(points: Point[]): string {
+  if (points.length < 3) return "polygon(0 0, 0 0, 0 0)";
+  return `polygon(${points.map((p) => `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`).join(", ")})`;
+}
+
+/** Smooth soft paper arc interpolation for automatic clicks / arrow keys / release snap */
+function samplePaperArc(
+  start: Point,
+  end: Point,
+  t: number,
+  H: number,
+  cornerIsTop: boolean,
+  W: number
+): Point {
+  // Ease in-out cubic for silky organic hand-released feel
+  const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const liftSign = cornerIsTop ? 1 : -1;
+  const lift = Math.sin(e * Math.PI) * Math.min(54, H * 0.13) * liftSign;
+  const raw = {
+    x: start.x + (end.x - start.x) * e,
+    y: start.y + (end.y - start.y) * e + lift,
+  };
+  return clampCornerToSpine(raw, W, H, cornerIsTop);
+}
+
 export const Flipbook3D: React.FC<Flipbook3DProps> = ({
   sheets,
   flippedCount,
@@ -86,44 +202,76 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
+  const [bookSize, setBookSize] = useState<{ w: number; h: number }>({ w: 860, h: 589 });
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const [tiltEnabled, setTiltEnabled] = useState(true);
 
-  // Drag physics state (smoothed with rAF damping for soft hand-held feel)
-  const [dragState, setDragState] = useState<DragState | null>(null);
-  const [dragProgress, setDragProgress] = useState(0);
-  const targetProgressRef = useRef(0);
-  const smoothProgressRef = useRef(0);
-  const rafRef = useRef<number | null>(null);
-  const didDragRef = useRef(false);
+  // Rigid hardcover drag state (Front Cover / Back Cover)
+  const [coverDrag, setCoverDrag] = useState<CoverDragState | null>(null);
+  const [coverDragProgress, setCoverDragProgress] = useState(0);
+  const coverTargetRef = useRef(0);
+  const coverSmoothRef = useRef(0);
+  const coverRafRef = useRef<number | null>(null);
 
-  // Hover corner-peel preview
-  const [hoverZone, setHoverZone] = useState<HoverZone | null>(null);
+  // Soft interior paper curl state (Pages 02–09)
+  const [curlState, setCurlState] = useState<CurlState | null>(null);
+  const curlStateRef = useRef<CurlState | null>(null);
+  curlStateRef.current = curlState;
+  const curlDragActiveRef = useRef<{
+    pointerId: number;
+    sheetIndex: number;
+    direction: "next" | "prev";
+    cornerIsTop: boolean;
+    startX: number;
+    startY: number;
+    startTime: number;
+    moved: boolean;
+    target: Point;
+    current: Point;
+  } | null>(null);
+  const curlRafRef = useRef<number | null>(null);
+  const curlAnimRafRef = useRef<number | null>(null);
 
-  // Track which sheets are actively transitioning so they always stay on top of both stacks
-  const [elevatedSheets, setElevatedSheets] = useState<Record<number, number>>({});
+  // Hover cue for rigid covers or soft corners
+  const [hoverSide, setHoverSide] = useState<"left" | "right" | null>(null);
+
+  // Track rigid cover animation elevation so it stays cleanly on top while swinging
+  const [elevatedCovers, setElevatedCovers] = useState<Record<number, boolean>>({});
   const prevFlippedRef = useRef(flippedCount);
   const elevateTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    const updateSize = () => {
+      if (!bookRef.current) return;
+      const rect = bookRef.current.getBoundingClientRect();
+      if (rect.width > 50 && rect.height > 50) {
+        setBookSize({ w: rect.width, h: rect.height });
+      }
+    };
+    updateSize();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateSize) : null;
+    if (bookRef.current && ro) ro.observe(bookRef.current);
+    window.addEventListener("resize", updateSize);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateSize);
+    };
+  }, [isCompact]);
 
   useEffect(() => {
     const prev = prevFlippedRef.current;
     if (prev !== flippedCount) {
       const start = Math.min(prev, flippedCount);
       const end = Math.max(prev, flippedCount);
-      const now = performance.now();
-      setElevatedSheets((curr) => {
+      setElevatedCovers((curr) => {
         const next = { ...curr };
-        for (let idx = start; idx < end; idx++) {
-          next[idx] = now;
-        }
+        for (let idx = start; idx < end; idx++) next[idx] = true;
         return next;
       });
       const timer = window.setTimeout(() => {
-        setElevatedSheets((curr) => {
+        setElevatedCovers((curr) => {
           const next = { ...curr };
-          for (let idx = start; idx < end; idx++) {
-            delete next[idx];
-          }
+          for (let idx = start; idx < end; idx++) delete next[idx];
           return next;
         });
       }, 980);
@@ -135,86 +283,226 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
   useEffect(() => {
     return () => {
       elevateTimersRef.current.forEach((t) => window.clearTimeout(t));
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (coverRafRef.current !== null) cancelAnimationFrame(coverRafRef.current);
+      if (curlRafRef.current !== null) cancelAnimationFrame(curlRafRef.current);
+      if (curlAnimRafRef.current !== null) cancelAnimationFrame(curlAnimRafRef.current);
     };
   }, []);
 
-  // Run silky damped spring loop while dragging
+  // Rigid hardcover damped spring loop
   useEffect(() => {
-    if (!dragState) {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
+    if (!coverDrag) {
+      if (coverRafRef.current !== null) {
+        cancelAnimationFrame(coverRafRef.current);
+        coverRafRef.current = null;
       }
       return;
     }
-
     const tick = () => {
-      const diff = targetProgressRef.current - smoothProgressRef.current;
-      // Slightly heavier damping for rigid hardcovers, softer glide for paper
-      const factor = dragState.isCover ? 0.2 : 0.26;
-      smoothProgressRef.current += diff * factor;
-      if (Math.abs(diff) < 0.001) {
-        smoothProgressRef.current = targetProgressRef.current;
-      }
-      setDragProgress(smoothProgressRef.current);
-      rafRef.current = requestAnimationFrame(tick);
+      const diff = coverTargetRef.current - coverSmoothRef.current;
+      coverSmoothRef.current += diff * 0.2;
+      if (Math.abs(diff) < 0.001) coverSmoothRef.current = coverTargetRef.current;
+      setCoverDragProgress(coverSmoothRef.current);
+      coverRafRef.current = requestAnimationFrame(tick);
     };
-    rafRef.current = requestAnimationFrame(tick);
+    coverRafRef.current = requestAnimationFrame(tick);
     return () => {
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
+      if (coverRafRef.current !== null) {
+        cancelAnimationFrame(coverRafRef.current);
+        coverRafRef.current = null;
       }
     };
-  }, [dragState]);
+  }, [coverDrag]);
 
-  const tabSheets = React.useMemo(
-    () => sheets.filter((sheet) => sheet.tabLabel && typeof sheet.targetSpread === "number"),
+  const pageW = Math.max(120, bookSize.w / 2 - BOARD_INSET_X);
+  const pageH = Math.max(160, bookSize.h - BOARD_INSET_Y * 2);
+
+  const isSheetCover = useCallback(
+    (idx: number) => {
+      const s = sheets[idx];
+      return Boolean(s?.isFrontCover || s?.isBackCover);
+    },
     [sheets]
   );
 
-  // Build flat list of faces for compact/mobile single-page mode
-  const flatFaces = React.useMemo(() => {
-    const list: Array<{ key: string; node: React.ReactNode; isCover: boolean }> = [];
-    sheets.forEach((sheet) => {
-      list.push({
-        key: `${sheet.id}-front`,
-        node: sheet.front,
-        isCover: Boolean(sheet.isFrontCover),
-      });
-      list.push({
-        key: `${sheet.id}-back`,
-        node: sheet.back,
-        isCover: Boolean(sheet.isBackCover),
-      });
-    });
-    return list;
-  }, [sheets]);
+  const cancelCurlAnimations = useCallback(() => {
+    if (curlRafRef.current !== null) {
+      cancelAnimationFrame(curlRafRef.current);
+      curlRafRef.current = null;
+    }
+    if (curlAnimRafRef.current !== null) {
+      cancelAnimationFrame(curlAnimRafRef.current);
+      curlAnimRafRef.current = null;
+    }
+  }, []);
+
+  /** Launch a smooth soft-paper arc turn for an interior sheet */
+  const animateSoftPaper = useCallback(
+    (
+      sheetIndex: number,
+      direction: "next" | "prev",
+      cornerIsTop: boolean,
+      startCursor: Point,
+      endCursor: Point,
+      commitFlippedCount: number | null,
+      durationMs = 660
+    ) => {
+      cancelCurlAnimations();
+      setHoverSide(null);
+
+      if (reducedMotion) {
+        setCurlState(null);
+        if (commitFlippedCount !== null) {
+          onFlippedCountChange(commitFlippedCount);
+        }
+        return;
+      }
+
+      const startTime = performance.now();
+      const step = () => {
+        const elapsed = performance.now() - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const pos = samplePaperArc(startCursor, endCursor, t, pageH, cornerIsTop, pageW);
+        setCurlState({
+          sheetIndex,
+          direction,
+          cornerIsTop,
+          cursor: pos,
+          isAnimating: true,
+        });
+
+        if (t < 1) {
+          curlAnimRafRef.current = requestAnimationFrame(step);
+        } else {
+          curlAnimRafRef.current = null;
+          if (commitFlippedCount !== null) {
+            onFlippedCountChange(commitFlippedCount);
+          }
+          setCurlState(null);
+        }
+      };
+      curlAnimRafRef.current = requestAnimationFrame(step);
+    },
+    [cancelCurlAnimations, reducedMotion, pageH, pageW, onFlippedCountChange]
+  );
 
   const goNext = useCallback(() => {
     if (isCompact) {
       onMobilePageChange(Math.min(totalFaces - 1, mobilePage + 1));
-    } else {
-      onFlippedCountChange(Math.min(totalSheets, flippedCount + 1));
+      return;
     }
-  }, [isCompact, mobilePage, totalFaces, onMobilePageChange, flippedCount, totalSheets, onFlippedCountChange]);
+    if (flippedCount >= totalSheets || curlAnimRafRef.current !== null) return;
+
+    const sheetIndex = flippedCount;
+    if (isSheetCover(sheetIndex)) {
+      cancelCurlAnimations();
+      setCurlState(null);
+      onFlippedCountChange(flippedCount + 1);
+    } else {
+      const start =
+        curlStateRef.current?.sheetIndex === sheetIndex && curlStateRef.current.direction === "next"
+          ? curlStateRef.current.cursor
+          : { x: pageW - 2, y: pageH };
+      animateSoftPaper(
+        sheetIndex,
+        "next",
+        false,
+        start,
+        { x: -pageW, y: pageH },
+        flippedCount + 1,
+        660
+      );
+    }
+  }, [
+    isCompact,
+    mobilePage,
+    totalFaces,
+    onMobilePageChange,
+    flippedCount,
+    totalSheets,
+    isSheetCover,
+    cancelCurlAnimations,
+    onFlippedCountChange,
+    pageW,
+    pageH,
+    animateSoftPaper,
+  ]);
 
   const goPrev = useCallback(() => {
     if (isCompact) {
       onMobilePageChange(Math.max(0, mobilePage - 1));
-    } else {
-      onFlippedCountChange(Math.max(0, flippedCount - 1));
+      return;
     }
-  }, [isCompact, mobilePage, onMobilePageChange, flippedCount, onFlippedCountChange]);
+    if (flippedCount <= 0 || curlAnimRafRef.current !== null) return;
+
+    const sheetIndex = flippedCount - 1;
+    if (isSheetCover(sheetIndex)) {
+      cancelCurlAnimations();
+      setCurlState(null);
+      onFlippedCountChange(flippedCount - 1);
+    } else {
+      const start =
+        curlStateRef.current?.sheetIndex === sheetIndex && curlStateRef.current.direction === "prev"
+          ? curlStateRef.current.cursor
+          : { x: pageW - 2, y: pageH };
+      animateSoftPaper(
+        sheetIndex,
+        "prev",
+        false,
+        start,
+        { x: -pageW, y: pageH },
+        flippedCount - 1,
+        660
+      );
+    }
+  }, [
+    isCompact,
+    mobilePage,
+    onMobilePageChange,
+    flippedCount,
+    isSheetCover,
+    cancelCurlAnimations,
+    onFlippedCountChange,
+    pageW,
+    pageH,
+    animateSoftPaper,
+  ]);
 
   const goCover = useCallback(() => {
-    if (isCompact) {
-      onMobilePageChange(0);
-    } else {
-      onFlippedCountChange(0);
-    }
-  }, [isCompact, onMobilePageChange, onFlippedCountChange]);
+    cancelCurlAnimations();
+    setCurlState(null);
+    if (isCompact) onMobilePageChange(0);
+    else onFlippedCountChange(0);
+  }, [cancelCurlAnimations, isCompact, onMobilePageChange, onFlippedCountChange]);
+
+  const jumpToSpread = useCallback(
+    (target: number) => {
+      if (isCompact) {
+        onMobilePageChange(target === 0 ? 0 : Math.min(totalFaces - 1, target * 2 - 1));
+        return;
+      }
+      if (target === flippedCount) return;
+      if (target === flippedCount + 1) {
+        goNext();
+      } else if (target === flippedCount - 1) {
+        goPrev();
+      } else {
+        cancelCurlAnimations();
+        setCurlState(null);
+        onFlippedCountChange(target);
+      }
+    },
+    [
+      isCompact,
+      onMobilePageChange,
+      totalFaces,
+      flippedCount,
+      goNext,
+      goPrev,
+      cancelCurlAnimations,
+      onFlippedCountChange,
+    ]
+  );
 
   // Keyboard navigation
   useEffect(() => {
@@ -232,30 +520,53 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
         goCover();
       } else if (e.key === "End") {
         e.preventDefault();
+        cancelCurlAnimations();
+        setCurlState(null);
         if (isCompact) onMobilePageChange(totalFaces - 1);
         else onFlippedCountChange(totalSheets);
       }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [goNext, goPrev, goCover, isCompact, onMobilePageChange, totalFaces, onFlippedCountChange, totalSheets]);
+  }, [
+    goNext,
+    goPrev,
+    goCover,
+    cancelCurlAnimations,
+    isCompact,
+    onMobilePageChange,
+    totalFaces,
+    onFlippedCountChange,
+    totalSheets,
+  ]);
 
-  // Subtle 3D mouse-rotation parallax around the studio desk
+  // Subtle 3D desk mouse-rotation parallax
   const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!tiltEnabled || reducedMotion || dragState || isCompact) return;
+    if (
+      !tiltEnabled ||
+      reducedMotion ||
+      coverDrag ||
+      curlDragActiveRef.current ||
+      isCompact
+    ) {
+      return;
+    }
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return;
     const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
     setTilt({
-      rx: Number((-ny * 4.2).toFixed(2)),
-      ry: Number((nx * 5.2).toFixed(2)),
+      rx: Number((-ny * 3.8).toFixed(2)),
+      ry: Number((nx * 4.8).toFixed(2)),
     });
   };
 
   const handleStagePointerLeave = () => {
-    setHoverZone(null);
-    if (!dragState) {
+    setHoverSide(null);
+    if (!curlDragActiveRef.current && curlStateRef.current?.isHover) {
+      setCurlState(null);
+    }
+    if (!coverDrag) {
       setTilt({ rx: 0, ry: 0 });
     }
   };
@@ -265,48 +576,116 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
     return Boolean(target.closest("button, a, input, select, textarea, [data-no-flip='true']"));
   };
 
-  // Determine hover peel zone inside the currently visible book bounds
-  const updateHoverZone = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isCompact || dragState || isInteractiveTarget(e.target)) {
-      setHoverZone(null);
+  /** Convert client pointer into virtual right-page coordinates for soft curl math */
+  const toVirtualCurlPoint = useCallback(
+    (clientX: number, clientY: number, direction: "next" | "prev", cornerIsTop: boolean): Point => {
+      const rect = bookRef.current?.getBoundingClientRect();
+      if (!rect) return { x: pageW - 2, y: cornerIsTop ? 0 : pageH };
+
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top - BOARD_INSET_Y;
+      const clampedY = Math.max(-pageH * 0.2, Math.min(pageH * 1.2, localY));
+
+      if (direction === "next") {
+        const rightLocalX = localX - rect.width / 2;
+        return clampCornerToSpine({ x: rightLocalX, y: clampedY }, pageW, pageH, cornerIsTop);
+      }
+      // For left-to-right pull, mirror horizontally around the spine
+      const leftLocalX = localX - BOARD_INSET_X;
+      const virtualX = pageW - leftLocalX;
+      return clampCornerToSpine({ x: virtualX, y: clampedY }, pageW, pageH, cornerIsTop);
+    },
+    [pageW, pageH]
+  );
+
+  // Hover soft corner-peel preview
+  const handleBookPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    // 1. Active rigid cover drag
+    if (coverDrag && e.pointerId === coverDrag.pointerId) {
+      const rect = bookRef.current?.getBoundingClientRect();
+      const hw = rect ? rect.width / 2 : 410;
+      const dx = e.clientX - coverDrag.startX;
+      const raw = coverDrag.direction === "next" ? -dx / hw : dx / hw;
+      coverTargetRef.current = Math.max(0, Math.min(1, raw));
       return;
     }
+
+    // 2. Active soft interior paper curl drag
+    const active = curlDragActiveRef.current;
+    if (active && e.pointerId === active.pointerId) {
+      if (Math.hypot(e.clientX - active.startX, e.clientY - active.startY) > 5) {
+        active.moved = true;
+      }
+      active.target = toVirtualCurlPoint(e.clientX, e.clientY, active.direction, active.cornerIsTop);
+      return;
+    }
+
+    // 3. Idle hover corner-peel preview
+    if (isCompact || curlAnimRafRef.current !== null || isInteractiveTarget(e.target)) {
+      setHoverSide(null);
+      if (curlStateRef.current?.isHover) setCurlState(null);
+      return;
+    }
+
     const rect = bookRef.current?.getBoundingClientRect();
     if (!rect) return;
-
     const xRatio = (e.clientX - rect.left) / rect.width;
     const yRatio = (e.clientY - rect.top) / rect.height;
 
-    const corner: "top" | "bottom" | "mid" =
-      yRatio < 0.34 ? "top" : yRatio > 0.66 ? "bottom" : "mid";
+    const isRightZone =
+      flippedCount === 0
+        ? xRatio >= 0.7 && xRatio <= 1.04
+        : flippedCount < totalSheets && xRatio >= 0.76 && xRatio <= 1.04;
+    const isLeftZone =
+      flippedCount === totalSheets
+        ? xRatio >= -0.04 && xRatio <= 0.3
+        : flippedCount > 0 && xRatio >= -0.04 && xRatio <= 0.24;
 
-    if (flippedCount === 0) {
-      // Closed front cover occupies right half (xRatio 0.5..1.0)
-      if (xRatio >= 0.72 && xRatio <= 1.04) {
-        setHoverZone({ side: "right", corner });
-      } else {
-        setHoverZone(null);
+    if (isRightZone) {
+      setHoverSide("right");
+      const sheetIndex = flippedCount;
+      if (!isSheetCover(sheetIndex)) {
+        const cornerIsTop = yRatio < 0.45;
+        const rawPt = {
+          x: pageW - 64,
+          y: cornerIsTop ? 26 : pageH - 26,
+        };
+        const cornerPt = clampCornerToSpine(rawPt, pageW, pageH, cornerIsTop);
+        setCurlState({
+          sheetIndex,
+          direction: "next",
+          cornerIsTop,
+          cursor: cornerPt,
+          isHover: true,
+        });
+      } else if (curlStateRef.current?.isHover) {
+        setCurlState(null);
       }
-      return;
-    }
-
-    if (flippedCount === totalSheets) {
-      // Closed back cover occupies left half (xRatio 0.0..0.5)
-      if (xRatio >= -0.04 && xRatio <= 0.28) {
-        setHoverZone({ side: "left", corner });
-      } else {
-        setHoverZone(null);
+    } else if (isLeftZone) {
+      setHoverSide("left");
+      const sheetIndex = flippedCount - 1;
+      if (!isSheetCover(sheetIndex)) {
+        const cornerIsTop = yRatio < 0.45;
+        const rawPt = {
+          x: pageW - 64,
+          y: cornerIsTop ? 26 : pageH - 26,
+        };
+        const cornerPt = clampCornerToSpine(rawPt, pageW, pageH, cornerIsTop);
+        setCurlState({
+          sheetIndex,
+          direction: "prev",
+          cornerIsTop,
+          cursor: cornerPt,
+          isHover: true,
+        });
+      } else if (curlStateRef.current?.isHover) {
+        setCurlState(null);
       }
-      return;
-    }
-
-    // Open spread: outer edges gently peel
-    if (xRatio >= 0.76 && xRatio <= 1.04) {
-      setHoverZone({ side: "right", corner });
-    } else if (xRatio >= -0.04 && xRatio <= 0.24) {
-      setHoverZone({ side: "left", corner });
     } else {
-      setHoverZone(null);
+      setHoverSide(null);
+      if (curlStateRef.current?.isHover) {
+        setCurlState(null);
+      }
     }
   };
 
@@ -314,11 +693,12 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
     if (isCompact) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     if (isInteractiveTarget(e.target)) return;
+    if (curlAnimRafRef.current !== null) return;
 
     const rect = bookRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const clickRatio = (e.clientX - rect.left) / rect.width;
-    const yRatio = ((e.clientY - rect.top) / rect.height) * 2 - 1; // -1..1
+    const xRatio = (e.clientX - rect.left) / rect.width;
+    const yRatio = (e.clientY - rect.top) / rect.height;
 
     let direction: "next" | "prev";
     let sheetIndex: number;
@@ -329,7 +709,7 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
     } else if (flippedCount === totalSheets) {
       direction = "prev";
       sheetIndex = totalSheets - 1;
-    } else if (clickRatio >= 0.5) {
+    } else if (xRatio >= 0.5) {
       direction = "next";
       sheetIndex = flippedCount;
     } else {
@@ -337,72 +717,139 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
       sheetIndex = flippedCount - 1;
     }
 
-    const sheet = sheets[sheetIndex];
-    const isCover = Boolean(sheet?.isFrontCover || sheet?.isBackCover);
-
-    didDragRef.current = false;
-    targetProgressRef.current = 0;
-    smoothProgressRef.current = 0;
-    setDragProgress(0);
-    setHoverZone(null);
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    setHoverSide(null);
 
-    setDragState({
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startTime: performance.now(),
-      direction,
-      sheetIndex,
-      isCover,
-      grabYRatio: Math.max(-1, Math.min(1, yRatio)),
-    });
-  };
-
-  const handleBookPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragState) {
-      updateHoverZone(e);
+    // Rigid hardcover branch
+    if (isSheetCover(sheetIndex)) {
+      cancelCurlAnimations();
+      setCurlState(null);
+      coverTargetRef.current = 0;
+      coverSmoothRef.current = 0;
+      setCoverDragProgress(0);
+      setCoverDrag({
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startTime: performance.now(),
+        direction,
+        sheetIndex,
+      });
       return;
     }
-    if (e.pointerId !== dragState.pointerId) return;
 
-    const rect = bookRef.current?.getBoundingClientRect();
-    const pageWidth = rect ? rect.width / 2 : 410;
-    const dx = e.clientX - dragState.startX;
+    // Soft interior paper curl drag branch (real damped pointer tracking!)
+    cancelCurlAnimations();
+    const cornerIsTop = yRatio < 0.44;
+    const initialCorner =
+      curlStateRef.current?.isHover &&
+      curlStateRef.current.sheetIndex === sheetIndex &&
+      curlStateRef.current.direction === direction
+        ? curlStateRef.current.cursor
+        : { x: pageW - 2, y: cornerIsTop ? 0 : pageH };
 
-    if (Math.abs(dx) > 5) {
-      didDragRef.current = true;
-    }
+    const target = toVirtualCurlPoint(e.clientX, e.clientY, direction, cornerIsTop);
+    curlDragActiveRef.current = {
+      pointerId: e.pointerId,
+      sheetIndex,
+      direction,
+      cornerIsTop,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      moved: false,
+      target,
+      current: initialCorner,
+    };
 
-    const raw = dragState.direction === "next" ? -dx / pageWidth : dx / pageWidth;
-    targetProgressRef.current = Math.max(0, Math.min(1, raw));
+    const tick = () => {
+      const st = curlDragActiveRef.current;
+      if (!st) return;
+      st.current = {
+        x: st.current.x + (st.target.x - st.current.x) * 0.28,
+        y: st.current.y + (st.target.y - st.current.y) * 0.28,
+      };
+      setCurlState({
+        sheetIndex: st.sheetIndex,
+        direction: st.direction,
+        cornerIsTop: st.cornerIsTop,
+        cursor: st.current,
+        isHover: false,
+      });
+      curlRafRef.current = requestAnimationFrame(tick);
+    };
+    curlRafRef.current = requestAnimationFrame(tick);
   };
 
-  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragState || e.pointerId !== dragState.pointerId) return;
-    e.currentTarget.releasePointerCapture?.(e.pointerId);
+  const finishPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    // 1. Finish rigid cover drag
+    if (coverDrag && e.pointerId === coverDrag.pointerId) {
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+      const elapsed = Math.max(1, performance.now() - coverDrag.startTime);
+      const velocity = coverTargetRef.current / elapsed;
+      const moved = Math.abs(e.clientX - coverDrag.startX) > 6;
+      const committed = moved
+        ? coverTargetRef.current > 0.26 || velocity > 0.001
+        : true;
 
-    const elapsed = Math.max(1, performance.now() - dragState.startTime);
-    const velocity = targetProgressRef.current / elapsed;
-    const threshold = dragState.isCover ? 0.28 : 0.2;
-    const committed = didDragRef.current
-      ? targetProgressRef.current > threshold || velocity > 0.001
-      : true;
+      if (committed) {
+        if (coverDrag.direction === "next" && flippedCount < totalSheets) {
+          onFlippedCountChange(flippedCount + 1);
+        } else if (coverDrag.direction === "prev" && flippedCount > 0) {
+          onFlippedCountChange(flippedCount - 1);
+        }
+      }
+      setCoverDrag(null);
+      coverTargetRef.current = 0;
+      coverSmoothRef.current = 0;
+      setCoverDragProgress(0);
+      return;
+    }
 
-    if (committed) {
-      if (dragState.direction === "next" && flippedCount < totalSheets) {
-        onFlippedCountChange(flippedCount + 1);
-      } else if (dragState.direction === "prev" && flippedCount > 0) {
-        onFlippedCountChange(flippedCount - 1);
+    // 2. Finish soft interior paper curl drag (with smooth arc completion or gentle spring return)
+    const active = curlDragActiveRef.current;
+    if (active && e.pointerId === active.pointerId) {
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+      if (curlRafRef.current !== null) {
+        cancelAnimationFrame(curlRafRef.current);
+        curlRafRef.current = null;
+      }
+      curlDragActiveRef.current = null;
+
+      const progress = Math.max(0, Math.min(1, (pageW - active.current.x) / (2 * pageW)));
+      const elapsed = Math.max(1, performance.now() - active.startTime);
+      const velocity = progress / elapsed;
+      const committed = active.moved ? progress > 0.18 || velocity > 0.00085 : true;
+
+      if (committed) {
+        const nextCount =
+          active.direction === "next"
+            ? Math.min(totalSheets, flippedCount + 1)
+            : Math.max(0, flippedCount - 1);
+        const remainingDur = Math.max(280, Math.round((1 - progress) * 620));
+        animateSoftPaper(
+          active.sheetIndex,
+          active.direction,
+          active.cornerIsTop,
+          active.current,
+          { x: -pageW, y: active.cornerIsTop ? 0 : pageH },
+          nextCount,
+          remainingDur
+        );
+      } else {
+        animateSoftPaper(
+          active.sheetIndex,
+          active.direction,
+          active.cornerIsTop,
+          active.current,
+          { x: pageW - 2, y: active.cornerIsTop ? 0 : pageH },
+          null,
+          340
+        );
       }
     }
-
-    setDragState(null);
-    targetProgressRef.current = 0;
-    smoothProgressRef.current = 0;
-    setDragProgress(0);
   };
 
-  // Smooth horizontal centering between closed front cover, open spread, and closed back cover
+  // Horizontal book centering between closed front cover, open spread, and closed back cover
   const bookCenterShift =
     flippedCount === 0
       ? "-translate-x-[25%]"
@@ -418,11 +865,40 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
     return `Pages ${leftPage}–${rightPage}`;
   })();
 
-  // Dynamic stacked page block thickness on left & right fore-edges
   const leftStackPx = flippedCount > 0 ? Math.min(13, 3 + flippedCount * 2) : 0;
-  const rightStackPx = flippedCount < totalSheets ? Math.min(13, 3 + (totalSheets - flippedCount) * 2) : 0;
+  const rightStackPx =
+    flippedCount < totalSheets ? Math.min(13, 3 + (totalSheets - flippedCount) * 2) : 0;
 
-  // Compact / Mobile Single-Page Reader with swipe + 3D curl turn
+  const tabsLeftOffset =
+    flippedCount === totalSheets
+      ? "calc(50% + 8px)"
+      : flippedCount === 0
+      ? `calc(100% + ${Math.max(12, rightStackPx)}px)`
+      : "calc(100% + 8px)";
+
+  const tabSheets = React.useMemo(
+    () => sheets.filter((sheet) => sheet.tabLabel && typeof sheet.targetSpread === "number"),
+    [sheets]
+  );
+
+  // Mobile single-page reader
+  const flatFaces = React.useMemo(() => {
+    const list: Array<{ key: string; node: React.ReactNode; isCover: boolean }> = [];
+    sheets.forEach((sheet) => {
+      list.push({
+        key: `${sheet.id}-front`,
+        node: sheet.front,
+        isCover: Boolean(sheet.isFrontCover),
+      });
+      list.push({
+        key: `${sheet.id}-back`,
+        node: sheet.back,
+        isCover: Boolean(sheet.isBackCover),
+      });
+    });
+    return list;
+  }, [sheets]);
+
   const touchStartXRef = useRef<number | null>(null);
   const handleMobileTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0]?.clientX ?? null;
@@ -440,17 +916,254 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
     ? Math.round(((mobilePage + 1) / totalFaces) * 100)
     : Math.round((flippedCount / totalSheets) * 100);
 
-  // Dynamic anchor for the right-edge sticky index tabs so they ALWAYS sit cleanly outside the cover AND page stack
-  const tabsLeftOffset =
-    flippedCount === totalSheets
-      ? "calc(50% + 8px)"
-      : flippedCount === 0
-      ? `calc(100% + ${Math.max(12, rightStackPx)}px)`
-      : "calc(100% + 8px)";
+  const getActiveTabSpread = () => (isCompact ? Math.floor(mobilePage / 2) : flippedCount);
 
-  const getActiveTabSpread = () => {
-    if (isCompact) return Math.floor(mobilePage / 2);
-    return flippedCount;
+  /** Compute real geometric peel polygons & rigid flap transform for active interior paper curl */
+  const renderSoftCurlOverlay = () => {
+    if (!curlState || isCompact || flippedCount === 0 || flippedCount === totalSheets) return null;
+    const activeSheet = sheets[curlState.sheetIndex];
+    if (!activeSheet || activeSheet.isFrontCover || activeSheet.isBackCover) return null;
+
+    const W = pageW;
+    const H = pageH;
+    const O: Point = { x: W, y: curlState.cornerIsTop ? 0 : H };
+    const C = clampCornerToSpine(curlState.cursor, W, H, curlState.cornerIsTop);
+    const dx = O.x - C.x;
+    const dy = O.y - C.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1.5) return null;
+
+    const n: Point = { x: dx / dist, y: dy / dist };
+    const M: Point = { x: (O.x + C.x) / 2, y: (O.y + C.y) / 2 };
+    const alpha = Math.atan2(n.y, n.x);
+    const progress = Math.max(0, Math.min(1, (W - C.x) / (2 * W)));
+    const shadeIntensity = Math.sin(progress * Math.PI);
+
+    // Angle in degrees for directional cylindrical highlight perpendicular to the fold line
+    const gradAngleRad = alpha;
+    const gradDeg = (gradAngleRad * 180) / Math.PI + 90;
+
+    if (curlState.direction === "next") {
+      // Peeling RIGHT page over to the LEFT
+      const underSheet = sheets[curlState.sheetIndex + 1];
+      const frontClip = clipRectByHalfPlane(W, H, M, n, "le");
+
+      // Back face visible polygon in back-page local coords
+      const nB: Point = { x: -n.x, y: n.y };
+      const MB: Point = { x: W - M.x, y: M.y };
+      const backClip = clipRectByHalfPlane(W, H, MB, nB, "ge");
+
+      // Pure rigid transform positioning back-page seamlessly glued along the fold line
+      const d0 = (W - M.x) * n.x + (0 - M.y) * n.y;
+      const tx = W - 2 * d0 * n.x;
+      const ty = 0 - 2 * d0 * n.y;
+
+      // Cast shadow on the revealed underlying right page along fold line
+      const shadowClip = clipRectByHalfPlane(W, H, M, n, "ge");
+
+      return (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[10px] bottom-[10px] left-1/2 overflow-visible"
+          style={{ width: `${W}px`, height: `${H}px`, zIndex: totalSheets + 46, transform: "translateZ(6px)" }}
+        >
+          {/* Underlying revealed right page with soft shadow falling from curled paper */}
+          {underSheet && (
+            <div
+              className="absolute inset-0 overflow-hidden rounded-r-[5px] rounded-l-[1px] book-paper-surface text-[#1C1917]"
+              style={{ clipPath: toPolygonCss(shadowClip) }}
+            >
+              {underSheet.front}
+              <div
+                className="absolute inset-y-0 left-0 w-10"
+                style={{
+                  background:
+                    "linear-gradient(to right, rgba(35,24,14,0.24), rgba(35,24,14,0.07) 45%, transparent)",
+                }}
+              />
+              {/* Curved soft drop shadow cast onto underlying page */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `linear-gradient(${gradDeg}deg, rgba(24,16,8,0.42) 0%, rgba(24,16,8,0.12) 45%, transparent 78%)`,
+                  opacity: Math.max(0.22, Math.min(0.85, 0.25 + shadeIntensity * 0.65)),
+                }}
+              />
+            </div>
+          )}
+
+          {/* Remaining flat spine-side half of the turning right page */}
+          <div
+            className="absolute inset-0 overflow-hidden rounded-r-[5px] rounded-l-[1px] book-paper-surface text-[#1C1917]"
+            style={{ clipPath: toPolygonCss(frontClip) }}
+          >
+            {activeSheet.front}
+            <div
+              className="absolute inset-y-0 left-0 w-10"
+              style={{
+                background:
+                  "linear-gradient(to right, rgba(35,24,14,0.24), rgba(35,24,14,0.07) 45%, transparent)",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(${gradDeg}deg, transparent 58%, rgba(28,18,10,0.22) 100%)`,
+                opacity: 0.2 + shadeIntensity * 0.6,
+              }}
+            />
+          </div>
+
+          {/* Real curling backside flap with floating soft paper drop shadow */}
+          <div
+            className="absolute inset-0 overflow-visible"
+            style={{
+              filter: `drop-shadow(${-4 - shadeIntensity * 12}px ${4 + shadeIntensity * 8}px ${10 + shadeIntensity * 14}px rgba(15,10,6,${0.24 + shadeIntensity * 0.24}))`,
+            }}
+          >
+            <div
+              className="absolute top-0 left-0 overflow-hidden rounded-l-[5px] rounded-r-[1px] book-paper-surface text-[#1C1917]"
+              style={{
+                width: `${W}px`,
+                height: `${H}px`,
+                transformOrigin: "0 0",
+                transform: `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) rotate(${(2 * alpha).toFixed(4)}rad)`,
+                clipPath: toPolygonCss(backClip),
+              }}
+            >
+              {activeSheet.back}
+              {/* Spine gutter shadow */}
+              <div
+                className="absolute inset-y-0 right-0 w-10"
+                style={{
+                  background:
+                    "linear-gradient(to left, rgba(35,24,14,0.24), rgba(35,24,14,0.07) 45%, transparent)",
+                }}
+              />
+              {/* Cylindrical paper highlight sheen curving across the turned backside */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `linear-gradient(${gradDeg + 180}deg, rgba(28,18,10,0.16) 0%, rgba(255,253,248,0.48) 18%, rgba(255,250,242,0.06) 46%, rgba(28,18,10,0.12) 100%)`,
+                  opacity: Math.max(0.32, 0.35 + shadeIntensity * 0.65),
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // direction === "prev" — peeling LEFT page softly back over to the RIGHT
+    const underLeftSheet = sheets[curlState.sheetIndex - 1];
+    const nL: Point = { x: -n.x, y: n.y };
+    const ML: Point = { x: W - M.x, y: M.y };
+
+    const backRemainingClip = clipRectByHalfPlane(W, H, ML, nL, "le");
+    const underShadowClip = clipRectByHalfPlane(W, H, ML, nL, "ge");
+
+    // Front face visible polygon in front-page local coords
+    const frontClip = clipRectByHalfPlane(W, H, M, n, "ge");
+
+    // Rigid transform placing peeled front page seamlessly onto right side
+    const d0 = (0 - M.x) * n.x + (0 - M.y) * n.y;
+    const tx = W - (0 - 2 * d0 * n.x);
+    const ty = 0 - 2 * d0 * n.y;
+
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[10px] bottom-[10px] overflow-visible"
+        style={{
+          left: `${BOARD_INSET_X}px`,
+          width: `${W}px`,
+          height: `${H}px`,
+          zIndex: totalSheets + 46,
+          transform: "translateZ(6px)",
+        }}
+      >
+        {/* Underlying revealed left page */}
+        {underLeftSheet && (
+          <div
+            className="absolute inset-0 overflow-hidden rounded-l-[5px] rounded-r-[1px] book-paper-surface text-[#1C1917]"
+            style={{ clipPath: toPolygonCss(underShadowClip) }}
+          >
+            {underLeftSheet.back}
+            <div
+              className="absolute inset-y-0 right-0 w-10"
+              style={{
+                background:
+                  "linear-gradient(to left, rgba(35,24,14,0.24), rgba(35,24,14,0.07) 45%, transparent)",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(${-gradDeg}deg, rgba(24,16,8,0.42) 0%, rgba(24,16,8,0.12) 45%, transparent 78%)`,
+                opacity: Math.max(0.22, Math.min(0.85, 0.25 + shadeIntensity * 0.65)),
+              }}
+            />
+          </div>
+        )}
+
+        {/* Remaining flat spine-side half of turning left page */}
+        <div
+          className="absolute inset-0 overflow-hidden rounded-l-[5px] rounded-r-[1px] book-paper-surface text-[#1C1917]"
+          style={{ clipPath: toPolygonCss(backRemainingClip) }}
+        >
+          {activeSheet.back}
+          <div
+            className="absolute inset-y-0 right-0 w-10"
+            style={{
+              background:
+                "linear-gradient(to left, rgba(35,24,14,0.24), rgba(35,24,14,0.07) 45%, transparent)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(${-gradDeg}deg, transparent 58%, rgba(28,18,10,0.22) 100%)`,
+              opacity: 0.2 + shadeIntensity * 0.6,
+            }}
+          />
+        </div>
+
+        {/* Real curling front flap peeling smoothly back toward the right page */}
+        <div
+          className="absolute inset-0 overflow-visible"
+          style={{
+            filter: `drop-shadow(${4 + shadeIntensity * 12}px ${4 + shadeIntensity * 8}px ${10 + shadeIntensity * 14}px rgba(15,10,6,${0.24 + shadeIntensity * 0.24}))`,
+          }}
+        >
+          <div
+            className="absolute top-0 left-0 overflow-hidden rounded-r-[5px] rounded-l-[1px] book-paper-surface text-[#1C1917]"
+            style={{
+              width: `${W}px`,
+              height: `${H}px`,
+              transformOrigin: "0 0",
+              transform: `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) rotate(${(-2 * alpha).toFixed(4)}rad)`,
+              clipPath: toPolygonCss(frontClip),
+            }}
+          >
+            {activeSheet.front}
+            <div
+              className="absolute inset-y-0 left-0 w-10"
+              style={{
+                background:
+                  "linear-gradient(to right, rgba(35,24,14,0.24), rgba(35,24,14,0.07) 45%, transparent)",
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(${gradDeg}deg, rgba(28,18,10,0.16) 0%, rgba(255,253,248,0.48) 18%, rgba(255,250,242,0.06) 46%, rgba(28,18,10,0.12) 100%)`,
+                opacity: Math.max(0.32, 0.35 + shadeIntensity * 0.65),
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -530,23 +1243,33 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
               ref={bookRef}
               onPointerDown={handleBookPointerDown}
               onPointerMove={handleBookPointerMove}
-              onPointerUp={finishDrag}
-              onPointerCancel={finishDrag}
+              onPointerUp={finishPointer}
+              onPointerCancel={finishPointer}
               onPointerLeave={() => {
-                if (!dragState) setHoverZone(null);
+                if (!curlDragActiveRef.current) {
+                  setHoverSide(null);
+                  if (curlStateRef.current?.isHover) setCurlState(null);
+                }
               }}
               className={`relative w-full aspect-[1.46/1] max-h-[600px] mx-auto book-preserve-3d transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-visible ${bookCenterShift} ${
-                dragState ? "cursor-grabbing" : hoverZone ? "cursor-grab" : "cursor-default"
+                coverDrag || (curlState && !curlState.isHover)
+                  ? "cursor-grabbing"
+                  : hoverSide
+                  ? "cursor-grab"
+                  : "cursor-default"
               }`}
               style={{ touchAction: "pan-y" }}
             >
-              {/* Left stacked page-thickness edge (visible whenever at least 1 sheet is flipped) */}
+              {/* Left stacked page-thickness edge */}
               {flippedCount > 0 && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute top-[10px] bottom-[10px] rounded-l-[3px] book-stack-left transition-all duration-500"
                   style={{
-                    left: flippedCount === totalSheets ? `-${leftStackPx - 2}px` : `${12 - leftStackPx}px`,
+                    left:
+                      flippedCount === totalSheets
+                        ? `-${leftStackPx - 2}px`
+                        : `${BOARD_INSET_X - leftStackPx}px`,
                     width: `${leftStackPx}px`,
                     zIndex: flippedCount === totalSheets ? totalSheets + 2 : 0,
                     transform: "translateZ(-1.5px)",
@@ -554,7 +1277,7 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                 />
               )}
 
-              {/* Left bottom page-thickness lip while book is open */}
+              {/* Left bottom page-thickness lip */}
               {flippedCount > 0 && flippedCount < totalSheets && (
                 <div
                   aria-hidden="true"
@@ -570,13 +1293,16 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                 />
               )}
 
-              {/* Right stacked page-thickness edge (clearly visible on Front Cover & every open spread) */}
+              {/* Right stacked page-thickness edge */}
               {flippedCount < totalSheets && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute top-[10px] bottom-[10px] rounded-r-[3px] book-stack-right transition-all duration-500"
                   style={{
-                    right: flippedCount === 0 ? `-${Math.max(6, rightStackPx - 3)}px` : `${12 - rightStackPx}px`,
+                    right:
+                      flippedCount === 0
+                        ? `-${Math.max(6, rightStackPx - 3)}px`
+                        : `${BOARD_INSET_X - rightStackPx}px`,
                     width: `${flippedCount === 0 ? Math.max(9, rightStackPx - 1) : rightStackPx}px`,
                     zIndex: flippedCount === 0 ? totalSheets + 2 : 0,
                     transform: "translateZ(-1.5px)",
@@ -584,7 +1310,7 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                 />
               )}
 
-              {/* Right bottom page-thickness lip while book is open */}
+              {/* Right bottom page-thickness lip */}
               {flippedCount < totalSheets && (
                 <div
                   aria-hidden="true"
@@ -600,33 +1326,42 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                 />
               )}
 
-              {/* Floating subtle edge navigation cue on hover */}
-              {!dragState && hoverZone?.side === "right" && flippedCount < totalSheets && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-4 flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C1512]/90 border border-[#E8793A]/50 text-[#FAF5EC] text-[10px] font-medium shadow-lg book-cue-right"
-                  style={{ zIndex: totalSheets + 60, transform: "translateY(-50%) translateZ(26px)" }}
-                >
-                  <span>Flip</span>
-                  <ChevronRight className="w-3 h-3 text-[#FFA873]" />
-                </div>
-              )}
+              {/* Floating subtle edge cue on hover */}
+              {!coverDrag &&
+                !(curlState && !curlState.isHover) &&
+                hoverSide === "right" &&
+                flippedCount < totalSheets && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 right-4 flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C1512]/90 border border-[#E8793A]/50 text-[#FAF5EC] text-[10px] font-medium shadow-lg book-cue-right"
+                    style={{
+                      zIndex: totalSheets + 60,
+                      transform: "translateY(-50%) translateZ(26px)",
+                    }}
+                  >
+                    <span>{isSheetCover(flippedCount) ? "Open" : "Peel"}</span>
+                    <ChevronRight className="w-3 h-3 text-[#FFA873]" />
+                  </div>
+                )}
 
-              {!dragState && hoverZone?.side === "left" && flippedCount > 0 && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-4 flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C1512]/90 border border-[#E8793A]/50 text-[#FAF5EC] text-[10px] font-medium shadow-lg book-cue-left"
-                  style={{
-                    zIndex: totalSheets + 60,
-                    transform: "translateY(-50%) translateZ(26px)",
-                  }}
-                >
-                  <ChevronLeft className="w-3 h-3 text-[#FFA873]" />
-                  <span>Back</span>
-                </div>
-              )}
+              {!coverDrag &&
+                !(curlState && !curlState.isHover) &&
+                hoverSide === "left" &&
+                flippedCount > 0 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-4 flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1C1512]/90 border border-[#E8793A]/50 text-[#FAF5EC] text-[10px] font-medium shadow-lg book-cue-left"
+                    style={{
+                      zIndex: totalSheets + 60,
+                      transform: "translateY(-50%) translateZ(26px)",
+                    }}
+                  >
+                    <ChevronLeft className="w-3 h-3 text-[#FFA873]" />
+                    <span>{isSheetCover(flippedCount - 1) ? "Close" : "Back"}</span>
+                  </div>
+                )}
 
-              {/* Right-edge sticky index tabs — ALWAYS positioned cleanly outside the right cover edge */}
+              {/* Right-edge sticky index tabs — ALWAYS cleanly outside the cover AND page stack */}
               {showSideTabs && (
                 <div
                   className="flex flex-col gap-2 absolute top-[8%] transition-[left] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -645,7 +1380,7 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onFlippedCountChange(sheet.targetSpread!);
+                          jumpToSpread(sheet.targetSpread!);
                         }}
                         className={`flex items-center justify-start pl-3.5 pr-4 py-1.5 rounded-r-md text-[11px] font-semibold tracking-wide transition-all duration-200 cursor-pointer whitespace-nowrap book-tab-shadow ${
                           isActive
@@ -668,98 +1403,52 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                 </div>
               )}
 
-              {/* Physical Stacked 3D Sheets (Rigid Hardcovers + Soft Flexible Inner Paper) */}
+              {/* Resting Stacked Sheets (Rigid Hardcover Boards use 3D rotateY; Interior sheets stay crisp until curled) */}
               {sheets.map((sheet, i) => {
                 const isCoverSheet = Boolean(sheet.isFrontCover || sheet.isBackCover);
-                const isDraggingThis = dragState?.sheetIndex === i;
-                const isElevated = Boolean(elevatedSheets[i]);
+                const isDraggingCover = coverDrag?.sheetIndex === i;
+                const isElevatedCover = isCoverSheet && Boolean(elevatedCovers[i]);
                 const isFlipped = i < flippedCount;
-                const isTopRight = i === flippedCount && flippedCount < totalSheets;
-                const isTopLeft = i === flippedCount - 1 && flippedCount > 0;
+                const isCurledNow = curlState?.sheetIndex === i;
 
-                // Subtle hover corner-peel angle on the active outer sheet
-                let peelDeg = 0;
-                if (!dragState && !reducedMotion && hoverZone) {
-                  if (hoverZone.side === "right" && isTopRight) {
-                    peelDeg = sheet.isFrontCover ? -4.5 : -9;
-                  } else if (hoverZone.side === "left" && isTopLeft) {
-                    peelDeg = sheet.isBackCover ? 4.5 : 9;
+                let rotationDeg = isFlipped ? -180 : 0;
+                if (isDraggingCover && coverDrag) {
+                  rotationDeg =
+                    coverDrag.direction === "next"
+                      ? -coverDragProgress * 180
+                      : -180 + coverDragProgress * 180;
+                } else if (!coverDrag && !reducedMotion && isCoverSheet && hoverSide) {
+                  if (hoverSide === "right" && sheet.isFrontCover && flippedCount === 0) {
+                    rotationDeg = -5;
+                  } else if (
+                    hoverSide === "left" &&
+                    sheet.isBackCover &&
+                    flippedCount === totalSheets
+                  ) {
+                    rotationDeg = -175;
                   }
                 }
 
-                // Exact rotation angle
-                let rotationDeg = isFlipped ? -180 : 0;
-                if (isDraggingThis && dragState) {
-                  rotationDeg =
-                    dragState.direction === "next"
-                      ? -dragProgress * 180
-                      : -180 + dragProgress * 180;
-                } else if (peelDeg !== 0) {
-                  rotationDeg += peelDeg;
-                }
-
-                // Turn curve intensity (0 resting, 1 at 90° mid-air)
                 const rad = (Math.abs(rotationDeg) * Math.PI) / 180;
                 const turnIntensity = Math.sin(rad);
+                const restZ = isFlipped ? i * 0.45 : (totalSheets - i) * 0.45;
+                const sheetZ = isDraggingCover || isElevatedCover ? totalSheets * 0.6 + 10 : restZ;
 
-                // Soft paper flex/curl ONLY for interior pages — covers remain completely rigid
-                const isSoftInner = !sheet.isFrontCover && !sheet.isBackCover;
-                let dynamicSkewY = 0;
-                let dynamicLiftZ = 0;
-                let dynamicScaleX = 1;
-
-                if (isDraggingThis && dragState && !dragState.isCover) {
-                  // Bend gently toward the edge/corner being grabbed
-                  const cornerSign = dragState.grabYRatio >= 0 ? -1 : 1;
-                  dynamicSkewY = turnIntensity * 3.2 * cornerSign;
-                  dynamicLiftZ = turnIntensity * 20;
-                  dynamicScaleX = 1 - turnIntensity * 0.025;
-                } else if (isDraggingThis && dragState && dragState.isCover) {
-                  // Hardcover stays completely stiff — slight height lift off spine only
-                  dynamicLiftZ = turnIntensity * 8;
-                } else if (isElevated && isSoftInner) {
-                  dynamicLiftZ = 10;
-                } else if (peelDeg !== 0 && isSoftInner) {
-                  const cornerSign = hoverZone?.corner === "bottom" ? -1 : hoverZone?.corner === "top" ? 1 : 0;
-                  dynamicSkewY = cornerSign * 1.1;
-                  dynamicLiftZ = 5;
-                }
-
-                // Subtle resting Z-stacking depth so pages layer realistically without clipping
-                const restZ = isFlipped
-                  ? i * 0.45
-                  : (totalSheets - i) * 0.45;
-                const sheetZ = dynamicLiftZ > 0 ? totalSheets * 0.6 + dynamicLiftZ : restZ;
-
-                // Strict z-index layering so flipping sheets NEVER clip behind covers or disappear
-                const zIndex = isDraggingThis
+                const zIndex = isDraggingCover
                   ? totalSheets + 45
-                  : isElevated
+                  : isElevatedCover
                   ? totalSheets + 30 + (isFlipped ? i : totalSheets - i)
                   : isFlipped
                   ? i + 1
                   : totalSheets - i;
 
-                // Hardcover flips feel firm & weighty; interior paper feels soft & graceful
-                const transitionClass = isDraggingThis
+                const transitionClass = isDraggingCover
                   ? "transition-none"
-                  : reducedMotion
-                  ? "transition-opacity duration-200"
                   : isCoverSheet
-                  ? "transition-transform duration-[950ms] ease-[cubic-bezier(0.28,0.88,0.32,1)]"
-                  : "transition-transform duration-[820ms] ease-[cubic-bezier(0.22,1,0.36,1)]";
-
-                // Corner peel fold indicator for active soft inner edge
-                const showRightCornerPeel =
-                  !dragState &&
-                  isTopRight &&
-                  hoverZone?.side === "right" &&
-                  !sheet.isFrontCover;
-                const showLeftCornerPeel =
-                  !dragState &&
-                  isTopLeft &&
-                  hoverZone?.side === "left" &&
-                  !sheet.isBackCover;
+                  ? reducedMotion
+                    ? "transition-opacity duration-200"
+                    : "transition-transform duration-[920ms] ease-[cubic-bezier(0.28,0.88,0.32,1)]"
+                  : "transition-none";
 
                 return (
                   <div
@@ -767,25 +1456,25 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                     className={`absolute top-0 bottom-0 left-1/2 w-1/2 book-preserve-3d ${transitionClass}`}
                     style={{
                       transformOrigin: "left center",
-                      transform: `translateZ(${sheetZ}px) rotateY(${rotationDeg}deg) skewY(${dynamicSkewY}deg) scaleX(${dynamicScaleX})`,
+                      transform: `translateZ(${sheetZ}px) rotateY(${rotationDeg}deg)`,
                       zIndex,
+                      visibility: isCurledNow ? "hidden" : "visible",
                     }}
                   >
-                    {/* FRONT FACE (right page when unflipped) */}
+                    {/* FRONT FACE */}
                     <div
                       className={`absolute inset-0 book-backface-hidden ${
                         sheet.isFrontCover
                           ? "rounded-r-[11px] rounded-l-[3px] overflow-hidden book-hardcover-front"
                           : sheet.isBackCover
                           ? "rounded-r-[11px] rounded-l-[3px] book-board-frame-right"
-                          : "pointer-events-auto"
+                          : ""
                       }`}
                       style={{ transform: "translateZ(0.6px)" }}
                     >
                       {sheet.isFrontCover ? (
                         <>
                           {sheet.front}
-                          {/* Pressed hardcover hinge groove near spine */}
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-y-0 left-[18px] w-[4px]"
@@ -794,17 +1483,23 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                                 "linear-gradient(to right, rgba(0,0,0,0.55), rgba(255,235,205,0.08), rgba(0,0,0,0.28))",
                             }}
                           />
-                          {/* Embossed subtle double border */}
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-3 rounded-r-[7px] rounded-l-[2px] border border-[#E6C79C]/15"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 transition-opacity duration-150"
+                            style={{
+                              opacity: isDraggingCover ? turnIntensity * 0.55 : 0,
+                              background:
+                                "linear-gradient(to left, rgba(255,245,230,0.18) 0%, rgba(0,0,0,0.38) 100%)",
+                            }}
                           />
                         </>
                       ) : (
                         <div className="absolute top-[10px] bottom-[10px] left-0 right-[12px] overflow-hidden rounded-r-[5px] rounded-l-[1px] book-paper-surface text-[#1C1917] shadow-[inset_0_0_0_1px_rgba(120,96,70,0.14),2px_6px_18px_-8px_rgba(0,0,0,0.45)]">
                           {sheet.front}
-
-                          {/* Spine gutter shadow on inner left edge */}
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-y-0 left-0 w-10"
@@ -813,76 +1508,35 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                                 "linear-gradient(to right, rgba(35,24,14,0.24), rgba(35,24,14,0.07) 45%, transparent)",
                             }}
                           />
-
-                          {/* Dynamic soft paper lighting crest during turn */}
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 transition-opacity duration-150"
-                            style={{
-                              opacity: isDraggingThis || isElevated ? Math.max(0.05, turnIntensity * 0.78) : 0,
-                              background:
-                                "linear-gradient(to left, rgba(255,252,244,0.38) 0%, rgba(255,248,236,0.08) 38%, rgba(28,18,10,0.28) 78%, rgba(0,0,0,0.42) 100%)",
-                            }}
-                          />
-
-                          {/* Interactive corner peel preview (bottom-right default or hovered corner) */}
-                          {isTopRight && flippedCount < totalSheets && (
+                          {/* Resting subtle bottom-right page curl hint for top soft right page */}
+                          {!sheet.isBackCover && i === flippedCount && !curlState && (
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute right-0 transition-all duration-300 ease-out"
+                              className="pointer-events-none absolute bottom-0 right-0 w-7 h-7"
                               style={{
-                                top: showRightCornerPeel && hoverZone?.corner === "top" ? 0 : undefined,
-                                bottom: showRightCornerPeel && hoverZone?.corner === "top" ? undefined : 0,
-                                width: showRightCornerPeel ? "58px" : "24px",
-                                height: showRightCornerPeel ? "58px" : "24px",
                                 background:
-                                  showRightCornerPeel && hoverZone?.corner === "top"
-                                    ? "linear-gradient(225deg, #d8cab3 0%, #f5ede0 42%, #ffffff 48%, rgba(25,18,12,0.18) 51%, transparent 62%)"
-                                    : "linear-gradient(315deg, #d8cab3 0%, #f5ede0 42%, #ffffff 48%, rgba(25,18,12,0.18) 51%, transparent 62%)",
-                                boxShadow: showRightCornerPeel
-                                  ? hoverZone?.corner === "top"
-                                    ? "-6px 6px 14px rgba(0,0,0,0.16)"
-                                    : "-6px -6px 14px rgba(0,0,0,0.16)"
-                                  : "none",
-                                borderBottomLeftRadius:
-                                  showRightCornerPeel && hoverZone?.corner === "top" ? "10px" : undefined,
-                                borderTopLeftRadius:
-                                  showRightCornerPeel && hoverZone?.corner === "top" ? undefined : "10px",
+                                  "linear-gradient(315deg, #d7c9b0 0%, #f5ede0 42%, #ffffff 48%, rgba(25,18,12,0.18) 51%, transparent 62%)",
                               }}
                             />
                           )}
                         </div>
                       )}
-
-                      {/* Hardcover drag shading */}
-                      {sheet.isFrontCover && (
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 transition-opacity duration-150"
-                          style={{
-                            opacity: isDraggingThis ? turnIntensity * 0.55 : 0,
-                            background:
-                              "linear-gradient(to left, rgba(255,245,230,0.18) 0%, rgba(0,0,0,0.38) 100%)",
-                          }}
-                        />
-                      )}
                     </div>
 
-                    {/* BACK FACE (left page when flipped) */}
+                    {/* BACK FACE */}
                     <div
                       className={`absolute inset-0 book-backface-hidden ${
                         sheet.isBackCover
                           ? "rounded-l-[11px] rounded-r-[3px] overflow-hidden book-hardcover-back"
                           : sheet.isFrontCover
                           ? "rounded-l-[11px] rounded-r-[3px] book-board-frame-left"
-                          : "pointer-events-auto"
+                          : ""
                       }`}
                       style={{ transform: "rotateY(180deg) translateZ(0.6px)" }}
                     >
                       {sheet.isBackCover ? (
                         <>
                           {sheet.back}
-                          {/* Pressed hardcover hinge groove near spine */}
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-y-0 right-[18px] w-[4px]"
@@ -891,17 +1545,23 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                                 "linear-gradient(to left, rgba(0,0,0,0.55), rgba(255,235,205,0.08), rgba(0,0,0,0.28))",
                             }}
                           />
-                          {/* Embossed subtle double border */}
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-3 rounded-l-[7px] rounded-r-[2px] border border-[#E6C79C]/15"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 transition-opacity duration-150"
+                            style={{
+                              opacity: isDraggingCover ? turnIntensity * 0.55 : 0,
+                              background:
+                                "linear-gradient(to right, rgba(255,245,230,0.18) 0%, rgba(0,0,0,0.38) 100%)",
+                            }}
                           />
                         </>
                       ) : (
                         <div className="absolute top-[10px] bottom-[10px] right-0 left-[12px] overflow-hidden rounded-l-[5px] rounded-r-[1px] book-paper-surface text-[#1C1917] shadow-[inset_0_0_0_1px_rgba(120,96,70,0.14),-2px_6px_18px_-8px_rgba(0,0,0,0.45)]">
                           {sheet.back}
-
-                          {/* Spine gutter shadow on inner right edge */}
                           <div
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-y-0 right-0 w-10"
@@ -910,63 +1570,26 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
                                 "linear-gradient(to left, rgba(35,24,14,0.24), rgba(35,24,14,0.07) 45%, transparent)",
                             }}
                           />
-
-                          {/* Dynamic soft paper lighting crest during turn */}
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 transition-opacity duration-150"
-                            style={{
-                              opacity: isDraggingThis || isElevated ? Math.max(0.05, turnIntensity * 0.78) : 0,
-                              background:
-                                "linear-gradient(to right, rgba(255,252,244,0.38) 0%, rgba(255,248,236,0.08) 38%, rgba(28,18,10,0.28) 78%, rgba(0,0,0,0.42) 100%)",
-                            }}
-                          />
-
-                          {/* Interactive corner peel preview on left page */}
-                          {isTopLeft && flippedCount > 0 && (
+                          {/* Resting subtle bottom-left page curl hint for top soft left page */}
+                          {!sheet.isFrontCover && i === flippedCount - 1 && !curlState && (
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute left-0 transition-all duration-300 ease-out"
+                              className="pointer-events-none absolute bottom-0 left-0 w-7 h-7"
                               style={{
-                                top: showLeftCornerPeel && hoverZone?.corner === "top" ? 0 : undefined,
-                                bottom: showLeftCornerPeel && hoverZone?.corner === "top" ? undefined : 0,
-                                width: showLeftCornerPeel ? "58px" : "24px",
-                                height: showLeftCornerPeel ? "58px" : "24px",
                                 background:
-                                  showLeftCornerPeel && hoverZone?.corner === "top"
-                                    ? "linear-gradient(135deg, #d8cab3 0%, #f5ede0 42%, #ffffff 48%, rgba(25,18,12,0.18) 51%, transparent 62%)"
-                                    : "linear-gradient(45deg, #d8cab3 0%, #f5ede0 42%, #ffffff 48%, rgba(25,18,12,0.18) 51%, transparent 62%)",
-                                boxShadow: showLeftCornerPeel
-                                  ? hoverZone?.corner === "top"
-                                    ? "6px 6px 14px rgba(0,0,0,0.16)"
-                                    : "6px -6px 14px rgba(0,0,0,0.16)"
-                                  : "none",
-                                borderBottomRightRadius:
-                                  showLeftCornerPeel && hoverZone?.corner === "top" ? "10px" : undefined,
-                                borderTopRightRadius:
-                                  showLeftCornerPeel && hoverZone?.corner === "top" ? undefined : "10px",
+                                  "linear-gradient(45deg, #d7c9b0 0%, #f5ede0 42%, #ffffff 48%, rgba(25,18,12,0.18) 51%, transparent 62%)",
                               }}
                             />
                           )}
                         </div>
                       )}
-
-                      {/* Hardcover drag shading */}
-                      {sheet.isBackCover && (
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 transition-opacity duration-150"
-                          style={{
-                            opacity: isDraggingThis ? turnIntensity * 0.55 : 0,
-                            background:
-                              "linear-gradient(to right, rgba(255,245,230,0.18) 0%, rgba(0,0,0,0.38) 100%)",
-                          }}
-                        />
-                      )}
                     </div>
                   </div>
                 );
               })}
+
+              {/* REAL Soft Diagonal Corner-Peel & Curved Paper Fold Overlay (Interior pages only) */}
+              {renderSoftCurlOverlay()}
 
               {/* Center binding crease line visible while book is open */}
               {flippedCount > 0 && flippedCount < totalSheets && (
@@ -986,7 +1609,7 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
         </div>
       )}
 
-      {/* Horizontal Index Tab Bar on Compact / Tablet viewports where side tabs hide */}
+      {/* Horizontal Index Tab Bar on Compact / Tablet viewports */}
       {(isCompact || !showSideTabs) && (
         <div
           className="flex flex-wrap items-center justify-center gap-1.5 max-w-[760px] px-2"
@@ -998,24 +1621,13 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
               <button
                 key={sheet.id}
                 type="button"
-                onClick={() => {
-                  const target = sheet.targetSpread!;
-                  if (isCompact) {
-                    onMobilePageChange(target === 0 ? 0 : Math.min(totalFaces - 1, target * 2 - 1));
-                  } else {
-                    onFlippedCountChange(target);
-                  }
-                }}
+                onClick={() => jumpToSpread(sheet.targetSpread!)}
                 className={`px-3 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap border ${
                   isActive
                     ? "bg-[#F5EEE3] text-[#1C1917] border-[#F5EEE3]"
                     : "text-[#F3EDE7] border-white/10 opacity-85 hover:opacity-100"
                 }`}
-                style={
-                  isActive
-                    ? undefined
-                    : { backgroundColor: sheet.tabColor || "#362C29" }
-                }
+                style={isActive ? undefined : { backgroundColor: sheet.tabColor || "#362C29" }}
               >
                 {sheet.tabLabel}
               </button>
@@ -1026,7 +1638,6 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
 
       {/* Navigation & Progress Controls */}
       <div className="w-full max-w-[760px] flex flex-col gap-3">
-        {/* Hairline reading progress track */}
         <div className="w-full h-[2px] bg-white/10 rounded-full overflow-hidden">
           <div
             className="h-full bg-[#E8793A] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -1065,7 +1676,7 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
             <span aria-hidden="true" className="text-white/25">
               ·
             </span>
-            <span>Drag corner or arrow keys</span>
+            <span>Peel corner or arrow keys</span>
           </div>
 
           <div className="flex items-center gap-2">

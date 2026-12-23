@@ -117,3 +117,7 @@
   2. Smooth mouse drag with damped hand-held physics, hover corner-peel lift preview, floating edge cue, click-to-flip, and keyboard arrows.
   3. Clearly visible layered left/right stacked paper thickness edges and proper `z-index` / `overflow: visible` / `backface-visibility: hidden` layering.
   4. Right-edge sticky index tabs positioned cleanly outside the book cover and stacked page edge on all states (Front Cover, open spreads, Back Cover), with responsive compact tab bar on smaller viewports.
+
+## Prompt 26 — Real Soft Paper Curl Physics for Interior Pages (Hardcover vs. Soft Paper)
+- Reported interior pages still felt too rigid/hard like the Front and Back Covers.
+- Shared an external Flipsnack HTML iframe embed snippet as reference for soft flipbook feel; implemented a 100% self-contained offline soft paper curl engine (without external iframe hotlinks) inside `Flipbook3D.tsx`.
