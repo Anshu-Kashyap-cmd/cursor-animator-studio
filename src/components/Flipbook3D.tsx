@@ -507,6 +507,7 @@ export const Flipbook3D: React.FC<Flipbook3DProps> = ({
   // Keyboard navigation
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
+      if (document.body.dataset.clipLightboxOpen === "true") return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
       if (e.key === "ArrowRight") {

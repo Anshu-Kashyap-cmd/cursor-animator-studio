@@ -121,3 +121,6 @@
 ## Prompt 26 — Real Soft Paper Curl Physics for Interior Pages (Hardcover vs. Soft Paper)
 - Reported interior pages still felt too rigid/hard like the Front and Back Covers.
 - Shared an external Flipsnack HTML iframe embed snippet as reference for soft flipbook feel; implemented a 100% self-contained offline soft paper curl engine (without external iframe hotlinks) inside `Flipbook3D.tsx`.
+
+## Prompt 27 — Clickable Feature Walkthrough GIFs & Fullscreen Viewer in Flipbook Pages
+- Requested adding separate animated mini-GIF demonstrations inside the flipbook's interior pages showing how Cursor Animator Studio practically runs across small features, playable on click and expandable to fullscreen.

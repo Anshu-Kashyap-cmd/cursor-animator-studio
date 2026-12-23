@@ -192,3 +192,11 @@
     - Live diagonal corner-peel preview on hover, silky rAF damped pointer drag, graceful curved arc completion on click/arrow keys, cylindrical specular highlight crest, floating flap drop-shadow, and cast shadow onto the revealed underlying page.
     - No external Flipsnack iframe widgets embedded (100% offline-ready for Web + Windows `.EXE`).
   - `PROMPT.md`, `AILOG.md` — Logged Prompt 26 and Entry 21.
+
+## [2026-12-23] — Entry 22: Looping Feature Walkthrough GIFs & Fullscreen Cinema Lightbox
+- **Files Created:**
+  - `src/components/BookFeatureClips.tsx` — 8 lightweight, 100% offline HiDPI Canvas looping feature-demo animations (`cur-import`, `video-extract`, `ultra-fx`, `hotspot-test`, `inf-export`, `win-setup`, `loopback-auth`, `cloud-sync`) rendered as clickable `BookClipCard` thumbnails inside the flipbook pages, plus a portal-based `BookClipLightbox` fullscreen cinema viewer (`Play/Pause`, `Replay`, timeline scrubber, `0.5×/1×/1.5×` speed, Prev/Next clip browsing, `Esc`/`Space`/Arrow keys, step captions, `prefers-reduced-motion` support).
+- **Files Updated:**
+  - `src/pages/Guidebook.tsx` — Embedded all 8 clickable GIF demo cards across interior Pages 03–10 (`data-no-flip="true"`) and mounted `BookClipLightbox`.
+  - `src/components/Flipbook3D.tsx` — Guarded keyboard shortcuts when `document.body.dataset.clipLightboxOpen === "true"` so arrow keys browse demos without flipping book pages underneath.
+  - `PROMPT.md`, `AILOG.md` — Logged Prompt 27 and Entry 22.

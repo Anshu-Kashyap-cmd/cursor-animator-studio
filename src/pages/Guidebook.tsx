@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { ArrowLeft, ArrowUpRight, ExternalLink, Download, BookOpen, ShieldCheck } from "lucide-react";
 import { Flipbook3D, FlipbookSheet } from "../components/Flipbook3D.tsx";
+import { BookClipCard, BookClipLightbox, FeatureClipId } from "../components/BookFeatureClips.tsx";
 import coverArt from "../assets/images/guidebook_cover_art_1798043763721.jpg";
 import deskPhoto from "../assets/images/guidebook_studio_desk_1798043763206.jpg";
 import logoAsset from "../assets/logo.png";
@@ -246,6 +247,7 @@ const PageShell: React.FC<{
 export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigateTo }) => {
   const [flippedCount, setFlippedCount] = useState(0);
   const [mobilePage, setMobilePage] = useState(0);
+  const [activeClip, setActiveClip] = useState<FeatureClipId | null>(null);
 
   const jumpTo = (spread: number, mPage: number) => {
     setFlippedCount(spread);
@@ -416,10 +418,11 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
               </svg>
             </div>
 
-            <div className="space-y-1.5 text-[11.5px] text-[#453C33]">
+            <BookClipCard clipId="cur-import" onOpen={setActiveClip} compact />
+
+            <div className="space-y-1 text-[11px] text-[#453C33]">
               <p>· Supports PNG, JPEG, WebP, GIF, CUR, and multi-size ICO.</p>
               <p>· Automatic hotspot clamping keeps click tips inside canvas bounds.</p>
-              <p>· Uniform resize buttons (16px to 128px+ or custom dimensions).</p>
             </div>
           </div>
         </PageShell>
@@ -459,7 +462,9 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
               </svg>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] text-[#3B332B] pt-1">
+            <BookClipCard clipId="video-extract" onOpen={setActiveClip} compact />
+
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[10.5px] text-[#3B332B]">
               <div className="border-t border-[#DFD5C5] pt-1.5">
                 <strong className="block text-[#1C1917]">Chroma Key</strong>
                 Remove black, white, green, or custom background colors.
@@ -496,7 +501,9 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
 
             <BookFxDemo />
 
-            <div className="text-[11px] leading-relaxed text-[#453C33] pt-1 space-y-1">
+            <BookClipCard clipId="ultra-fx" onOpen={setActiveClip} compact />
+
+            <div className="text-[10.5px] leading-snug text-[#453C33] space-y-1">
               <p>
                 <strong>Signature Ultra Presets:</strong> Contour Electric, Molten Gold Foil,
                 Prism Glass Refract, Cyber Outline Scan, Glitch VHS Pro, and Obsidian Pulse.
@@ -531,7 +538,9 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
 
             <BookHotspotDemo />
 
-            <div className="space-y-1.5 text-[11px] text-[#453C33] pt-1">
+            <BookClipCard clipId="hotspot-test" onOpen={setActiveClip} compact />
+
+            <div className="space-y-1 text-[10.5px] text-[#453C33]">
               <p>· Drag across the pixel painter canvas to reposition the click marker.</p>
               <p>· Verify white/amber outlines stay visible on bright document pages.</p>
               <p>· Check frame duration in milliseconds to avoid jerky or slow loops.</p>
@@ -568,7 +577,9 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
               </li>
             </ol>
 
-            <p className="text-[11px] text-[#5B5044]">
+            <BookClipCard clipId="inf-export" onOpen={setActiveClip} compact />
+
+            <p className="text-[10.5px] text-[#5B5044]">
               All generated <span className="font-mono">.INF</span> scripts register cleanly under{" "}
               <span className="font-mono text-[10px]">HKCU\Control Panel\Cursors\Schemes</span> —
               no manual registry edits required.
@@ -607,7 +618,9 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
               <p>· Unsigned community builds may trigger Windows SmartScreen until code-signing is active.</p>
             </div>
 
-            <div className="pt-1 flex flex-wrap gap-2" data-no-flip="true">
+            <BookClipCard clipId="win-setup" onOpen={setActiveClip} compact />
+
+            <div className="pt-0.5 flex flex-wrap gap-2" data-no-flip="true">
               <a
                 href={WINDOWS_DOWNLOADS_URL}
                 target="_blank"
@@ -658,6 +671,7 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
                 from outside your computer.
               </p>
             </div>
+            <BookClipCard clipId="loopback-auth" onOpen={setActiveClip} compact />
             <p className="text-[10.5px] text-[#6B5E50] italic font-book-serif">
               Firebase Google Sign-In works seamlessly across both the web studio and installed
               Windows app.
@@ -690,7 +704,8 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
               <p>· Optional BYOK AI guide supporting Gemini, OpenAI, Claude, Groq & more.</p>
               <p>· Full Privacy Policy, Terms, Security Policy & DMCA pages built right in.</p>
             </div>
-            <div className="flex flex-wrap gap-2 pt-1" data-no-flip="true">
+            <BookClipCard clipId="cloud-sync" onOpen={setActiveClip} compact />
+            <div className="flex flex-wrap gap-2 pt-0.5" data-no-flip="true">
               <button
                 type="button"
                 onClick={() => onNavigateTo("gallery")}
@@ -846,6 +861,12 @@ export const Guidebook: React.FC<GuidebookProps> = ({ onNavigateHome, onNavigate
           </button>
         </div>
       </footer>
+
+      <BookClipLightbox
+        activeClip={activeClip}
+        onSelect={setActiveClip}
+        onClose={() => setActiveClip(null)}
+      />
     </div>
   );
 };
