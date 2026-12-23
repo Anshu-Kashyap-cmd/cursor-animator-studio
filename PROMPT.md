@@ -110,6 +110,10 @@
 ## Prompt 24 — Interactive 3D Flipbook Field Manual Page
 - Inspired by `cardendenboy.com` and Framer `BookPageTurn`, requested a dedicated separate 3D Flipbook page explaining how Cursor Animator Studio works across both Web & Windows Desktop (`.EXE`), with mouse rotation/tilt, drag/swipe page turning, navigation icons, and sticky tabs.
 
-
-
-
+## Prompt 25 — Hardcover Physics, Corner-Peel Drag, Stacked Pages & Unclipped Index Tabs
+- Shared screenshot showing the right-edge sticky index tabs (`Cover`, `Start`, `FX Lab`, `Export`, `Desktop`, `Colophon`) partially tucked/clipped behind the closed Front Cover edge.
+- Requested 4 upgrades without changing existing content, colors, fonts, or links:
+  1. Thick, rigid, slightly larger embossed Front & Back hardcovers vs. soft flexible inner paper sheets.
+  2. Smooth mouse drag with damped hand-held physics, hover corner-peel lift preview, floating edge cue, click-to-flip, and keyboard arrows.
+  3. Clearly visible layered left/right stacked paper thickness edges and proper `z-index` / `overflow: visible` / `backface-visibility: hidden` layering.
+  4. Right-edge sticky index tabs positioned cleanly outside the book cover and stacked page edge on all states (Front Cover, open spreads, Back Cover), with responsive compact tab bar on smaller viewports.

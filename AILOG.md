@@ -175,6 +175,10 @@
   - Generated bespoke bundled editorial imagery in `src/assets/images/` (`guidebook_cover_art_*.jpg`, `guidebook_studio_desk_*.jpg`).
 - **Files Updated:** `src/App.tsx`, `src/pages/Landing.tsx`, `src/index.css` (added Fraunces serif + offline paper fiber utilities), `src/assets.d.ts` (added `*.jpg`/`*.jpeg`/`*.webp` declarations).
 
-
-
-
+## [2026-12-23] — Entry 20: 3D Flipbook Hardcover Overhang, Soft Paper Flex & Unclipped Right-Edge Tabs
+- **Root Cause Fixed (Tab Clipping):** Sticky bookmark tabs previously sat at `-right-[74px]` with `translateZ(-2px)`, overlapping ~22px behind the closed Front Cover and right stacked page-thickness rail (`Cover`, `art`, `X Lab`, `port`, `esktop`, `lophon`).
+- **Files Updated:**
+  - `src/components/Flipbook3D.tsx` — Added rigid embossed hardcover boards with visible overhang framing inner cream pages; soft flexible drag physics (`requestAnimationFrame` damped interpolation + corner-weighted `skewY` bend on interior sheets only while covers stay rigid); hover corner-peel triangular fold preview + subtle floating `Flip`/`Back` edge cue; dynamic left/right/bottom stacked paper thickness edges; elevated animating-sheet `z-index` tracking + `translateZ(0.6px)` face separation preventing flicker/clipping/mirroring; unclipped right-edge sticky tabs anchored dynamically outside the cover AND page stack (`calc(100% + rightStackPx)` on Front Cover, `calc(100% + 8px)` when open, `calc(50% + 8px)` on Back Cover); responsive horizontal index tab bar below `< 1080px`; added `End` key support.
+  - `src/index.css` — Added hardcover bevel/hinge board framing, multi-layer paper stack edge gradients, embossed tab shadows, soft flex keyframes, and floating edge cue animations.
+  - `PROMPT.md`, `AILOG.md` — Logged Prompt 25 and Entry 20.
+- **Content Integrity:** All existing `Guidebook.tsx` text, artwork, SVGs, live demos, fonts, colors, and navigation links remain untouched.
