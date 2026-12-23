@@ -107,5 +107,9 @@
 ## Prompt 23 — Fix `npm ci` Out-of-Sync `package-lock.json` Error in GitHub Actions
 - Shared GitHub Actions failure (`EUSAGE`: `electron@45.8.2`, `electron-builder@26.18.1`, and `semver@7.8.6` missing/mismatched in `package-lock.json`).
 
+## Prompt 24 — Interactive 3D Flipbook Field Manual Page
+- Inspired by `cardendenboy.com` and Framer `BookPageTurn`, requested a dedicated separate 3D Flipbook page explaining how Cursor Animator Studio works across both Web & Windows Desktop (`.EXE`), with mouse rotation/tilt, drag/swipe page turning, navigation icons, and sticky tabs.
+
+
 
 

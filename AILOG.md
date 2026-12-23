@@ -168,5 +168,13 @@
 - **Root Cause:** After syncing `package.json` (`1.1.6` with `electron@45.8.2`, `electron-builder@26.18.1`, and security overrides), `package-lock.json` remained at `1.0.0`, causing GitHub Actions `npm ci` to fail with `EUSAGE`.
 - **Fix:** Ran `npm install --package-lock-only --no-audit --no-fund` and verified with `npm ci --dry-run --ignore-scripts` (exit code `0`).
 
+## [2026-12-23] — Entry 19: Dedicated Interactive 3D Flipbook Field Manual (`Guidebook`)
+- **Files Created:**
+  - `src/components/Flipbook3D.tsx` — Pure offline CSS 3D multi-sheet flipbook engine (`perspective`, `preserve-3d`, `backface-visibility: hidden`) supporting horizontal mouse drag/swipe with velocity snap, click-to-turn corners, subtle 3D mouse-tilt parallax (toggleable + `prefers-reduced-motion` aware), dynamic turning sheen/spine shadows, stacked page-edge thickness, right-edge sticky bookmark tabs, keyboard ArrowLeft/ArrowRight/Home navigation, and a dedicated compact/mobile single-page swipe reader.
+  - `src/pages/Guidebook.tsx` — 6 physical sheets (Front Cover + 5 full two-page spreads + Back Cover) explaining Web & Windows Desktop (`.EXE`) workflows: `.CUR`/`.ICO` direct binary decoding, Video-to-Cursor Extractor, 80+ Effects & Ultra Contour Shaders (with live animated canvas preview), Hotspot Precision (with clickable interactive coordinate demo), 1-click `install.inf` theme export, Windows `.EXE` setup + SHA-256 verification, loopback Google Sign-In, Cloud Sync, and Colophon.
+  - Generated bespoke bundled editorial imagery in `src/assets/images/` (`guidebook_cover_art_*.jpg`, `guidebook_studio_desk_*.jpg`).
+- **Files Updated:** `src/App.tsx`, `src/pages/Landing.tsx`, `src/index.css` (added Fraunces serif + offline paper fiber utilities), `src/assets.d.ts` (added `*.jpg`/`*.jpeg`/`*.webp` declarations).
+
+
 
 

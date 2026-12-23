@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { MousePointer, Images, LayoutGrid, Settings, FileCode, Trash2, Edit3, FolderHeart, Sparkles, Video, Film, PlusCircle, LogIn, LogOut, User as UserIcon, Globe, Monitor } from "lucide-react";
+import { MousePointer, Images, LayoutGrid, Settings, FileCode, Trash2, Edit3, FolderHeart, Sparkles, Video, Film, PlusCircle, LogIn, LogOut, User as UserIcon, Globe, Monitor, BookOpen } from "lucide-react";
 import logoAsset from "../assets/logo.png";
 import { UploadZone } from "../components/UploadZone.tsx";
 import { GlassPanel } from "../components/GlassPanel.tsx";
@@ -22,7 +22,7 @@ interface LandingProps {
   onSelectProject: (project: ProjectData) => void;
   onCreateProjectFromFrames: (frames: CursorFrame[], name: string, mode: "auto" | "manual") => void;
   onNavigateTo: (
-    page: "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal",
+    page: "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook",
     section?: "privacy" | "terms" | "disclaimer" | "security" | "dmca" | "about" | "changelog"
   ) => void;
 }
@@ -135,6 +135,15 @@ export const Landing: React.FC<LandingProps> = ({
             <Monitor className="w-3.5 h-3.5" />
             <span>Windows Installer</span>
           </a>
+
+          <button
+            onClick={() => onNavigateTo("guidebook")}
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-[#2B201C] hover:bg-[#3A2B25] text-xs font-bold text-[#F5E6D3] border border-[#E8793A]/35 transition-all cursor-pointer whitespace-nowrap"
+            title="Open Interactive 3D Field Manual"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#FFA873]" />
+            <span>Guidebook</span>
+          </button>
 
           <button
             onClick={() => onNavigateTo("gallery")}
@@ -464,6 +473,14 @@ export const Landing: React.FC<LandingProps> = ({
             className="hover:text-[#FFA873] transition-colors cursor-pointer"
           >
             Version Log
+          </button>
+          <span className="text-white/10">•</span>
+          <button
+            type="button"
+            onClick={() => onNavigateTo("guidebook")}
+            className="hover:text-[#FFA873] text-[#F5E6D3] font-semibold transition-colors cursor-pointer"
+          >
+            3D Field Manual
           </button>
         </div>
       </footer>

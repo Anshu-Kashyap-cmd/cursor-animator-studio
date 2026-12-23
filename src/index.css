@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -9,6 +9,30 @@
 /* Custom Sora Font heading override */
 .font-display {
   font-family: "Sora", sans-serif;
+}
+
+/* Editorial book serif for the interactive 3D Field Manual */
+.font-book-serif {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+/* Archival warm paper subtle fiber surface (100% offline CSS) */
+.book-paper-surface {
+  background-color: #faf5ec;
+  background-image:
+    radial-gradient(rgba(120, 96, 70, 0.055) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(90, 72, 52, 0.035) 0.5px, transparent 0.5px);
+  background-size: 18px 18px, 11px 11px;
+  background-position: 0 0, 6px 8px;
+}
+
+.book-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.book-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* Maintain cursor pixels crispness and avoid blurs on scaling */
