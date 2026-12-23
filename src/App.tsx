@@ -77,9 +77,117 @@ function createStarterCursorFrame(): CursorFrame {
   };
 }
 
+type AppPage = "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support";
+
+const VALID_PAGES: readonly AppPage[] = [
+  "landing",
+  "editor",
+  "dashboard",
+  "settings",
+  "gallery",
+  "legal",
+  "guidebook",
+  "support",
+];
+
+const VALID_LEGAL_SECTIONS: readonly LegalSectionId[] = [
+  "privacy",
+  "terms",
+  "disclaimer",
+  "security",
+  "dmca",
+  "about",
+  "changelog",
+];
+
+const STORAGE_LAST_PAGE = "cas_last_page";
+const STORAGE_LAST_LEGAL = "cas_last_legal_section";
+const STORAGE_ACTIVE_PROJECT = "cas_active_project_v1";
+
+function loadSavedActiveProject(): ProjectData | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_ACTIVE_PROJECT);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ProjectData;
+    if (!parsed || !Array.isArray(parsed.frames) || parsed.frames.length === 0) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function saveActiveProjectSnapshot(project: ProjectData | null): void {
+  try {
+    if (!project) {
+      localStorage.removeItem(STORAGE_ACTIVE_PROJECT);
+      return;
+    }
+    localStorage.setItem(STORAGE_ACTIVE_PROJECT, JSON.stringify(project));
+  } catch {
+    // Ignore quota limits on very large high-res frame stacks
+  }
+}
+
+function parseRouteFromHash(): { page: AppPage; legal?: LegalSectionId } | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.location.hash.replace(/^#\/?/, "").trim();
+  if (!raw) return null;
+  const [seg, sub] = raw.split("/");
+  if (!VALID_PAGES.includes(seg as AppPage)) return null;
+  const page = seg as AppPage;
+  if (page === "legal" && sub && VALID_LEGAL_SECTIONS.includes(sub as LegalSectionId)) {
+    return { page, legal: sub as LegalSectionId };
+  }
+  return { page };
+}
+
+function getInitialRouteState(): {
+  page: AppPage;
+  legal: LegalSectionId;
+  project: ProjectData | null;
+} {
+  const savedProject = loadSavedActiveProject();
+  let legal: LegalSectionId = "privacy";
+  try {
+    const savedLegal = localStorage.getItem(STORAGE_LAST_LEGAL);
+    if (savedLegal && VALID_LEGAL_SECTIONS.includes(savedLegal as LegalSectionId)) {
+      legal = savedLegal as LegalSectionId;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  const fromHash = parseRouteFromHash();
+  if (fromHash) {
+    if (fromHash.legal) legal = fromHash.legal;
+    if (fromHash.page === "editor" && !savedProject) {
+      return { page: "landing", legal, project: null };
+    }
+    return { page: fromHash.page, legal, project: fromHash.page === "editor" ? savedProject : savedProject };
+  }
+
+  try {
+    const savedPage = localStorage.getItem(STORAGE_LAST_PAGE);
+    if (savedPage && VALID_PAGES.includes(savedPage as AppPage)) {
+      const page = savedPage as AppPage;
+      if (page === "editor" && !savedProject) {
+        return { page: "landing", legal, project: null };
+      }
+      return { page, legal, project: savedProject };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+
+  return { page: "landing", legal, project: savedProject };
+}
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<"landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support">("landing");
-  const [legalSection, setLegalSection] = useState<LegalSectionId>("privacy");
+  const initialRoute = React.useMemo(() => getInitialRouteState(), []);
+  const [currentPage, setCurrentPage] = useState<AppPage>(initialRoute.page);
+  const [legalSection, setLegalSection] = useState<LegalSectionId>(initialRoute.legal);
   const [user, setUser] = useState<any>(() => auth.currentUser);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
@@ -122,7 +230,63 @@ export default function App() {
   const [defaultDurationMs, setDefaultDurationMs] = useState<number>(5500);
   const [defaultFrameCount, setDefaultFrameCount] = useState<number>(18);
 
-  const [activeProject, setActiveProject] = useState<ProjectData | null>(null);
+  const [activeProject, setActiveProject] = useState<ProjectData | null>(initialRoute.project);
+
+  // Sync current page & legal tab into URL hash and localStorage so reloads restore the exact view
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_LAST_PAGE, currentPage);
+      localStorage.setItem(STORAGE_LAST_LEGAL, legalSection);
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (typeof window === "undefined") return;
+    const nextHash =
+      currentPage === "landing"
+        ? ""
+        : currentPage === "legal"
+        ? `#/legal/${legalSection}`
+        : `#/${currentPage}`;
+
+    if (nextHash) {
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+      }
+    } else if (window.location.hash) {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    }
+  }, [currentPage, legalSection]);
+
+  // Listen to manual hash edits / browser back-forward navigation
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parseRouteFromHash();
+      if (!parsed) {
+        setCurrentPage("landing");
+        return;
+      }
+      if (parsed.legal) {
+        setLegalSection(parsed.legal);
+      }
+      if (parsed.page === "editor") {
+        const snap = loadSavedActiveProject();
+        if (!snap) {
+          setCurrentPage("landing");
+          return;
+        }
+        setActiveProject(snap);
+      }
+      setCurrentPage(parsed.page);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  // Persist active editor project snapshot for reload recovery
+  useEffect(() => {
+    saveActiveProjectSnapshot(activeProject);
+  }, [activeProject]);
 
   // Listen to Firebase Auth state changes
   useEffect(() => {
@@ -231,12 +395,14 @@ export default function App() {
       console.error("Sign out error:", err);
     } finally {
       setUser(null);
+      saveActiveProjectSnapshot(null);
       setActiveProject(null);
       setCurrentPage("landing");
     }
   };
 
   const handleSelectProject = (project: ProjectData) => {
+    saveActiveProjectSnapshot(project);
     setActiveProject(project);
     setCurrentPage("editor");
   };
@@ -268,6 +434,7 @@ export default function App() {
       frames: projectFrames,
     };
 
+    saveActiveProjectSnapshot(newProject);
     setActiveProject(newProject);
     setCurrentPage("editor");
   };
@@ -332,8 +499,10 @@ export default function App() {
         <Editor
           user={user}
           initialProject={activeProject}
+          onProjectChange={setActiveProject}
           onLogin={() => setIsAuthModalOpen(true)}
           onNavigateHome={() => {
+            saveActiveProjectSnapshot(null);
             setActiveProject(null);
             setCurrentPage("landing");
           }}

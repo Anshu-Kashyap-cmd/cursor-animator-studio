@@ -149,3 +149,7 @@
 ## Prompt 33 — Fix Tiny Video-to-Cursor Scaling & Add 5 Animated Ultra Presets (`cursors-4u` Inspired)
 - Reported that uploading a video in Video-to-Cursor split it into frames properly, but the extracted mouse cursor became very tiny (tiny default 32×32 canvas + uncropped wide video background margins).
 - Requested adding 5 new animated cursor effect styles inspired by `cursors-4u.com` (`christmas-aurora-link-select`, `spiralized-set`, `animated/p6`, `animated/p10`, `animated/p11`) into the Visual Preset Gallery.
+
+## Prompt 34 — Persist Active Page & Editor Session Across Reloads + GitHub Sync
+- Reported that refreshing/reloading the browser jumped back to the Landing page instead of staying on the exact page currently open.
+- Requested persisting the active route/view (plus current 3D Field Manual spread and active Editor project) across reloads, working cleanly on both GitHub Pages and Windows Desktop `.EXE`, and syncing the update to GitHub.

@@ -255,3 +255,10 @@
   - `src/components/VideoToFramesExtractorModal.tsx` — Raised default `canvasResolution` from `32px` to **`64px`**, added `96×96` and `128×128` HD options, added **Auto-Fit Cursor** checkbox + **Zoom** slider, clamped hotspot coordinates on resolution change, and enlarged the loop preview to `96×96px`.
   - `src/engine/effects/index.ts`, `src/engine/effects/advancedPresets.ts`, `src/engine/effects/presetRegistry.ts`, `src/components/EffectGallery.tsx` — Added 5 seamless, offline-safe procedural `ULTRA` animation presets inspired by the user's `cursors-4u` references: **Christmas Aurora**, **Spiralized Vortex**, **Starlight Glitter**, **Rainbow Comet**, and **Neon Pulse Ribbon** (with live animated gallery previews).
   - `PROMPT.md`, `AILOG.md`, `VERSION.md` — Logged Prompt 33, Entry 28, and `v1.1.6` notes.
+
+## [2026-12-23] — Entry 29: Reload-Safe Hash Routing & Active Editor/Flipbook Session Persistence
+- **Files Updated:**
+  - `src/App.tsx` — Added URL hash routing (`#/guidebook`, `#/support`, `#/gallery`, `#/dashboard`, `#/settings`, `#/legal/:section`, `#/editor`) synced with `localStorage` (`cas_last_page`, `cas_last_legal_section`, `cas_active_project_v1`) and `hashchange` listener so browser reloads and Back/Forward restore the exact active view safely on both GitHub Pages and Electron `.EXE`.
+  - `src/pages/Editor.tsx` — Added optional debounced `onProjectChange` sync so live edits (frames, preset, easing, duration) survive page reloads cleanly.
+  - `src/pages/Guidebook.tsx` — Persisted active spread & mobile page in `sessionStorage` for seamless tab reloads while keeping long-term `localStorage` memory gated behind Cookie Preferences consent.
+  - `PROMPT.md`, `AILOG.md`, `VERSION.md` — Documented Prompt 34, Entry 29, and `v1.1.6` notes.

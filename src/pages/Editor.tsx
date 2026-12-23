@@ -57,11 +57,12 @@ const SHORTCUTS: HotkeyItem[] = [
 interface EditorProps {
   user?: any;
   initialProject: ProjectData;
+  onProjectChange?: (project: ProjectData) => void;
   onNavigateHome: () => void;
   onLogin?: () => void;
 }
 
-export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigateHome, onLogin }) => {
+export const Editor: React.FC<EditorProps> = ({ user, initialProject, onProjectChange, onNavigateHome, onLogin }) => {
   const [project, setProject] = useState<ProjectData>(initialProject);
   const [activeFrameIndex, setActiveFrameIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -90,6 +91,21 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onNavigate
   // Undo/Redo frame stack state
   const [framesHistory, setFramesHistory] = useState<ProjectFrame[][]>([initialProject.frames]);
   const [historyPointer, setHistoryPointer] = useState<number>(0);
+
+  // Debounced live sync so browser reload restores the latest edits seamlessly
+  useEffect(() => {
+    if (!onProjectChange) return;
+    const timer = window.setTimeout(() => {
+      onProjectChange({
+        ...project,
+        effect_preset: selectedPreset,
+        easing: selectedEasing,
+        frame_count: frameCount,
+        total_duration_ms: totalDurationMs,
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [project, selectedPreset, selectedEasing, frameCount, totalDurationMs, onProjectChange]);
 
   // UI States
   const [showExportModal, setShowExportModal] = useState(false);

@@ -272,6 +272,11 @@ export const Guidebook: React.FC<GuidebookProps> = ({
   const isLight = daylightProgress > 0.55;
   const [flippedCount, setFlippedCount] = useState<number>(() => {
     try {
+      const sessionSaved = sessionStorage.getItem("cas_session_spread");
+      if (sessionSaved !== null) {
+        const parsed = Number(sessionSaved);
+        if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 8) return parsed;
+      }
       const consent = readCookieConsent();
       if (!consent?.preferences) return 0;
       const saved = Number(localStorage.getItem("cas_guidebook_last_spread"));
@@ -280,18 +285,27 @@ export const Guidebook: React.FC<GuidebookProps> = ({
       return 0;
     }
   });
-  const [mobilePage, setMobilePage] = useState(0);
+  const [mobilePage, setMobilePage] = useState<number>(() => {
+    try {
+      const saved = Number(sessionStorage.getItem("cas_session_mobile_page"));
+      return Number.isFinite(saved) && saved >= 0 && saved <= 16 ? saved : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [activeClip, setActiveClip] = useState<FeatureClipId | null>(null);
 
   useEffect(() => {
     try {
+      sessionStorage.setItem("cas_session_spread", String(flippedCount));
+      sessionStorage.setItem("cas_session_mobile_page", String(mobilePage));
       if (readCookieConsent()?.preferences) {
         localStorage.setItem("cas_guidebook_last_spread", String(flippedCount));
       }
     } catch {
       // Ignore storage errors
     }
-  }, [flippedCount]);
+  }, [flippedCount, mobilePage]);
 
   const jumpTo = (spread: number, mPage: number) => {
     setFlippedCount(spread);
