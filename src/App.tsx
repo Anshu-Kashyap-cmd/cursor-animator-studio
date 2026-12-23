@@ -8,9 +8,11 @@ import { Settings } from "./pages/Settings.tsx";
 import { CommunityGallery } from "./pages/CommunityGallery.tsx";
 import { LegalCenter, LegalSectionId } from "./pages/LegalCenter.tsx";
 import { Guidebook } from "./pages/Guidebook.tsx";
+import { Support } from "./pages/Support.tsx";
 import { AuthModal } from "./components/AuthModal.tsx";
 import { OfflineIndicator } from "./components/OfflineIndicator.tsx";
 import { CookieConsentManager } from "./components/CookieConsentModal.tsx";
+import { VenomFloodOverlay, triggerVenomFlood } from "./components/ui/venom-button.tsx";
 import { auth, signInWithGoogle, signOut } from "./db/firebase.ts";
 import { onAuthStateChanged } from "firebase/auth";
 import { AlertCircle, Settings as SettingsIcon, X, Key } from "lucide-react";
@@ -81,7 +83,7 @@ function createStarterCursorFrame(): CursorFrame {
 }
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<"landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook">("landing");
+  const [currentPage, setCurrentPage] = useState<"landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support">("landing");
   const [legalSection, setLegalSection] = useState<LegalSectionId>("privacy");
   const [user, setUser] = useState<any>(() => auth.currentUser);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -160,6 +162,7 @@ export default function App() {
       const loggedUser = await signInWithGoogle();
       setUser(loggedUser);
       setIsAuthModalOpen(false);
+      triggerVenomFlood();
     } catch (err) {
       console.error("Google sign in error:", err);
       throw err;
@@ -337,6 +340,24 @@ export default function App() {
         />
       )}
 
+      {currentPage === "support" && (
+        <Support
+          user={user}
+          themeMode={themeMode}
+          daylightProgress={daylightProgress}
+          onThemeModeChange={setThemeMode}
+          onDaylightProgress={setDaylightProgress}
+          onLogin={() => setIsAuthModalOpen(true)}
+          onNavigateHome={() => setCurrentPage("landing")}
+          onNavigateTo={(page, section) => {
+            if (section) {
+              setLegalSection(section as LegalSectionId);
+            }
+            setCurrentPage(page);
+          }}
+        />
+      )}
+
       {/* Auth Modal for Google Sign In */}
       {isAuthModalOpen && (
         <AuthModal
@@ -416,6 +437,9 @@ export default function App() {
         }}
         onOpenGuidebook={() => setCurrentPage("guidebook")}
       />
+
+      {/* Fullscreen Venom Symbiote Flood Transition (Google Sign-In) */}
+      <VenomFloodOverlay />
     </div>
   );
 }

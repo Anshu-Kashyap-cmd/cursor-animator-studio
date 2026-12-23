@@ -103,6 +103,44 @@
         "created_at": { "type": "string", "maxLength": 50 }
       },
       "required": ["user_id", "created_at"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User-submitted help request with 48-72h response SLA.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "user_id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 320 },
+        "category": { "type": "string", "enum": ["bug", "windows-exe", "google-signin", "feature", "general"] },
+        "platform": { "type": "string", "enum": ["web", "windows", "both"] },
+        "subject": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "created_at": { "type": "string", "maxLength": 50 },
+        "updated_at": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "user_id", "name", "email", "category", "platform", "subject", "message", "status", "created_at", "updated_at"]
+    },
+    "UpdateSubscriber": {
+      "title": "UpdateSubscriber",
+      "description": "Opt-in release & feature update notification preferences per user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "user_id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 320 },
+        "display_name": { "type": "string", "maxLength": 100 },
+        "subscribed": { "type": "boolean" },
+        "notify_web": { "type": "boolean" },
+        "notify_desktop": { "type": "boolean" },
+        "notify_manual": { "type": "boolean" },
+        "platform": { "type": "string", "enum": ["web", "windows", "both"] },
+        "created_at": { "type": "string", "maxLength": 50 },
+        "updated_at": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "user_id", "email", "display_name", "subscribed", "notify_web", "notify_desktop", "notify_manual", "platform", "created_at", "updated_at"]
     }
   },
   "firestore": {
@@ -125,6 +163,14 @@
     "community_cursors/{cursorId}/votes/{userId}": {
       "schema": "CursorVote",
       "description": "One upvote per user per community cursor"
+    },
+    "support_tickets/{ticketId}": {
+      "schema": "SupportTicket",
+      "description": "Owner-scoped support requests for 48-72 hour email follow-up"
+    },
+    "update_subscribers/{userId}": {
+      "schema": "UpdateSubscriber",
+      "description": "Per-user opt-in release & feature update notification preferences"
     }
   }
 }

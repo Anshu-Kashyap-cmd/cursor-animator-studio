@@ -136,3 +136,8 @@
 ## Prompt 30 — Daylight Dial Theme Knob, Flipbook Search/Thumbnails & Try in Editor Buttons
 - Shared the `Daylight Dial` (`21st.dev`) rotary theme knob reference/code so users can smoothly adjust between Dark Mode and Daylight Mode in real time.
 - Requested adding a Page Thumbnail Strip + Quick Search bar inside the interactive 3D Flipbook, plus "Try in Editor" buttons inside chapters so users can launch directly into testing.
+
+
+## Prompt 31 — Venom Button Sign-In Effect, Support Page (48–72h SLA) & Update Notification Subscribe
+- Shared `@apfertkz/venom-button` (`21st.dev`) reference URL requesting the living Venom symbiote animation button effect whenever users sign in via Google on both web and desktop.
+- Requested adding a dedicated Support page with an email contact/ticket form (48–72 hour response SLA) plus an opt-in Subscribe for Feature Update Notifications section so subscribed users get notified first when new releases ship across Web and Windows `.EXE`.

@@ -229,3 +229,13 @@
   - `src/components/Flipbook3D.tsx` — Exported `FlipbookSearchItem` and added inline **Quick Search** (chapter/tool/GIF jump chips) + scrollable **Page Thumbnail Strip** (`Cover` through `Back`) with dark & daylight contrast.
   - `src/pages/Guidebook.tsx` — Mounted `<ThemeDialButton />`, interpolated reading desk gradient live with `daylightProgress`, indexed all 14 pages + GIF demos in `searchItems`, and added `Try Upload` / `Try Hotspot` / `Try in Editor` buttons (`data-no-flip="true"`) on Pages 03, 05, 06, 08, 09, and 10.
   - `VERSION.md`, `PROMPT.md`, `AILOG.md` — Documented Prompt 30, Entry 25, and updated `v1.1.6` changelog notes.
+
+
+## [2026-12-23] — Entry 26: Venom Button Sign-In Effect, Dedicated Support Page & Update Subscriptions
+- **Files Created:**
+  - `src/components/ui/venom-button.tsx` — Zero-dependency WebGL2 symbiote liquid tendril `VenomButton` (`reachRadius = 110px`, magnetic grasping tendrils, specular rim lighting, reduced-motion fallback) plus portal-based fullscreen `VenomFloodOverlay` / `triggerVenomFlood()`.
+  - `src/db/support.ts` — Firestore CRUD layer with structured `handleFirestoreError` JSON logging for `support_tickets` and `update_subscribers` plus offline/guest `localStorage` fallback.
+  - `src/pages/Support.tsx` — Full Support & Updates page featuring 48–72 hour SLA ticket form, guest `mailto:` email fallback, owner triage view (`open → in_progress → resolved`), opt-in feature update subscriptions (`Web Studio`, `Windows .EXE`, `3D Field Manual`), and cookie alert sync.
+- **Files Updated:**
+  - `firebase-blueprint.json`, `firestore.rules`, `DRAFT_firestore.rules` — Added `SupportTicket` and `UpdateSubscriber` schemas + hardened Eight-Pillars Firestore rules with strict PII isolation and verified `isAdmin()` check (`email_verified == true`), and deployed rules via Firebase RPC.
+  - `src/components/AuthModal.tsx`, `src/pages/Landing.tsx`, `src/pages/Guidebook.tsx`, `src/App.tsx` — Wired `VenomButton` + fullscreen `VenomFloodOverlay` on Google Sign-In, added `support` route, header/footer `Support & Updates` links, and updated `VERSION.md` (`v1.1.6`).

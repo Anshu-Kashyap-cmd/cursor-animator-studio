@@ -25,7 +25,7 @@ interface GuidebookProps {
   onDaylightProgress?: (p: number) => void;
   onTryInEditor?: (target?: "editor" | "upload") => void;
   onNavigateHome: () => void;
-  onNavigateTo: (page: "landing" | "gallery" | "dashboard" | "settings" | "legal", section?: string) => void;
+  onNavigateTo: (page: "landing" | "gallery" | "dashboard" | "settings" | "legal" | "support", section?: string) => void;
 }
 
 const WINDOWS_DOWNLOADS_URL = "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/";
@@ -1285,6 +1285,13 @@ export const Guidebook: React.FC<GuidebookProps> = ({
             className="hover:text-[#E8793A] transition-colors cursor-pointer"
           >
             Privacy &amp; Docs
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateTo("support")}
+            className="hover:text-[#E8793A] transition-colors cursor-pointer"
+          >
+            Support &amp; Updates
           </button>
           <button
             type="button"

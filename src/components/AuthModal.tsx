@@ -11,6 +11,7 @@ import {
   Check,
 } from "lucide-react";
 import firebaseConfig from "../../firebase-applet-config.json";
+import { VenomButton } from "./ui/venom-button.tsx";
 
 interface AuthModalProps {
   onClose: () => void;
@@ -218,24 +219,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2 pt-1">
-              <button
-                onClick={handleGoogleClick}
-                disabled={loading}
-                className="w-full py-3.5 px-4 bg-[#E8793A] hover:bg-[#F2925C] disabled:opacity-60 text-[#1C1512] font-bold rounded-xl text-xs transition-all flex items-center justify-center space-x-2.5 cursor-pointer shadow-lg hover:shadow-[#E8793A]/20"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin text-[#1C1512]" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <>
-                    <Chrome className="w-4 h-4 text-[#1C1512]" />
-                    <span>Continue with Google</span>
-                  </>
-                )}
-              </button>
+            <div className="space-y-3 pt-2">
+              <div className="py-1 overflow-visible">
+                <VenomButton
+                  onClick={handleGoogleClick}
+                  disabled={loading}
+                  fullWidth
+                  size="lg"
+                  symbioteColor="#120E14"
+                  accentColor="#E8793A"
+                  floodOnClick
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-[#FFA873]" />
+                      <span>Signing in...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Chrome className="w-4 h-4 text-[#FFA873]" />
+                      <span>Continue with Google</span>
+                    </>
+                  )}
+                </VenomButton>
+              </div>
 
               {onGuestSignIn && (
                 <button

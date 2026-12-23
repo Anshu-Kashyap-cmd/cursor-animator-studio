@@ -28,6 +28,10 @@ service cloud.firestore {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mehraansh023@gmail.com';
+    }
+
     // User profile schema validation
     function isValidUser(data, userId) {
       return data.keys().hasAll(['id', 'email', 'display_name', 'updated_at'])
@@ -95,6 +99,40 @@ service cloud.firestore {
         && data.bundle_url is string && data.bundle_url.size() <= 1000
         && data.preview_url is string && data.preview_url.size() <= 750000
         && (!('inline_frames' in data) || (data.inline_frames is list && data.inline_frames.size() <= 100))
+        && data.created_at is string && data.created_at.size() <= 50
+        && data.updated_at is string && data.updated_at.size() <= 50;
+    }
+
+    // Support ticket schema validation (owner-scoped PII + 48-72h SLA)
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['id', 'user_id', 'name', 'email', 'category', 'platform', 'subject', 'message', 'status', 'created_at', 'updated_at'])
+        && data.keys().hasOnly(['id', 'user_id', 'name', 'email', 'category', 'platform', 'subject', 'message', 'status', 'created_at', 'updated_at'])
+        && isValidId(data.id)
+        && data.user_id is string && data.user_id.size() > 0 && data.user_id.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 320
+        && data.category is string && (data.category == 'bug' || data.category == 'windows-exe' || data.category == 'google-signin' || data.category == 'feature' || data.category == 'general')
+        && data.platform is string && (data.platform == 'web' || data.platform == 'windows' || data.platform == 'both')
+        && data.subject is string && data.subject.size() > 0 && data.subject.size() <= 120
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+        && data.status is string && (data.status == 'open' || data.status == 'in_progress' || data.status == 'resolved')
+        && data.created_at is string && data.created_at.size() <= 50
+        && data.updated_at is string && data.updated_at.size() <= 50;
+    }
+
+    // Update subscriber schema validation (strict 1 doc per user)
+    function isValidUpdateSubscriber(data, userId) {
+      return data.keys().hasAll(['id', 'user_id', 'email', 'display_name', 'subscribed', 'notify_web', 'notify_desktop', 'notify_manual', 'platform', 'created_at', 'updated_at'])
+        && data.keys().hasOnly(['id', 'user_id', 'email', 'display_name', 'subscribed', 'notify_web', 'notify_desktop', 'notify_manual', 'platform', 'created_at', 'updated_at'])
+        && data.id is string && data.id == userId && data.id.size() <= 128
+        && data.user_id is string && data.user_id == userId && data.user_id.size() <= 128
+        && data.email is string && data.email.size() <= 320
+        && data.display_name is string && data.display_name.size() > 0 && data.display_name.size() <= 100
+        && data.subscribed is bool
+        && data.notify_web is bool
+        && data.notify_desktop is bool
+        && data.notify_manual is bool
+        && data.platform is string && (data.platform == 'web' || data.platform == 'windows' || data.platform == 'both')
         && data.created_at is string && data.created_at.size() <= 50
         && data.updated_at is string && data.updated_at.size() <= 50;
     }
@@ -227,6 +265,68 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isSignedIn() && isValidId(cursorId) && isValidId(userId) && request.auth.uid == userId;
       }
+    }
+
+    // Support Tickets rules (Strict PII isolation: owner or verified admin only)
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (
+        (isSignedIn() && existing().user_id == request.auth.uid) || isAdmin()
+      );
+      allow list: if (isSignedIn() && existing().user_id == request.auth.uid) || isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(ticketId)
+        && isValidSupportTicket(incoming())
+        && incoming().id == ticketId
+        && incoming().user_id == request.auth.uid
+        && incoming().status == 'open';
+
+      allow update: if isValidId(ticketId)
+        && isValidSupportTicket(incoming())
+        && incoming().id == existing().id
+        && incoming().user_id == existing().user_id
+        && incoming().created_at == existing().created_at
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updated_at']);
+
+      allow delete: if isValidId(ticketId) && (
+        (isSignedIn() && existing().user_id == request.auth.uid) || isAdmin()
+      );
+    }
+
+    // Feature Update Subscribers rules (1 doc per verified user, strict PII isolation)
+    match /update_subscribers/{userId} {
+      allow get: if isValidId(userId) && (
+        (isSignedIn() && request.auth.uid == userId) || isAdmin()
+      );
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUpdateSubscriber(incoming(), userId);
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUpdateSubscriber(incoming(), userId)
+        && incoming().id == existing().id
+        && incoming().user_id == existing().user_id
+        && incoming().created_at == existing().created_at
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'display_name',
+          'subscribed',
+          'notify_web',
+          'notify_desktop',
+          'notify_manual',
+          'platform',
+          'updated_at'
+        ]);
+
+      allow delete: if isValidId(userId) && (
+        (isSignedIn() && request.auth.uid == userId) || isAdmin()
+      );
     }
   }
 }

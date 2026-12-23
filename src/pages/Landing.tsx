@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { MousePointer, Images, LayoutGrid, Settings, FileCode, Trash2, Edit3, FolderHeart, Sparkles, Video, Film, PlusCircle, LogIn, LogOut, User as UserIcon, Globe, Monitor, BookOpen } from "lucide-react";
+import { MousePointer, Images, LayoutGrid, Settings, FileCode, Trash2, Edit3, FolderHeart, Sparkles, Video, Film, PlusCircle, LogIn, LogOut, User as UserIcon, Globe, Monitor, BookOpen, LifeBuoy } from "lucide-react";
 import logoAsset from "../assets/logo.png";
 import { UploadZone } from "../components/UploadZone.tsx";
 import { GlassPanel } from "../components/GlassPanel.tsx";
@@ -10,6 +10,7 @@ import { PolicyModal, PolicyTab } from "../components/PolicyModal.tsx";
 import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
 import { TypingHeroText } from "../components/TypingHeroText.tsx";
 import { ThemeDialButton } from "../components/ThemeDialButton.tsx";
+import { VenomButton } from "../components/ui/venom-button.tsx";
 import { CursorFrame } from "../engine/curParser.ts";
 import { ProjectData } from "../types.ts";
 import { loadProjectsFromDb, deleteProjectFromDb } from "../db/projects.ts";
@@ -28,7 +29,7 @@ interface LandingProps {
   onSelectProject: (project: ProjectData) => void;
   onCreateProjectFromFrames: (frames: CursorFrame[], name: string, mode: "auto" | "manual") => void;
   onNavigateTo: (
-    page: "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook",
+    page: "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support",
     section?: "privacy" | "terms" | "disclaimer" | "security" | "dmca" | "about" | "changelog"
   ) => void;
 }
@@ -219,6 +220,19 @@ export const Landing: React.FC<LandingProps> = ({
             <span>Settings</span>
           </button>
 
+          <button
+            onClick={() => onNavigateTo("support")}
+            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              isLight
+                ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/10 text-[#1C1917]"
+                : "bg-white/[0.04] hover:bg-white/[0.08] border-white/5"
+            }`}
+            title="Support & Update Notifications (48-72h reply)"
+          >
+            <LifeBuoy className="w-3.5 h-3.5 text-[#E8793A]" />
+            <span>Support</span>
+          </button>
+
           {user && !user.uid?.startsWith("guest_") && user.uid !== "local_user" ? (
             <div className="flex items-center gap-2 pl-1 border-l border-white/10">
               {user.photoURL ? (
@@ -232,7 +246,7 @@ export const Landing: React.FC<LandingProps> = ({
                   {user.displayName ? user.displayName[0].toUpperCase() : "G"}
                 </div>
               )}
-              <span className="text-xs font-medium text-white hidden lg:inline max-w-[110px] truncate">
+              <span className={`text-xs font-medium hidden lg:inline max-w-[110px] truncate ${isLight ? "text-[#1C1917]" : "text-white"}`}>
                 {user.displayName || user.email}
               </span>
               {onLogout && (
@@ -246,13 +260,17 @@ export const Landing: React.FC<LandingProps> = ({
               )}
             </div>
           ) : (
-            <button
-              onClick={onLogin}
-              className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-gradient-to-r from-[#E8793A] to-[#FFA873] hover:from-[#F2925C] hover:to-[#FFB787] text-[#1C1512] font-black text-xs transition-all shadow-md shadow-[#E8793A]/20 hover:scale-105 active:scale-95 cursor-pointer ml-1"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Google Sign-In</span>
-            </button>
+            <div className="ml-1">
+              <VenomButton
+                onClick={onLogin}
+                size="sm"
+                symbioteColor="#120E14"
+                accentColor="#E8793A"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#FFA873]" />
+                <span>Google Sign-In</span>
+              </VenomButton>
+            </div>
           )}
         </div>
       </header>
@@ -566,6 +584,14 @@ export const Landing: React.FC<LandingProps> = ({
             className="hover:text-[#FFA873] text-[#F5E6D3] font-semibold transition-colors cursor-pointer"
           >
             3D Field Manual
+          </button>
+          <span className="text-white/10">•</span>
+          <button
+            type="button"
+            onClick={() => onNavigateTo("support")}
+            className="hover:text-[#E8793A] font-semibold transition-colors cursor-pointer"
+          >
+            Support &amp; Updates
           </button>
           <span className="text-white/10">•</span>
           <button
