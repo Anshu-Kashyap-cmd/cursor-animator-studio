@@ -21,6 +21,8 @@
 - **Reload-Safe Page & Session Persistence (`src/App.tsx`, `src/pages/Editor.tsx`, `src/pages/Guidebook.tsx`):** URL hash routing (`#/guidebook`, `#/support`, `#/editor`, `#/legal/:section`, etc.) + `localStorage` / `sessionStorage` recovery keeps users on the exact same page, legal tab, flipbook spread, and active Editor project after refreshing the browser (safe on both GitHub Pages & Windows `.EXE`).
 - **Desktop Loopback Google Sign-In (`electron/main.cjs`, `src/components/AuthModal.tsx`):** Strict `127.0.0.1` loopback server for reliable Firebase Auth popups inside installed Windows `.EXE` builds.
 - **Lockfile Sync (`package-lock.json`):** Resynced with `package.json` (`1.1.6`) to resolve GitHub Actions `npm ci` mismatch.
+- **Web Developer Code Export (`src/lib/webCursorExport.ts`, `src/components/ExportModal.tsx`):** Export **Static CSS**, **Animated CSS (`@keyframes`)**, zero-dependency **Animated JS Player** (touch & reduced-motion safe, `window.CASCursor.destroy()`), or a **Standalone HTML Demo** with live animated hover testing, Copy Code, and `.css`/`.js`/`.html` downloads.
+- **Full-Message Support & Subscriber Notifications (`src/pages/Support.tsx`, `src/db/support.ts`, `server.ts`):** Removed message truncation across tickets, added **Copy Message** and Owner **Reply via Email** (with quoted original message), added optional **Subscriber Comment** box + opt-in **Browser Notifications**, and added optional env-configured `POST /api/notify` email relay (Resend/Brevo) with clean static/offline fallback.
 
 ---
 
@@ -30,7 +32,7 @@
 | **GitHub Pages (Primary Live Site)** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/` |
 | **Windows Downloads Archive** | Active | `https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/` |
 | **Web Studio (AI Studio — separate)** | Active | `https://cursor-animator-studio.ai.studio` |
-| **PWA (Offline / Installable)** | Active | `public/manifest.json` + `public/sw.js` (`v4`) |
+| **PWA (Offline / Installable)** | Active | `public/manifest.json` + `public/sw.js` (`v5`) |
 | **Windows 10/11 (x64 Setup `.EXE`)** | Published (`v1.1.5`) | `Cursor.Animator.Studio-Setup-1.1.5-x64.exe` |
 | **Windows 10/11 (x64 Portable `.EXE`)** | Published (`v1.1.5`) | `Cursor.Animator.Studio-Portable-1.1.5-x64.exe` |
 

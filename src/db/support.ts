@@ -336,3 +336,62 @@ export async function removeUpdateSubscription(user: any): Promise<void> {
     handleFirestoreError(error, SupportOperationType.DELETE, path);
   }
 }
+
+export interface EmailNotifyPayload {
+  type: "support" | "subscribe" | "comment";
+  name: string;
+  email: string;
+  subject?: string;
+  message?: string;
+  ticketId?: string;
+  platform?: SupportPlatform;
+  category?: SupportCategory;
+  channels?: {
+    web?: boolean;
+    desktop?: boolean;
+    manual?: boolean;
+  };
+}
+
+export interface EmailNotifyResult {
+  delivered: boolean;
+  provider?: string;
+  reason?: string;
+}
+
+/**
+ * Best-effort relay to the Express server route `/api/notify`.
+ * Returns `{ delivered: false }` silently on static hosts (GitHub Pages) or offline desktop builds.
+ */
+export async function sendEmailNotification(
+  payload: EmailNotifyPayload
+): Promise<EmailNotifyResult> {
+  if (typeof window === "undefined" || typeof fetch !== "function") {
+    return { delivered: false, reason: "no_fetch" };
+  }
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timeoutId = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
+  try {
+    const resp = await fetch("/api/notify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller?.signal,
+    });
+    const contentType = resp.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      return { delivered: false, reason: "no_backend" };
+    }
+    const data = (await resp.json()) as EmailNotifyResult;
+    return {
+      delivered: Boolean(data?.delivered),
+      provider: data?.provider,
+      reason: data?.reason,
+    };
+  } catch {
+    return { delivered: false, reason: "unreachable" };
+  } finally {
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
+  }
+}
+

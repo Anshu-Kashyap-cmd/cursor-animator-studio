@@ -4,14 +4,17 @@ import {
   Bell,
   BellOff,
   BookOpen,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
   HelpCircle,
   Loader2,
   Mail,
   MessageSquare,
   Monitor,
+  Reply,
   Send,
   ShieldCheck,
   Sparkles,
@@ -37,6 +40,7 @@ import {
   removeUpdateSubscription,
   isRealFirebaseUser,
   isVerifiedOwnerAccount,
+  sendEmailNotification,
 } from "../db/support.ts";
 
 interface SupportProps {
@@ -137,7 +141,9 @@ export const Support: React.FC<SupportProps> = ({
   const [submittedTicket, setSubmittedTicket] = useState<{
     ticket: SupportTicket;
     savedToCloud: boolean;
+    emailDelivered: boolean;
   } | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Existing tickets list
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
@@ -148,6 +154,7 @@ export const Support: React.FC<SupportProps> = ({
     user?.email && !user.email.endsWith("@guest.local") ? user.email : ""
   );
   const [subName, setSubName] = useState<string>(user?.displayName || "");
+  const [subNote, setSubNote] = useState<string>("");
   const [notifyWeb, setNotifyWeb] = useState(true);
   const [notifyDesktop, setNotifyDesktop] = useState(true);
   const [notifyManual, setNotifyManual] = useState(true);
@@ -155,6 +162,35 @@ export const Support: React.FC<SupportProps> = ({
   const [currentSub, setCurrentSub] = useState<UpdateSubscription | null>(null);
   const [subSaving, setSubSaving] = useState(false);
   const [subFeedback, setSubFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [notifPerm, setNotifPerm] = useState<string>(() =>
+    typeof window !== "undefined" && "Notification" in window ? Notification.permission : "unsupported"
+  );
+
+  const copyText = (text: string, key: string) => {
+    navigator.clipboard?.writeText(text).catch(() => {});
+    setCopiedId(key);
+    window.setTimeout(() => {
+      setCopiedId((prev) => (prev === key ? null : prev));
+    }, 1800);
+  };
+
+  const requestBrowserNotifications = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setNotifPerm("unsupported");
+      return;
+    }
+    try {
+      const result = await Notification.requestPermission();
+      setNotifPerm(result);
+      if (result === "granted") {
+        new Notification("Cursor Animator Studio", {
+          body: "Release alerts are enabled! You'll be notified first when updates drop.",
+        });
+      }
+    } catch {
+      // Ignore permission dialog issues in sandboxed frames
+    }
+  };
 
   useEffect(() => {
     if (user?.displayName && !name) setName(user.displayName);
@@ -230,7 +266,17 @@ export const Support: React.FC<SupportProps> = ({
         { name, email, category, platform, subject, message },
         user
       );
-      setSubmittedTicket(res);
+      const emailRes = await sendEmailNotification({
+        type: "support",
+        name: res.ticket.name,
+        email: res.ticket.email,
+        subject: res.ticket.subject,
+        message: res.ticket.message,
+        ticketId: res.ticket.id,
+        platform: res.ticket.platform,
+        category: res.ticket.category,
+      });
+      setSubmittedTicket({ ...res, emailDelivered: emailRes.delivered });
       setSubject("");
       setMessage("");
       await refreshTickets();
@@ -274,10 +320,12 @@ export const Support: React.FC<SupportProps> = ({
 
     setSubSaving(true);
     try {
+      const displayName = subName.trim() || user?.displayName || "Creator";
+      const trimmedNote = subNote.trim();
       const res = await saveUpdateSubscription(
         {
           email: trimmedEmail,
-          display_name: subName.trim() || user?.displayName || "Creator",
+          display_name: displayName,
           subscribed: true,
           notify_web: notifyWeb,
           notify_desktop: notifyDesktop,
@@ -289,11 +337,83 @@ export const Support: React.FC<SupportProps> = ({
       );
       setCurrentSub(res.subscription);
       syncCookieUpdateAlerts(true);
+
+      // Save optional subscriber comment as a full ticket so owner sees it inside the ticket list too
+      let noteTicketId: string | undefined;
+      if (trimmedNote.length > 0) {
+        const paddedNote =
+          trimmedNote.length >= 10
+            ? trimmedNote
+            : `Subscriber note: ${trimmedNote}`;
+        try {
+          const noteRes = await createSupportTicket(
+            {
+              name: displayName,
+              email: trimmedEmail,
+              category: "feature",
+              platform: subPlatform,
+              subject: "Update Subscriber Comment",
+              message: paddedNote,
+            },
+            user
+          );
+          noteTicketId = noteRes.ticket.id;
+          await refreshTickets();
+        } catch {
+          // Keep subscription active even if comment ticket could not be mirrored
+        }
+      }
+
+      const emailRes = await sendEmailNotification({
+        type: trimmedNote.length > 0 ? "comment" : "subscribe",
+        name: displayName,
+        email: trimmedEmail,
+        subject:
+          trimmedNote.length > 0
+            ? "New Subscriber with Comment"
+            : "New Feature Update Subscriber",
+        message: trimmedNote,
+        ticketId: noteTicketId,
+        platform: subPlatform,
+        channels: {
+          web: notifyWeb,
+          desktop: notifyDesktop,
+          manual: notifyManual,
+        },
+      });
+
+      if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("Subscribed to Cursor Animator Studio", {
+            body: trimmedNote
+              ? `Alerts active for ${trimmedEmail}. Your comment was also saved!`
+              : `Release alerts active for ${trimmedEmail}.`,
+          });
+        } catch {
+          // Ignore browser notification errors
+        }
+      }
+
+      setSubNote("");
+      const selectedList = [
+        notifyWeb ? "Web" : "",
+        notifyDesktop ? "Windows .EXE" : "",
+        notifyManual ? "3D Manual" : "",
+      ]
+        .filter(Boolean)
+        .join(", ");
+
       setSubFeedback({
         type: "ok",
-        text: res.savedToCloud
-          ? "Subscribed! Your preferences are synced to the cloud and in-app release alerts are now active."
-          : "Subscribed on this device! In-app release alerts are active. Sign in with Google to sync across devices.",
+        text: `${
+          res.savedToCloud ? "Subscribed & synced to cloud!" : "Subscribed on this device!"
+        } Alerts: ${selectedList}.${
+          trimmedNote ? " Your full comment has been recorded." : ""
+        }${
+          emailRes.delivered
+            ? " Confirmation email alert sent to the owner."
+            : ""
+        }`,
       });
     } catch {
       setSubFeedback({
@@ -491,12 +611,12 @@ export const Support: React.FC<SupportProps> = ({
             )}
 
             {submittedTicket && (
-              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 space-y-2 text-xs">
+              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 space-y-2.5 text-xs">
                 <div className="flex items-center gap-2 font-bold text-emerald-400">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
                     {submittedTicket.savedToCloud
-                      ? "Support ticket received!"
+                      ? "Support ticket received with your full message!"
                       : "Ticket draft saved on this device"}
                   </span>
                 </div>
@@ -506,24 +626,64 @@ export const Support: React.FC<SupportProps> = ({
                     {submittedTicket.ticket.id}
                   </strong>
                   .{" "}
-                  {submittedTicket.savedToCloud
-                    ? "Our team will reply to your email within 48–72 hours."
-                    : "Because you are in Guest Mode, please also click below to send this directly via your email app."}
+                  {submittedTicket.emailDelivered
+                    ? "Your full message was also emailed to the owner. Expect a reply within 48–72 hours."
+                    : submittedTicket.savedToCloud
+                    ? "Your full message is saved in the cloud dashboard. You can also send a copy directly via email below."
+                    : "Because you are in Guest Mode, please click below to send your full message directly via your email app."}
                 </p>
-                {!submittedTicket.savedToCloud && (
+                <div
+                  className={`rounded-lg p-2.5 border text-[11px] whitespace-pre-wrap break-words ${
+                    isLight
+                      ? "bg-white/80 border-black/10 text-[#1C1917]"
+                      : "bg-black/30 border-white/10 text-[#F3EDE7]"
+                  }`}
+                >
+                  <div className="font-bold text-[10.5px] opacity-70 mb-1">
+                    {submittedTicket.ticket.subject}
+                  </div>
+                  {submittedTicket.ticket.message}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
                   <a
                     href={`mailto:${SUPPORT_ADMIN_EMAIL}?subject=${encodeURIComponent(
                       `[${submittedTicket.ticket.id}] ${submittedTicket.ticket.subject}`
                     )}&body=${encodeURIComponent(
-                      `Ticket ID: ${submittedTicket.ticket.id}\nName: ${submittedTicket.ticket.name}\nReply Email: ${submittedTicket.ticket.email}\nCategory: ${CATEGORY_LABELS[submittedTicket.ticket.category]}\nPlatform: ${submittedTicket.ticket.platform}\n\n${submittedTicket.ticket.message}`
+                      `Ticket ID: ${submittedTicket.ticket.id}\nName: ${submittedTicket.ticket.name}\nReply Email: ${submittedTicket.ticket.email}\nCategory: ${CATEGORY_LABELS[submittedTicket.ticket.category]}\nPlatform: ${submittedTicket.ticket.platform}\n\nMessage:\n${submittedTicket.ticket.message}`
                     )}`}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E8793A] hover:bg-[#F2925C] text-[#1C1512] font-bold text-[11px] transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    <span>Send via Email App</span>
+                    <span>Send Full Message via Email</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
-                )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(
+                        `[${submittedTicket.ticket.id}] ${submittedTicket.ticket.subject}\nFrom: ${submittedTicket.ticket.name} (${submittedTicket.ticket.email})\n\n${submittedTicket.ticket.message}`,
+                        `confirm-${submittedTicket.ticket.id}`
+                      )
+                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                      isLight
+                        ? "bg-white/80 border-black/15 text-[#1C1917] hover:bg-white"
+                        : "bg-white/[0.06] border-white/15 text-[#F3EDE7] hover:bg-white/[0.12]"
+                    }`}
+                  >
+                    {copiedId === `confirm-${submittedTicket.ticket.id}` ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-400" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" />
+                        <span>Copy Message</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             )}
 
@@ -747,6 +907,49 @@ export const Support: React.FC<SupportProps> = ({
                   })}
                 </div>
 
+                <label className="space-y-1 block pt-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-semibold opacity-80">Comment / Feature Request (optional)</span>
+                    <span className="opacity-55 tabular-nums">{subNote.length} / 1000</span>
+                  </div>
+                  <textarea
+                    rows={2}
+                    maxLength={1000}
+                    value={subNote}
+                    onChange={(e) => setSubNote(e.target.value)}
+                    placeholder="Tell us what cursor effects or features you want next..."
+                    className={`${inputClass} resize-y`}
+                  />
+                </label>
+
+                {notifPerm !== "unsupported" && (
+                  <button
+                    type="button"
+                    onClick={requestBrowserNotifications}
+                    className={`w-full px-3 py-2 rounded-lg border text-[11px] font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                      notifPerm === "granted"
+                        ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-400"
+                        : isLight
+                        ? "border-black/12 bg-black/[0.03] hover:bg-black/[0.06] text-[#1C1917]"
+                        : "border-white/12 bg-white/[0.03] hover:bg-white/[0.06] text-[#F3EDE7]"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Bell className="w-3.5 h-3.5 text-[#E8793A]" />
+                      <span>
+                        {notifPerm === "granted"
+                          ? "Browser Notifications Enabled"
+                          : notifPerm === "denied"
+                          ? "Browser Notifications Blocked in Settings"
+                          : "Enable Instant Browser Alerts"}
+                      </span>
+                    </span>
+                    <span className="text-[10px] opacity-80">
+                      {notifPerm === "granted" ? "On" : notifPerm === "denied" ? "Off" : "Allow →"}
+                    </span>
+                  </button>
+                )}
+
                 {subFeedback && (
                   <div
                     className={`rounded-lg px-3 py-2 text-[11px] border ${
@@ -864,57 +1067,111 @@ export const Support: React.FC<SupportProps> = ({
                   return (
                     <div
                       key={t.id}
-                      className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="py-4 flex flex-col gap-2.5"
                     >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[10.5px] font-bold text-[#E8793A]">
-                            {t.id}
-                          </span>
-                          <span
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                              isLight ? badge.light : badge.dark
-                            }`}
-                          >
-                            {badge.label}
-                          </span>
-                          <span className="text-[10.5px] opacity-60">
-                            {CATEGORY_LABELS[t.category] || t.category} · {t.platform}
-                          </span>
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                        <div className="min-w-0 space-y-1 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[10.5px] font-bold text-[#E8793A]">
+                              {t.id}
+                            </span>
+                            <span
+                              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                                isLight ? badge.light : badge.dark
+                              }`}
+                            >
+                              {badge.label}
+                            </span>
+                            <span className="text-[10.5px] opacity-60">
+                              {CATEGORY_LABELS[t.category] || t.category} · {t.platform}
+                            </span>
+                          </div>
+                          <h3 className="text-xs font-bold break-words">{t.subject}</h3>
                         </div>
-                        <h3 className="text-xs font-bold truncate">{t.subject}</h3>
-                        <p className="text-[11px] opacity-70 line-clamp-2">{t.message}</p>
+
                         {isOwner && (
-                          <p className="text-[10.5px] font-mono opacity-65">
-                            From: {t.name} ({t.email})
-                          </p>
+                          <select
+                            value={t.status}
+                            onChange={(e) =>
+                              handleStatusChange(t.id, e.target.value as SupportStatus)
+                            }
+                            className={`shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] border ${
+                              isLight
+                                ? "bg-white border-black/15 text-[#1C1917]"
+                                : "bg-black/40 border-white/15 text-[#F3EDE7]"
+                            }`}
+                            aria-label={`Update status for ${t.id}`}
+                          >
+                            <option value="open" className="text-[#1C1917]">
+                              Open
+                            </option>
+                            <option value="in_progress" className="text-[#1C1917]">
+                              In Progress
+                            </option>
+                            <option value="resolved" className="text-[#1C1917]">
+                              Resolved
+                            </option>
+                          </select>
                         )}
                       </div>
 
-                      {isOwner && (
-                        <select
-                          value={t.status}
-                          onChange={(e) =>
-                            handleStatusChange(t.id, e.target.value as SupportStatus)
-                          }
-                          className={`shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] border ${
-                            isLight
-                              ? "bg-white border-black/15 text-[#1C1917]"
-                              : "bg-black/40 border-white/15 text-[#F3EDE7]"
-                          }`}
-                          aria-label={`Update status for ${t.id}`}
-                        >
-                          <option value="open" className="text-[#1C1917]">
-                            Open
-                          </option>
-                          <option value="in_progress" className="text-[#1C1917]">
-                            In Progress
-                          </option>
-                          <option value="resolved" className="text-[#1C1917]">
-                            Resolved
-                          </option>
-                        </select>
-                      )}
+                      <div
+                        className={`rounded-lg px-3 py-2.5 border text-[11.5px] leading-relaxed whitespace-pre-wrap break-words ${
+                          isLight
+                            ? "bg-black/[0.025] border-black/10 text-[#2A221B]"
+                            : "bg-black/25 border-white/10 text-[#E6DDD4]"
+                        }`}
+                      >
+                        {t.message}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px]">
+                        <span className="font-mono opacity-65">
+                          {isOwner ? `From: ${t.name} (${t.email})` : `Sent: ${new Date(t.created_at).toLocaleString()}`}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              copyText(
+                                `[${t.id}] ${t.subject}\nFrom: ${t.name} (${t.email})\n\n${t.message}`,
+                                t.id
+                              )
+                            }
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md border text-[10.5px] font-semibold cursor-pointer transition-colors ${
+                              isLight
+                                ? "bg-black/[0.04] hover:bg-black/[0.08] border-black/12 text-[#1C1917]"
+                                : "bg-white/[0.05] hover:bg-white/[0.1] border-white/12 text-[#F3EDE7]"
+                            }`}
+                          >
+                            {copiedId === t.id ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-400" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>Copy Message</span>
+                              </>
+                            )}
+                          </button>
+
+                          {isOwner && (
+                            <a
+                              href={`mailto:${t.email}?subject=${encodeURIComponent(
+                                `Re: [${t.id}] ${t.subject}`
+                              )}&body=${encodeURIComponent(
+                                `Hi ${t.name},\n\nThanks for reaching out to Cursor Animator Studio!\n\n---\nYour original message:\n${t.message}`
+                              )}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#E8793A] hover:bg-[#F2925C] text-[#1C1512] text-[10.5px] font-bold transition-colors"
+                            >
+                              <Reply className="w-3 h-3" />
+                              <span>Reply</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   );
                 })}

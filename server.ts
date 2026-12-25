@@ -527,6 +527,186 @@ Provide concise, helpful, and friendly answers. Include markdown lists where app
     }
   });
 
+  // --- Optional server-side notification relay (/api/notify) ---
+  const notifyHits = new Map<string, number[]>();
+  const escapeHtml = (input: string): string =>
+    input
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  const stripHeaderChars = (input: string): string => input.replace(/[\r\n]+/g, " ").trim();
+  const isValidEmail = (value: string): boolean =>
+    value.length >= 5 && value.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+  app.post("/api/notify", async (req, res) => {
+    try {
+      const clientIp =
+        (typeof req.headers["x-forwarded-for"] === "string"
+          ? req.headers["x-forwarded-for"].split(",")[0].trim()
+          : req.ip) || "unknown";
+      const now = Date.now();
+      const windowMs = 10 * 60 * 1000;
+      const recent = (notifyHits.get(clientIp) || []).filter((ts) => now - ts < windowMs);
+      if (recent.length >= 10) {
+        return res.status(429).json({ delivered: false, reason: "rate_limited" });
+      }
+      recent.push(now);
+      notifyHits.set(clientIp, recent);
+
+      const raw = req.body && typeof req.body === "object" ? req.body : {};
+      const type =
+        raw.type === "support" || raw.type === "subscribe" || raw.type === "comment"
+          ? raw.type
+          : null;
+      const name = typeof raw.name === "string" ? stripHeaderChars(raw.name).slice(0, 100) : "";
+      const email = typeof raw.email === "string" ? stripHeaderChars(raw.email).slice(0, 320) : "";
+      const subject =
+        typeof raw.subject === "string" ? stripHeaderChars(raw.subject).slice(0, 160) : "";
+      const message = typeof raw.message === "string" ? raw.message.trim().slice(0, 2500) : "";
+      const ticketId =
+        typeof raw.ticketId === "string" ? stripHeaderChars(raw.ticketId).slice(0, 80) : "";
+      const allowedPlatforms = new Set(["web", "windows", "both"]);
+      const platform =
+        typeof raw.platform === "string" && allowedPlatforms.has(raw.platform)
+          ? raw.platform
+          : "web";
+      const allowedCategories = new Set([
+        "bug",
+        "windows-exe",
+        "google-signin",
+        "feature",
+        "general",
+      ]);
+      const category =
+        typeof raw.category === "string" && allowedCategories.has(raw.category)
+          ? raw.category
+          : "general";
+      const channels = raw.channels && typeof raw.channels === "object" ? raw.channels : {};
+      const channelLabels = [
+        channels.web ? "Web Studio" : "",
+        channels.desktop ? "Windows .EXE" : "",
+        channels.manual ? "3D Field Manual" : "",
+      ].filter(Boolean);
+
+      if (!type || !isValidEmail(email)) {
+        return res.status(400).json({ delivered: false, reason: "invalid_payload" });
+      }
+      if ((type === "support" || type === "comment") && message.length < 3) {
+        return res.status(400).json({ delivered: false, reason: "message_required" });
+      }
+
+      const resendKey = process.env.RESEND_API_KEY?.trim() || "";
+      const brevoKey = process.env.BREVO_API_KEY?.trim() || "";
+      const hasResend = Boolean(resendKey && !isKeyPlaceholder(resendKey));
+      const hasBrevo = Boolean(brevoKey && !isKeyPlaceholder(brevoKey));
+
+      if (!hasResend && !hasBrevo) {
+        return res.status(200).json({ delivered: false, reason: "no_email_provider" });
+      }
+
+      const toEmailRaw = process.env.NOTIFY_TO_EMAIL?.trim() || "mehraansh023@gmail.com";
+      const toEmail = isValidEmail(toEmailRaw) ? toEmailRaw : "mehraansh023@gmail.com";
+      const fromEmailRaw =
+        process.env.NOTIFY_FROM_EMAIL?.trim() ||
+        (hasResend ? "Cursor Animator Studio <onboarding@resend.dev>" : "noreply@example.com");
+
+      const heading =
+        type === "subscribe"
+          ? "New Update Subscriber"
+          : type === "comment"
+          ? "New Subscriber Comment"
+          : "New Support Ticket";
+      const mailSubject = stripHeaderChars(
+        `[CAS ${heading}] ${ticketId ? `[${ticketId}] ` : ""}${subject || name || email}`
+      ).slice(0, 180);
+
+      const safeMessageBlock =
+        message.length > 0 ? message : "(No additional message or comment provided)";
+
+      const textBody = [
+        `Cursor Animator Studio — ${heading}`,
+        ticketId ? `Ticket ID: ${ticketId}` : "",
+        `Name: ${name || "Creator"}`,
+        `Reply Email: ${email}`,
+        `Platform: ${platform}`,
+        type === "support" ? `Category: ${category}` : "",
+        channelLabels.length > 0 ? `Channels: ${channelLabels.join(", ")}` : "",
+        subject ? `Subject: ${subject}` : "",
+        "",
+        "Full Message / Comment:",
+        safeMessageBlock,
+      ]
+        .filter((line) => line !== "")
+        .join("\n");
+
+      const htmlBody = `
+        <div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#1c1512;color:#f3ede7;border-radius:12px;">
+          <h2 style="margin:0 0 12px;color:#e8793a;">${escapeHtml(heading)}</h2>
+          <p style="margin:4px 0;font-size:14px;"><strong>Name:</strong> ${escapeHtml(name || "Creator")}</p>
+          <p style="margin:4px 0;font-size:14px;"><strong>Reply Email:</strong> ${escapeHtml(email)}</p>
+          ${ticketId ? `<p style="margin:4px 0;font-size:14px;"><strong>Ticket ID:</strong> ${escapeHtml(ticketId)}</p>` : ""}
+          <p style="margin:4px 0;font-size:14px;"><strong>Platform:</strong> ${escapeHtml(platform)}</p>
+          ${type === "support" ? `<p style="margin:4px 0;font-size:14px;"><strong>Category:</strong> ${escapeHtml(category)}</p>` : ""}
+          ${channelLabels.length > 0 ? `<p style="margin:4px 0;font-size:14px;"><strong>Subscribed Alerts:</strong> ${escapeHtml(channelLabels.join(", "))}</p>` : ""}
+          ${subject ? `<p style="margin:4px 0;font-size:14px;"><strong>Subject:</strong> ${escapeHtml(subject)}</p>` : ""}
+          <div style="margin-top:16px;padding:14px;background:rgba(255,255,255,0.06);border-left:3px solid #e8793a;border-radius:6px;">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#b8ada3;margin-bottom:6px;">Full Message / Comment</div>
+            <div style="font-size:14px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(safeMessageBlock)}</div>
+          </div>
+        </div>
+      `;
+
+      if (hasResend) {
+        const resp = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${resendKey}`,
+          },
+          body: JSON.stringify({
+            from: fromEmailRaw,
+            to: [toEmail],
+            reply_to: email,
+            subject: mailSubject,
+            text: textBody,
+            html: htmlBody,
+          }),
+        });
+        if (!resp.ok) {
+          console.error("Notification relay failed (resend):", resp.status);
+          return res.status(200).json({ delivered: false, reason: "provider_error" });
+        }
+        return res.status(200).json({ delivered: true, provider: "resend" });
+      }
+
+      const senderEmail = isValidEmail(fromEmailRaw) ? fromEmailRaw : toEmail;
+      const resp = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "api-key": brevoKey,
+        },
+        body: JSON.stringify({
+          sender: { name: "Cursor Animator Studio", email: senderEmail },
+          to: [{ email: toEmail }],
+          replyTo: { email, name: name || "Creator" },
+          subject: mailSubject,
+          textContent: textBody,
+          htmlContent: htmlBody,
+        }),
+      });
+      if (!resp.ok) {
+        console.error("Notification relay failed (brevo):", resp.status);
+        return res.status(200).json({ delivered: false, reason: "provider_error" });
+      }
+      return res.status(200).json({ delivered: true, provider: "brevo" });
+    } catch {
+      return res.status(200).json({ delivered: false, reason: "server_error" });
+    }
+  });
+
   // Serve static assets or mount Vite dev server
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

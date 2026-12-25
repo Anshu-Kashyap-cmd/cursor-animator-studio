@@ -271,3 +271,14 @@
   - `public/sw.js` — Bumped service worker cache from `v4` to **`v5`**.
   - `PROMPT.md`, `AILOG.md` — Logged Prompt 35 & Entry 30.
 - **Note:** `package.json` and `package-lock.json` are already synced at `1.1.6`. Pushing to `main` updates GitHub Pages; creating & pushing tag `v1.1.6` triggers the Windows Setup + Portable `.EXE` CI/CD release build.
+
+## [2026-12-25] — Entry 31: Web Dev CSS/JS/HTML Export, Full Message Support/Subscriber Alerts & `/api/notify` Relay
+- **Files Created:**
+  - `src/lib/webCursorExport.ts` — Pure zero-dependency generator producing **Static CSS** (`.cur` base64), **Animated CSS** (`@keyframes` + `steps(1, end)`), **Animated JS** (touch-safe, `prefers-reduced-motion` safe, hotspot-aligned IIFE with `window.CASCursor.destroy()`), and **Standalone HTML Demo** (escaped title, inline status toggle without `alert()`).
+- **Files Updated:**
+  - `src/components/ExportModal.tsx` — Upgraded the CSS format card to **Web Code (CSS / JS / HTML)** (`WEB DEV` badge) with 4 sub-mode buttons, multi-frame batch selector + FPS/Delay override for animated modes, live animated Hover & Test Sandbox, Copy button, and format-matched `.css` / `.js` / `.html` download.
+  - `server.ts` & `.env.example` — Added optional, rate-limited, validated, HTML-escaped `POST /api/notify` supporting `RESEND_API_KEY` and `BREVO_API_KEY` via server-side `process.env` (no hardcoded secrets, no API-key UI). Delivers full message/comment text cleanly or returns `{ delivered: false, reason: "no_email_provider" }` safely when unconfigured.
+  - `src/db/support.ts` — Added resilient `sendEmailNotification()` helper with short timeout and silent static/offline fallback.
+  - `src/pages/Support.tsx` — Removed `line-clamp-2` truncation so full ticket messages always display (`whitespace-pre-wrap break-words`), added **Copy Message** & Owner **Reply via Email** (`mailto:` with quoted original message) buttons, added confirmation card full-message preview + email relay status + `mailto:` copy option, added optional **Comment / Feature Request** field on the Subscribe form (mirrored into `support_tickets` so zero `firestore.rules` changes needed), and added opt-in **Browser Notifications** (`Notification.requestPermission()`).
+  - `PROMPT.md`, `AILOG.md`, `VERSION.md` — Logged Prompt 36 & Entry 31.
+

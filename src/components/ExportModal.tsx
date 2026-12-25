@@ -21,16 +21,15 @@ import {
 } from "lucide-react";
 import { GlassPanel } from "./GlassPanel.tsx";
 import { ProjectFrame } from "../types.ts";
-import { writeCurFile } from "../engine/curWriter.ts";
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = "";
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary);
-}
+import {
+  WebExportMode,
+  buildStaticCurDataUrl,
+  buildStaticCssSnippet,
+  buildAnimatedCssSnippet,
+  buildAnimatedJsSnippet,
+  buildStandaloneHtmlDemo,
+  getWebExportMeta,
+} from "../lib/webCursorExport.ts";
 
 interface ExportModalProps {
   isOpen: boolean;
@@ -72,18 +71,52 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   // Synchronized FPS state for Dual Delay Binding
   const [customFps, setCustomFps] = useState(10);
 
-  // CSS format states
+  // Web Developer CSS / JS / HTML export states
+  const [webMode, setWebMode] = useState<WebExportMode>("animated-js");
   const [selectedCssFrameIndex, setSelectedCssFrameIndex] = useState<number>(activeFrameIndex);
   const [includeGlobal, setIncludeGlobal] = useState(false);
+  const [sandboxFrameIdx, setSandboxFrameIdx] = useState(0);
+  const [isSandboxHovering, setIsSandboxHovering] = useState(false);
 
   // Initialize/Reset frames when modal opens
   useEffect(() => {
     if (isOpen && frames) {
       setSelectedFrameIndices(frames.map((_, idx) => idx));
       setSelectedCssFrameIndex(activeFrameIndex);
+      setSandboxFrameIdx(0);
     }
     setExportDetails(null);
   }, [isOpen, frames, activeFrameIndex]);
+
+  // Animate hover sandbox cursor when hovering in animated web export modes
+  useEffect(() => {
+    if (
+      !isOpen ||
+      format !== "css" ||
+      webMode === "static-css" ||
+      !isSandboxHovering
+    ) {
+      return;
+    }
+    const pool = selectedFrameIndices.map((idx) => frames[idx]).filter(Boolean);
+    if (pool.length <= 1) return;
+    let cancelled = false;
+    let idx = 0;
+    let timerId = 0;
+    const step = () => {
+      if (cancelled) return;
+      idx = (idx + 1) % pool.length;
+      setSandboxFrameIdx(idx);
+      const delay = Math.max(16, useCustomDelay ? customDelayValue : pool[idx]?.duration_ms || 100);
+      timerId = window.setTimeout(step, delay);
+    };
+    const firstDelay = Math.max(16, useCustomDelay ? customDelayValue : pool[0]?.duration_ms || 100);
+    timerId = window.setTimeout(step, firstDelay);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [isOpen, format, webMode, isSandboxHovering, selectedFrameIndices, frames, useCustomDelay, customDelayValue]);
 
   // Synchronize Custom Delay with Custom FPS
   const handleFpsChange = (fps: number) => {
@@ -100,9 +133,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   if (!isOpen) return null;
 
+  const isStaticWebCss = format === "css" && webMode === "static-css";
+  const isSingleFrameFormat = format === "cur" || isStaticWebCss;
+  const webExportMeta = getWebExportMeta(webMode);
+
   // Live Metrics Estimator Calculations
-  const targetFramesCount = (format === "cur" || format === "css") ? 1 : selectedFrameIndices.length;
-  const targetFrames = (format === "cur" || format === "css")
+  const targetFramesCount = isSingleFrameFormat ? 1 : selectedFrameIndices.length;
+  const targetFrames = isSingleFrameFormat
     ? [frames[selectedCssFrameIndex] || frames[0]]
     : selectedFrameIndices.map((idx) => frames[idx]).filter(Boolean);
 
@@ -110,33 +147,37 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     return frames[selectedCssFrameIndex] || frames[activeFrameIndex] || frames[0];
   };
 
-  const getCssSnippet = (globalScope: boolean = false) => {
-    const frame = getSelectedCssFrame();
-    if (!frame) return "/* No frame selected */";
+  const getActiveWebSnippet = (): string => {
+    if (webMode === "static-css") {
+      return buildStaticCssSnippet(getSelectedCssFrame(), includeGlobal);
+    }
+    const multiFrames = selectedFrameIndices.map((idx) => frames[idx]).filter(Boolean);
+    const delayOverride = useCustomDelay ? customDelayValue : null;
+    if (webMode === "animated-css") {
+      return buildAnimatedCssSnippet(multiFrames, includeGlobal, delayOverride);
+    }
+    if (webMode === "animated-js") {
+      return buildAnimatedJsSnippet(multiFrames, delayOverride);
+    }
+    return buildStandaloneHtmlDemo(multiFrames, delayOverride, "Custom Animated Cursor Demo");
+  };
+
+  const activeWebSnippet = format === "css" ? getActiveWebSnippet() : "";
+
+  const getSandboxCursorStyle = (): string => {
+    const activeFrame =
+      webMode === "static-css"
+        ? getSelectedCssFrame()
+        : (selectedFrameIndices.map((idx) => frames[idx]).filter(Boolean)[
+            sandboxFrameIdx % Math.max(1, selectedFrameIndices.length)
+          ] || getSelectedCssFrame());
+    if (!activeFrame) return "auto";
     try {
-      const curBytes = writeCurFile(
-        frame.width,
-        frame.height,
-        frame.hotspot_x,
-        frame.hotspot_y,
-        frame.image_data
-      );
-      const base64Data = bytesToBase64(curBytes);
-      
-      if (globalScope) {
-        return `/* Apply custom cursor globally to the entire website */
-html, body {
-  cursor: url('data:image/x-icon;base64,${base64Data}') ${frame.hotspot_x} ${frame.hotspot_y}, auto;
-}`;
-      } else {
-        return `/* CSS Class Selector for Custom Cursor */
-.custom-cursor {
-  cursor: url('data:image/x-icon;base64,${base64Data}') ${frame.hotspot_x} ${frame.hotspot_y}, auto;
-}`;
-      }
-    } catch (err) {
-      console.error(err);
-      return "/* Error compiling frame into CUR base64 */";
+      const dataUrl =
+        webMode === "static-css" ? buildStaticCurDataUrl(activeFrame) : activeFrame.image_data;
+      return `url('${dataUrl}') ${Math.round(activeFrame.hotspot_x ?? 0)} ${Math.round(activeFrame.hotspot_y ?? 0)}, auto`;
+    } catch {
+      return "auto";
     }
   };
 
@@ -202,23 +243,26 @@ html, body {
     setExportDetails(null);
     try {
       if (format === "css") {
-        const frame = getSelectedCssFrame();
-        const cssSnippet = getCssSnippet(includeGlobal);
-        const blob = new Blob([cssSnippet], { type: "text/css;charset=utf-8" });
+        const snippet = getActiveWebSnippet();
+        const meta = getWebExportMeta(webMode);
+        const blob = new Blob([snippet], { type: meta.mime });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        const fileName = "custom_cursor";
         link.href = url;
-        link.download = `${fileName}.css`;
+        link.download = `${meta.fileName}.${meta.ext}`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
 
+        const totalMs = targetFrames.reduce(
+          (sum, f) => sum + (useCustomDelay ? customDelayValue : f?.duration_ms || 100),
+          0
+        );
         setExportDetails({
-          fileName,
-          sizeBytes: cssSnippet.length,
-          durationMs: frame.duration_ms,
+          fileName: meta.fileName,
+          sizeBytes: new Blob([snippet]).size,
+          durationMs: totalMs || 100,
         });
         return;
       }
@@ -308,11 +352,11 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
             <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider block">Frame Rate</span>
             <div className="flex items-baseline space-x-1">
               <span className="text-lg font-mono font-bold text-white">
-                {(format === "cur" || format === "css") ? "Static" : `${estimate.fps} FPS`}
+                {isSingleFrameFormat ? "Static" : `${estimate.fps} FPS`}
               </span>
             </div>
             <span className="text-[9px] text-[#B8ADA3] block truncate">
-              {(format === "cur" || format === "css") ? "Single Frame" : `${Math.round(1000 / estimate.fps)}ms interval`}
+              {isSingleFrameFormat ? "Single Frame" : `${Math.round(1000 / Math.max(1, estimate.fps))}ms interval`}
             </span>
           </div>
 
@@ -336,7 +380,7 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
               </span>
             </div>
             <span className="text-[9px] text-[#B8ADA3] block truncate">
-              {(format === "cur" || format === "css") ? "Active frame index" : `Loop: ${(estimate.totalDurationMs / 1000).toFixed(2)}s`}
+              {isSingleFrameFormat ? "Active frame index" : `Loop: ${(estimate.totalDurationMs / 1000).toFixed(2)}s`}
             </span>
           </div>
         </div>
@@ -442,7 +486,7 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
                   </div>
                 </button>
 
-                {/* CSS Web Custom Cursor Snippet */}
+                {/* Web Developer Code Export (CSS / Animated JS / HTML Demo) */}
                 <button
                   onClick={() => {
                     setFormat("css");
@@ -456,10 +500,13 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
                 >
                   <div className="font-bold text-xs flex items-center gap-1.5 text-white">
                     <Code className="w-4 h-4 text-[#E8793A]" />
-                    <span>CSS Web Snippet</span>
+                    <span>Web Code (CSS / JS / HTML)</span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-teal-400/20 text-teal-300 border border-teal-400/30 font-bold ml-auto">
+                      WEB DEV
+                    </span>
                   </div>
                   <div className="text-[9px] text-neutral-400 mt-1 leading-normal">
-                    Generate copy-pasteable base64 custom cursor CSS code directly.
+                    Export static CSS, @keyframes animated CSS, zero-dep JS player, or standalone HTML demo.
                   </div>
                 </button>
               </div>
@@ -535,18 +582,43 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
             ) : (
               <div className="p-4 rounded-xl bg-[#E8793A]/5 border border-[#E8793A]/20 space-y-3 flex flex-col justify-center">
                 <div className="flex items-center space-x-2 text-[#E8793A]">
-                  <Cpu className="w-5 h-5 shrink-0" />
-                  <span className="text-xs font-bold uppercase tracking-wider">True 32-Bit Transparent CSS</span>
+                  <Code className="w-5 h-5 shrink-0" />
+                  <span className="text-xs font-bold uppercase tracking-wider">Web Developer Mode</span>
                 </div>
                 <p className="text-[11px] text-[#B8ADA3] leading-relaxed">
-                  Web browsers require alpha-channel transparency for custom cursors. The generated CSS base64 snippet maintains lossless 32-bit pixel transparency.
+                  Lossless 32-bit alpha transparency with exact hotspot alignment. Pick a format below to copy-paste directly into any website, React/Next.js app, or portfolio.
                 </p>
+                <div className="grid grid-cols-2 gap-1.5 pt-1">
+                  {([
+                    { id: "static-css", label: "Static CSS", hint: ".cur base64" },
+                    { id: "animated-css", label: "Animated CSS", hint: "@keyframes" },
+                    { id: "animated-js", label: "Animated JS", hint: "Zero-dep IIFE" },
+                    { id: "html-demo", label: "HTML Demo", hint: "Open in browser" },
+                  ] as { id: WebExportMode; label: string; hint: string }[]).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setWebMode(opt.id);
+                        setExportDetails(null);
+                      }}
+                      className={`px-2.5 py-2 rounded-lg border text-left transition-all cursor-pointer ${
+                        webMode === opt.id
+                          ? "border-[#E8793A] bg-[#E8793A]/15 text-white"
+                          : "border-white/10 bg-black/25 text-[#B8ADA3] hover:bg-black/40"
+                      }`}
+                    >
+                      <div className="text-[10.5px] font-bold">{opt.label}</div>
+                      <div className="text-[8.5px] opacity-70">{opt.hint}</div>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
           {/* 2. Custom Frame Rate & Delay configurations (Dual Delay Binding) */}
-          {format !== "cur" && format !== "css" && (
+          {!isSingleFrameFormat && (
             <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-1.5 text-[#F3EDE7]">
@@ -665,7 +737,7 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
           )}
 
           {/* 3. Frame Batch Selector Panel (Only shown for Animated formats) */}
-          {format !== "cur" && format !== "css" && (
+          {!isSingleFrameFormat && (
             <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-1.5 text-[#F3EDE7]">
@@ -759,164 +831,183 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
             </div>
           )}
 
-          {/* 4. CSS Web Snippet Export Panel */}
+          {/* 4. Web Developer Code Export Panel (Static CSS, Animated CSS, Animated JS, HTML Demo) */}
           {format === "css" && (
             <div className="space-y-4">
-              {/* Frame selector */}
-              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-1.5 text-[#F3EDE7]">
-                    <Settings2 className="w-4 h-4 text-[#E8793A]" />
-                    <span className="text-xs font-bold uppercase tracking-wider">
-                      Select Target Frame for CSS Export
+              {/* Single frame selector (Static CSS only) */}
+              {webMode === "static-css" && (
+                <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-1.5 text-[#F3EDE7]">
+                      <Settings2 className="w-4 h-4 text-[#E8793A]" />
+                      <span className="text-xs font-bold uppercase tracking-wider">
+                        Select Target Frame for Static CSS
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-[#B8ADA3]">
+                      Frame {selectedCssFrameIndex + 1} of {frames.length} selected
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#B8ADA3]">
-                    Frame {selectedCssFrameIndex + 1} of {frames.length} selected
-                  </span>
+
+                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-40 overflow-y-auto p-1.5 rounded-lg bg-black/30 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                    {frames.map((frame, index) => {
+                      const isSelected = selectedCssFrameIndex === index;
+                      return (
+                        <div
+                          key={index}
+                          onClick={() => {
+                            setSelectedCssFrameIndex(index);
+                            setExportDetails(null);
+                          }}
+                          className={`relative aspect-square p-1 rounded-lg border flex flex-col items-center justify-between cursor-pointer transition-all select-none group ${
+                            isSelected
+                              ? "border-[#E8793A] bg-[#E8793A]/5 shadow-[0_0_8px_rgba(232,121,58,0.15)]"
+                              : "border-white/5 bg-white/[0.01] hover:border-white/10 hover:bg-white/[0.02]"
+                          }`}
+                        >
+                          <div className="absolute top-1 left-1.5 text-[9px] font-mono font-bold leading-none text-[#B8ADA3]">
+                            {index + 1}
+                          </div>
+
+                          <div className="w-8 h-8 mt-2 rounded bg-neutral-950 border border-white/5 flex items-center justify-center relative overflow-hidden mx-auto">
+                            <div
+                              className="absolute inset-0 bg-neutral-900/20 pointer-events-none"
+                              style={{
+                                backgroundImage:
+                                  "linear-gradient(45deg, #111 25%, transparent 25%), linear-gradient(-45deg, #111 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #111 75%), linear-gradient(-45deg, transparent 75%, #111 75%)",
+                                backgroundSize: "4px 4px",
+                                backgroundPosition: "0 0, 0 2px, 2px -2px, -2px 0px",
+                              }}
+                            />
+                            <img
+                              src={frame.image_data}
+                              alt={`F${index + 1}`}
+                              className="w-6 h-6 object-contain z-10 select-none image-render-pixelated"
+                            />
+                          </div>
+
+                          <div className="text-[8px] font-mono text-[#B8ADA3] font-semibold mt-1">
+                            Hotspot: {frame.hotspot_x},{frame.hotspot_y}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
+              )}
 
-                {/* Scrollable Frame Selector Thumbnails */}
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-40 overflow-y-auto p-1.5 rounded-lg bg-black/30 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-                  {frames.map((frame, index) => {
-                    const isSelected = selectedCssFrameIndex === index;
-                    return (
-                      <div
-                        key={index}
-                        onClick={() => {
-                          setSelectedCssFrameIndex(index);
-                          setExportDetails(null);
-                        }}
-                        className={`relative aspect-square p-1 rounded-lg border flex flex-col items-center justify-between cursor-pointer transition-all select-none group ${
-                          isSelected
-                            ? "border-[#E8793A] bg-[#E8793A]/5 shadow-[0_0_8px_rgba(232,121,58,0.15)]"
-                            : "border-white/5 bg-white/[0.01] hover:border-white/10 hover:bg-white/[0.02]"
-                        }`}
-                      >
-                        <div className="absolute top-1 left-1.5 text-[9px] font-mono font-bold leading-none text-[#B8ADA3]">
-                          {index + 1}
-                        </div>
-
-                        <div className="w-8 h-8 mt-2 rounded bg-neutral-950 border border-white/5 flex items-center justify-center relative overflow-hidden mx-auto">
-                          <div
-                            className="absolute inset-0 bg-neutral-900/20 pointer-events-none"
-                            style={{
-                              backgroundImage:
-                                "linear-gradient(45deg, #111 25%, transparent 25%), linear-gradient(-45deg, #111 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #111 75%), linear-gradient(-45deg, transparent 75%, #111 75%)",
-                              backgroundSize: "4px 4px",
-                              backgroundPosition: "0 0, 0 2px, 2px -2px, -2px 0px",
-                            }}
-                          />
-                          <img
-                            src={frame.image_data}
-                            alt={`F${index + 1}`}
-                            className="w-6 h-6 object-contain z-10 select-none image-render-pixelated"
-                          />
-                        </div>
-
-                        <div className="text-[8px] font-mono text-[#B8ADA3] font-semibold mt-1">
-                          Hotspot: {frame.hotspot_x},{frame.hotspot_y}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Interactive Hover Zone & Snippet Selector */}
+              {/* Interactive Hover Zone & Code Display */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                
                 {/* 1. Live Interactive Sandbox */}
                 <div
+                  onMouseEnter={() => setIsSandboxHovering(true)}
+                  onMouseLeave={() => setIsSandboxHovering(false)}
                   className="md:col-span-1 p-4 rounded-xl border-2 border-dashed border-[#E8793A]/30 bg-black/40 flex flex-col items-center justify-center text-center transition-colors group hover:border-[#E8793A]/60"
-                  style={{
-                    cursor: (() => {
-                      const frame = getSelectedCssFrame();
-                      if (!frame) return "auto";
-                      try {
-                        const curBytes = writeCurFile(
-                          frame.width,
-                          frame.height,
-                          frame.hotspot_x,
-                          frame.hotspot_y,
-                          frame.image_data
-                        );
-                        const base64Data = bytesToBase64(curBytes);
-                        return `url('data:image/x-icon;base64,${base64Data}') ${frame.hotspot_x} ${frame.hotspot_y}, auto`;
-                      } catch (e) {
-                        return "auto";
-                      }
-                    })()
-                  }}
+                  style={{ cursor: getSandboxCursorStyle() }}
                 >
                   <div className="w-10 h-10 rounded-full bg-[#E8793A]/10 flex items-center justify-center text-[#E8793A] mb-2 font-black text-lg group-hover:scale-110 transition-transform">
                     ✨
                   </div>
-                  <h4 className="text-xs font-bold text-[#F3EDE7] mb-1">Hover & Test Sandbox</h4>
+                  <h4 className="text-xs font-bold text-[#F3EDE7] mb-1">
+                    {webMode === "static-css" ? "Hover & Test Sandbox" : "Live Animated Hover Test"}
+                  </h4>
                   <p className="text-[10px] text-[#B8ADA3] leading-normal select-none">
-                    Move your mouse inside this box to test your custom cursor in real-time!
+                    Move your mouse inside this box to test your{" "}
+                    {webMode === "static-css" ? "static" : "animated"} cursor live!
                   </p>
                 </div>
 
                 {/* 2. Snippet Controls & Display */}
                 <div className="md:col-span-2 p-4 rounded-xl bg-black/30 border border-white/5 flex flex-col justify-between">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-                      CSS Integration Snippet
+                      {webExportMeta.buttonLabel} Snippet
                     </span>
-                    <div className="flex bg-neutral-900 rounded-lg p-0.5 border border-white/5">
-                      <button
-                        type="button"
-                        onClick={() => setIncludeGlobal(false)}
-                        className={`px-2.5 py-1 rounded text-[9px] font-bold transition-all cursor-pointer ${
-                          !includeGlobal
-                            ? "bg-[#E8793A] text-neutral-950"
-                            : "text-[#B8ADA3] hover:text-white"
-                        }`}
-                      >
-                        Class (.custom-cursor)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIncludeGlobal(true)}
-                        className={`px-2.5 py-1 rounded text-[9px] font-bold transition-all cursor-pointer ${
-                          includeGlobal
-                            ? "bg-[#E8793A] text-neutral-950"
-                            : "text-[#B8ADA3] hover:text-white"
-                        }`}
-                      >
-                        Global (html, body)
-                      </button>
-                    </div>
+                    {(webMode === "static-css" || webMode === "animated-css") && (
+                      <div className="flex bg-neutral-900 rounded-lg p-0.5 border border-white/5">
+                        <button
+                          type="button"
+                          onClick={() => setIncludeGlobal(false)}
+                          className={`px-2.5 py-1 rounded text-[9px] font-bold transition-all cursor-pointer ${
+                            !includeGlobal
+                              ? "bg-[#E8793A] text-neutral-950"
+                              : "text-[#B8ADA3] hover:text-white"
+                          }`}
+                        >
+                          Class Selector
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setIncludeGlobal(true)}
+                          className={`px-2.5 py-1 rounded text-[9px] font-bold transition-all cursor-pointer ${
+                            includeGlobal
+                              ? "bg-[#E8793A] text-neutral-950"
+                              : "text-[#B8ADA3] hover:text-white"
+                          }`}
+                        >
+                          Global (html, body)
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="relative">
-                    <pre className="p-3 rounded-lg bg-black/60 border border-white/5 font-mono text-[9px] text-teal-400 overflow-x-auto whitespace-pre leading-relaxed max-h-24 select-all scrollbar-thin">
-                      {getCssSnippet(includeGlobal)}
+                    <pre className="p-3 rounded-lg bg-black/60 border border-white/5 font-mono text-[9px] text-teal-400 overflow-x-auto whitespace-pre leading-relaxed max-h-36 select-all scrollbar-thin">
+                      {activeWebSnippet}
                     </pre>
                     <button
                       type="button"
                       onClick={() => {
-                        navigator.clipboard.writeText(getCssSnippet(includeGlobal));
+                        navigator.clipboard.writeText(activeWebSnippet);
                         setIsCssCopied(true);
                         setTimeout(() => setIsCssCopied(false), 2000);
                       }}
-                      className="absolute top-2 right-2 p-1.5 rounded bg-white/5 hover:bg-white/10 text-[#B8ADA3] hover:text-white transition-all cursor-pointer border border-white/5"
-                      title="Copy to clipboard"
+                      className="absolute top-2 right-2 px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[#F3EDE7] transition-all cursor-pointer border border-white/10 inline-flex items-center gap-1 text-[10px] font-semibold"
+                      title="Copy code to clipboard"
                     >
                       {isCssCopied ? (
-                        <Check className="w-3.5 h-3.5 text-[#7FBF8E]" />
+                        <>
+                          <Check className="w-3 h-3 text-[#7FBF8E]" />
+                          <span className="text-[#7FBF8E]">Copied</span>
+                        </>
                       ) : (
-                        <CopyIcon className="w-3.5 h-3.5" />
+                        <>
+                          <CopyIcon className="w-3 h-3" />
+                          <span>Copy</span>
+                        </>
                       )}
                     </button>
                   </div>
 
-                  <p className="text-[9px] text-[#B8ADA3] mt-2 leading-relaxed">
-                    💡 <strong>Pro-Tip:</strong> The `.cur` format is packed inside a Data URL using the original cursor hotspot coordinates <strong>({getSelectedCssFrame()?.hotspot_x}, {getSelectedCssFrame()?.hotspot_y})</strong>, ensuring perfect click alignment!
+                  <p className="text-[9.5px] text-[#B8ADA3] mt-2 leading-relaxed">
+                    {webMode === "animated-js" ? (
+                      <>
+                        Zero-dependency JS player: auto-skips touch screens, respects{" "}
+                        <strong>prefers-reduced-motion</strong>, and restores anytime via{" "}
+                        <code className="text-teal-300">window.CASCursor.destroy()</code>.
+                      </>
+                    ) : webMode === "html-demo" ? (
+                      <>
+                        Download and double-click the <strong>.html</strong> file to preview your
+                        animated cursor on a standalone test page in any browser.
+                      </>
+                    ) : webMode === "animated-css" ? (
+                      <>
+                        Pure CSS <code className="text-teal-300">@keyframes</code> loop using{" "}
+                        <strong>steps(1, end)</strong>. For guaranteed Safari/cross-browser
+                        animation, use <strong>Animated JS</strong>!
+                      </>
+                    ) : (
+                      <>
+                        The <code className="text-teal-300">.cur</code> is embedded with hotspot{" "}
+                        <strong>
+                          ({getSelectedCssFrame()?.hotspot_x}, {getSelectedCssFrame()?.hotspot_y})
+                        </strong>{" "}
+                        for pixel-accurate click alignment.
+                      </>
+                    )}
                   </p>
                 </div>
-
               </div>
             </div>
           )}
@@ -932,7 +1023,7 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
             <div className="grid grid-cols-3 gap-2.5 pt-1.5 text-xs font-mono">
               <div className="bg-black/20 p-2.5 rounded border border-white/5">
                 <div className="text-neutral-400 text-[9px] uppercase tracking-wider">File Name</div>
-                <div className="text-[#F3EDE7] font-semibold truncate mt-0.5">{exportDetails.fileName}.{format === "css" ? "css" : format === "theme" ? "zip" : format}</div>
+                <div className="text-[#F3EDE7] font-semibold truncate mt-0.5">{exportDetails.fileName}.{format === "css" ? webExportMeta.ext : format === "theme" ? "zip" : format}</div>
               </div>
               <div className="bg-black/20 p-2.5 rounded border border-white/5">
                 <div className="text-neutral-400 text-[9px] uppercase tracking-wider">Actual File Size</div>
@@ -957,7 +1048,7 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
 
           <button
             onClick={handleDownloadClick}
-            disabled={isCompiling || (format !== "cur" && format !== "css" && selectedFrameIndices.length === 0)}
+            disabled={isCompiling || (!isSingleFrameFormat && selectedFrameIndices.length === 0)}
             className="flex-[2] py-3 px-4 rounded-xl bg-[#E8793A] hover:bg-[#F2925C] text-[#1C1512] font-bold transition-all hover:scale-[1.01] active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-[#E8793A]/10 cursor-pointer disabled:opacity-40 disabled:pointer-events-none text-sm"
           >
             {isCompiling ? (
@@ -972,12 +1063,11 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
               <>
                 <FileDown className="w-4.5 h-4.5" />
                 <span>
-                  Compile & Download{" "}
                   {format === "css"
-                    ? ".CSS Stylesheet"
-                    : format === "theme"
-                    ? "Windows Theme .ZIP"
-                    : format.toUpperCase()}
+                    ? `Download ${webExportMeta.buttonLabel}`
+                    : `Compile & Download ${
+                        format === "theme" ? "Windows Theme .ZIP" : format.toUpperCase()
+                      }`}
                 </span>
               </>
             )}
@@ -1003,23 +1093,23 @@ rundll32.exe user32.dll,UpdatePerUserSystemParameters
                 [
                   {
                     step: 1,
-                    title: "Copy Snippet",
-                    desc: "Click the copy button inside the code block above to save the base64-encoded CSS cursor rule to your clipboard.",
+                    title: "Pick Web Format",
+                    desc: "Choose Static CSS (.cur), Animated CSS (@keyframes), zero-dep Animated JS, or a standalone HTML Demo page.",
                   },
                   {
                     step: 2,
-                    title: "Add to Stylesheet",
-                    desc: "Paste the copied CSS class or body rules directly into your web project's stylesheet (e.g., styles.css).",
+                    title: "Copy or Download",
+                    desc: "Click Copy inside the code block or download the ready-to-import .css / .js / .html file directly.",
                   },
                   {
                     step: 3,
-                    title: "Apply CSS Class",
-                    desc: "Apply the 'custom-cursor' class to any HTML container element, or apply globally using body/html selectors.",
+                    title: "Drop Into Your Site",
+                    desc: "Paste CSS into styles.css, load the JS script before </body>, or double-click the HTML file to test immediately.",
                   },
                   {
                     step: 4,
-                    title: "Hover & Verify",
-                    desc: "Test interaction in your browser! Your custom custom-styled cursors will align precisely using local hot-spot offsets.",
+                    title: "Clean & Accessible",
+                    desc: "Animated JS skips touch devices, respects prefers-reduced-motion, and restores via window.CASCursor.destroy().",
                   },
                 ].map((s) => (
                   <div key={s.step} className="p-3 rounded-lg bg-white/[0.01] border border-white/5 relative">

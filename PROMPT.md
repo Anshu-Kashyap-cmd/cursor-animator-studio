@@ -156,3 +156,8 @@
 
 ## Prompt 35 — Prepare Updated Windows `.EXE` Release (`v1.1.6`) via CI/CD Workflow & Full Website Version Notes
 - Requested launching the updated Windows `.EXE` installer through the GitHub Actions CI/CD workflow (`.github/workflows/build-windows-exe.yml`) with a complete feature changelog listed on both the GitHub Release and the website's Version History page.
+
+## Prompt 36 — Web Developer CSS/JS/HTML Export, Full Support/Subscriber Messages & Free Email Relay Options
+- Requested adding a web developer-friendly **CSS / Animated JS / HTML Demo** export format inside the Export modal so web devs can copy-paste or download ready-to-use cursor code.
+- Reported that when someone subscribed or sent a message/comment, only the email showed up without the full message text; requested fixing full message visibility, adding subscriber comments + browser notifications, and recommending free/open-source email sending platforms (EmailJS, FormSubmit.co, Web3Forms, Resend/Brevo, Listmonk/Nodemailer).
+
