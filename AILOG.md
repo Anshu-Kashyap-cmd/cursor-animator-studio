@@ -308,3 +308,12 @@
   - `src/pages/GuidesFaq.tsx` — Interactive, searchable, category-filtered in-app FAQ & Problem-Solver Guides page (`#/faq`) supporting Daylight Dial & Background Color Palette.
 - **Files Updated:** `index.html` (optimized `<title>` / `<meta name="description">`, `og:locale`, image alt tags, `@graph` JSON-LD with `SoftwareApplication` + `HowTo` + `FAQPage`), `public/sitemap.xml` (all 6 live URLs, updated `lastmod`), `src/App.tsx` (`#/faq` route), `src/pages/Landing.tsx` (footer `Guides & FAQ` link), `public/downloads/index.html` (top `Guides & FAQ` link), `README.md` (Why Switch summary + guide links).
 
+## [2026-12-25] — Entry 36: PageSpeed Insights & Lighthouse Optimizations
+- **Assets Optimized:** Compressed `src/assets/logo.png` (`500×500 280 KiB → 192×192 17 KiB`, saving `263 KiB`) and `public/logo.png` (`500×500 280 KiB → 94 KiB`, saving `186 KiB`).
+- **Console Error Eliminated (Best Practices `96 → 100`):** Removed unused `getDocFromServer` import and auto-invoked `testConnection()` startup ping in `src/db/firebase.ts` that caused anonymous `firestore.googleapis.com` `ERR_TIMED_OUT` errors.
+- **Render-Blocking Fonts Removed:** Moved Google Fonts out of `src/index.css` `@import` into `index.html` using `preconnect` + non-blocking `<link rel="preload" as="style" onload="...">` + `<noscript>` fallback.
+- **LCP & CLS Fixed (Performance + Agentic Browsing `1/2 → 2/2`):** Updated `src/components/TypingHeroText.tsx` to paint `<h1>Animate Windows Cursors</h1>` immediately on frame 1 and keep the subtitle typing animation inside a CSS `grid` stack overlaid on an invisible full-text sizer (zero pixel shift).
+- **Sequential Heading Hierarchy (Accessibility `98 → 100`):** Promoted `src/components/UploadZone.tsx` (`<h3> → <h2>`) and `src/pages/Landing.tsx` video banner (`<h4> → <h2>`).
+- **Explicit Image Dimensions & Loading Hints:** Added `width`/`height`, `decoding="async"`, `fetchPriority="high"` (hero logo), and `loading="lazy"` (below-the-fold logos & thumbnails) in `src/pages/Landing.tsx` and `src/components/CreatorBanner.tsx`.
+- **Code Splitting & Build Target:** Converted 8 secondary pages + `AuthModal` in `src/App.tsx` and `VideoToFramesExtractorModal` + `PolicyModal` in `src/pages/Landing.tsx` to `React.lazy()` + `<Suspense>`, and set `target: 'es2020'` + `minify: 'esbuild'` in `vite.config.ts`.
+

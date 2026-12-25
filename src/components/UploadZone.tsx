@@ -220,13 +220,13 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-xl font-bold tracking-tight text-[#F3EDE7]">
+            <h2 className="text-xl font-bold tracking-tight text-[#F3EDE7]">
               {mode === "auto"
                 ? "Upload static cursor to animate"
                 : mode === "video"
                 ? "Upload video to extract cursor frames"
                 : "Upload multiple frames"}
-            </h3>
+            </h2>
             <p className="text-sm text-[#B8ADA3] max-w-sm">
               {mode === "auto"
                 ? "Drag & drop a single .cur or .ico file, or click to browse. We will procedurally generate looping animations."

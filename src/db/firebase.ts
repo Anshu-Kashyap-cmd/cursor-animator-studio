@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDocFromServer } from "firebase/firestore";
+import { getFirestore, doc, setDoc } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import firebaseConfig from "../../firebase-applet-config.json";
 
@@ -18,20 +18,6 @@ export const storage = getStorage(app);
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
-
-/**
- * Startup connectivity check to detect offline/misconfigured Firestore early.
- */
-async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, "test", "connection"));
-  } catch (error) {
-    if (error instanceof Error && error.message.toLowerCase().includes("the client is offline")) {
-      console.error("Firestore connectivity issue: please check your Firebase configuration.");
-    }
-  }
-}
-testConnection();
 
 /**
  * Triggers Google Sign-In Popup via Firebase and syncs the user profile document.

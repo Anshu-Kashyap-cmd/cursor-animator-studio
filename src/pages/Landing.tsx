@@ -1,12 +1,22 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { MousePointer, Images, LayoutGrid, Settings, FileCode, Trash2, Edit3, FolderHeart, Sparkles, Video, Film, PlusCircle, LogIn, LogOut, User as UserIcon, Globe, Monitor, BookOpen, LifeBuoy } from "lucide-react";
 import logoAsset from "../assets/logo.png";
 import { UploadZone } from "../components/UploadZone.tsx";
 import { GlassPanel } from "../components/GlassPanel.tsx";
-import { VideoToFramesExtractorModal } from "../components/VideoToFramesExtractorModal.tsx";
 import { openCookieSettings } from "../components/CookieConsentModal.tsx";
 import { CreatorBanner } from "../components/CreatorBanner.tsx";
-import { PolicyModal, PolicyTab } from "../components/PolicyModal.tsx";
+import type { PolicyTab } from "../components/PolicyModal.tsx";
+
+const VideoToFramesExtractorModal = React.lazy(() =>
+  import("../components/VideoToFramesExtractorModal.tsx").then((m) => ({
+    default: m.VideoToFramesExtractorModal,
+  }))
+);
+const PolicyModal = React.lazy(() =>
+  import("../components/PolicyModal.tsx").then((m) => ({
+    default: m.PolicyModal,
+  }))
+);
 import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
 import { TypingHeroText } from "../components/TypingHeroText.tsx";
 import { ThemeDialButton } from "../components/ThemeDialButton.tsx";
@@ -128,7 +138,7 @@ export const Landing: React.FC<LandingProps> = ({
       <header className="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-3 mb-8">
         <div className="flex items-center space-x-3 shrink-0">
           <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2A1810] via-[#1C1512] to-[#2E1838] flex items-center justify-center shadow-lg shadow-[#E8793A]/20 border border-[#E8793A]/40 overflow-hidden shrink-0">
-            <img src={logoAsset} alt="Cursor Animator Studio Logo" className="w-full h-full object-contain p-1" />
+            <img src={logoAsset} alt="Cursor Animator Studio Logo" width={36} height={36} decoding="async" className="w-full h-full object-contain p-1" />
           </div>
           <span
             className={`font-bold text-lg tracking-tight bg-clip-text text-transparent ${
@@ -251,6 +261,9 @@ export const Landing: React.FC<LandingProps> = ({
                 <img
                   src={user.photoURL}
                   alt={user.displayName || "User"}
+                  width={28}
+                  height={28}
+                  decoding="async"
                   className="w-7 h-7 rounded-full border border-[#E8793A]/50 object-cover"
                 />
               ) : (
@@ -294,7 +307,7 @@ export const Landing: React.FC<LandingProps> = ({
           <div className="relative group mb-1">
             <div className="absolute -inset-1.5 bg-gradient-to-r from-[#E8793A] via-[#FFA873] to-[#A855F7] rounded-3xl blur-lg opacity-70 group-hover:opacity-100 transition duration-500"></div>
             <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-b from-[#2A1810] to-[#1C1512] border-2 border-[#E8793A]/60 p-2 shadow-2xl flex items-center justify-center overflow-hidden">
-              <img src={logoAsset} alt="Cursor Animator Studio Logo" className="w-full h-full object-contain filter drop-shadow-md" />
+              <img src={logoAsset} alt="Cursor Animator Studio Logo" width={80} height={80} fetchPriority="high" decoding="async" className="w-full h-full object-contain filter drop-shadow-md" />
             </div>
           </div>
 
@@ -367,7 +380,7 @@ export const Landing: React.FC<LandingProps> = ({
               <Film className="w-5 h-5" />
             </div>
             <div>
-              <h4
+              <h2
                 className={`text-xs font-bold flex items-center gap-1.5 ${
                   isLight ? "text-[#1C1512]" : "text-white"
                 }`}
@@ -376,7 +389,7 @@ export const Landing: React.FC<LandingProps> = ({
                 <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#E8793A] text-[#1C1512] font-bold">
                   NEW
                 </span>
-              </h4>
+              </h2>
               <p className={`text-[11px] ${isLight ? "text-[#57493C]" : "text-[#B8ADA3]"}`}>
                 Extract video frames, remove backgrounds (Chroma key), and apply color FX.
               </p>
@@ -419,6 +432,10 @@ export const Landing: React.FC<LandingProps> = ({
                       <img
                         src={p.frames[0].image_data}
                         alt={p.name}
+                        width={40}
+                        height={40}
+                        loading="lazy"
+                        decoding="async"
                         className="w-10 h-10 object-contain relative z-10 select-none pointer-events-none transform group-hover:scale-110 duration-200"
                       />
                     ) : (
@@ -464,13 +481,17 @@ export const Landing: React.FC<LandingProps> = ({
         </div>
       </main>
 
-      {/* Video Extractor Modal */}
-      <VideoToFramesExtractorModal
-        isOpen={isVideoModalOpen}
-        onClose={() => setIsVideoModalOpen(false)}
-        onFramesExtracted={handleVideoExtractedFrames}
-        initialFile={selectedVideoFile}
-      />
+      {/* Video Extractor Modal (lazy-loaded on demand) */}
+      {isVideoModalOpen && (
+        <Suspense fallback={null}>
+          <VideoToFramesExtractorModal
+            isOpen={isVideoModalOpen}
+            onClose={() => setIsVideoModalOpen(false)}
+            onFramesExtracted={handleVideoExtractedFrames}
+            initialFile={selectedVideoFile}
+          />
+        </Suspense>
+      )}
 
       {/* Creator & Portal Showcase Banner */}
       <section className="max-w-6xl mx-auto w-full px-2">
@@ -637,12 +658,16 @@ export const Landing: React.FC<LandingProps> = ({
         </div>
       </footer>
 
-      {/* Policy Modal */}
-      <PolicyModal
-        isOpen={isPolicyModalOpen}
-        onClose={() => setIsPolicyModalOpen(false)}
-        initialTab={policyModalTab}
-      />
+      {/* Policy Modal (lazy-loaded on demand) */}
+      {isPolicyModalOpen && (
+        <Suspense fallback={null}>
+          <PolicyModal
+            isOpen={isPolicyModalOpen}
+            onClose={() => setIsPolicyModalOpen(false)}
+            initialTab={policyModalTab}
+          />
+        </Suspense>
+      )}
 
       {/* In-App Delete Confirmation Modal */}
       {pendingDeleteProject && (

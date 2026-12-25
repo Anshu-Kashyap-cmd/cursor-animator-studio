@@ -17,8 +17,6 @@ const SUBTITLE_SEGMENTS: TextSegment[] = [
   { text: "!" },
 ];
 
-const HEADING_SPEED_MS = 50;
-const BETWEEN_PAUSE_MS = 220;
 const SUBTITLE_SPEED_MS = 18;
 
 export const TypingHeroText: React.FC = () => {
@@ -27,9 +25,8 @@ export const TypingHeroText: React.FC = () => {
     []
   );
 
-  const [headingCount, setHeadingCount] = useState(0);
   const [subtitleCount, setSubtitleCount] = useState(0);
-  const [phase, setPhase] = useState<"heading" | "pause" | "subtitle" | "done">("heading");
+  const [done, setDone] = useState(false);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -38,36 +35,24 @@ export const TypingHeroText: React.FC = () => {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReducedMotion) {
-      setHeadingCount(HEADING_TEXT.length);
       setSubtitleCount(totalSubtitleLength);
-      setPhase("done");
+      setDone(true);
       return;
     }
 
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    if (phase === "heading") {
-      if (headingCount < HEADING_TEXT.length) {
-        timer = setTimeout(() => setHeadingCount((c) => c + 1), HEADING_SPEED_MS);
-      } else {
-        setPhase("pause");
-      }
-    } else if (phase === "pause") {
-      timer = setTimeout(() => setPhase("subtitle"), BETWEEN_PAUSE_MS);
-    } else if (phase === "subtitle") {
-      if (subtitleCount < totalSubtitleLength) {
-        timer = setTimeout(() => setSubtitleCount((c) => c + 1), SUBTITLE_SPEED_MS);
-      } else {
-        setPhase("done");
-      }
+    if (subtitleCount >= totalSubtitleLength) {
+      setDone(true);
+      return;
     }
 
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, [phase, headingCount, subtitleCount, totalSubtitleLength]);
+    const timer = setTimeout(() => {
+      setSubtitleCount((c) => Math.min(totalSubtitleLength, c + 1));
+    }, SUBTITLE_SPEED_MS);
 
-  // Render subtitle segments progressively up to subtitleCount while keeping inline highlights intact
+    return () => clearTimeout(timer);
+  }, [subtitleCount, totalSubtitleLength]);
+
+  // Render subtitle segments progressively while keeping inline highlights intact
   let remaining = subtitleCount;
   const renderedSubtitle = SUBTITLE_SEGMENTS.map((seg, idx) => {
     if (remaining <= 0) return null;
@@ -82,38 +67,42 @@ export const TypingHeroText: React.FC = () => {
     );
   });
 
+  const fullSubtitleNodes = SUBTITLE_SEGMENTS.map((seg, idx) =>
+    seg.className ? (
+      <span key={idx} className={seg.className}>
+        {seg.text}
+      </span>
+    ) : (
+      <React.Fragment key={idx}>{seg.text}</React.Fragment>
+    )
+  );
+
   const fullSubtitleAria = SUBTITLE_SEGMENTS.map((s) => s.text).join("");
 
   return (
     <div className="space-y-4 w-full">
-      <h1
-        aria-label={HEADING_TEXT}
-        className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight min-h-[2.4em] sm:min-h-[1.2em] flex flex-wrap items-center justify-center"
-      >
+      <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight text-center">
         <span className="cas-hero-heading bg-gradient-to-b from-white to-[#B8ADA3] bg-clip-text text-transparent">
-          {HEADING_TEXT.slice(0, headingCount)}
+          {HEADING_TEXT}
         </span>
-        {(phase === "heading" || phase === "pause") && (
-          <span
-            aria-hidden="true"
-            className="inline-block w-[3px] h-[0.92em] ml-1.5 rounded-full bg-[#E8793A] shadow-[0_0_12px_rgba(232,121,58,0.85)] animate-pulse align-middle"
-          />
-        )}
       </h1>
 
       <p
         aria-label={fullSubtitleAria}
-        className="cas-hero-subtitle text-sm text-[#B8ADA3] leading-relaxed min-h-[4.8em] sm:min-h-[3.2em]"
+        className="cas-hero-subtitle text-sm text-[#B8ADA3] leading-relaxed grid place-items-center"
       >
-        {renderedSubtitle}
-        {(phase === "subtitle" || phase === "done") && (
+        <span aria-hidden="true" className="col-start-1 row-start-1 invisible select-none">
+          {fullSubtitleNodes}
+          <span className="inline-block w-[2px] h-[1.05em] ml-1 align-middle" />
+        </span>
+        <span aria-hidden="true" className="col-start-1 row-start-1">
+          {renderedSubtitle}
           <span
-            aria-hidden="true"
             className={`inline-block w-[2px] h-[1.05em] ml-1 rounded-full bg-[#E8793A] align-middle shadow-[0_0_8px_rgba(232,121,58,0.75)] ${
-              phase === "done" ? "animate-pulse" : "opacity-100"
+              done ? "animate-pulse" : "opacity-100"
             }`}
           />
-        )}
+        </span>
       </p>
     </div>
   );

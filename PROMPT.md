@@ -179,3 +179,7 @@
 ## Prompt 40 — Advanced SEO, Problem-Solver Guides & Dedicated FAQ Pages
 - Requested actionable SEO guidance for ranking on Google/Ahrefs/Semrush, a detailed problem-solving description (replacing complex legacy Windows cursor tools for everyday users & web devs), and separate SEO-friendly Guide & FAQ pages covering People Also Ask questions with thorough answers.
 
+## Prompt 41 — Python Open-Source SEO Tools & PageSpeed Insights / Lighthouse Fixes
+- Asked about older/open-source Python SEO/AEO/technical indexing tools.
+- Shared mobile PageSpeed Insights (`Performance 77`, `Accessibility 98`, `Best Practices 96`, `SEO 100`, `Agentic browsing 1/2`, `LCP 4.7s`, `CLS 0.121`) and DevTools Lighthouse screenshot (`Heading elements are not in a sequentially-descending order`, `1` console error) requesting real fixes.
+

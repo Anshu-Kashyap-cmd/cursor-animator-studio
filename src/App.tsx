@@ -1,17 +1,21 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { ProjectData, ProjectFrame } from "./types.ts";
 import { CursorFrame } from "./engine/curParser.ts";
 import { Landing } from "./pages/Landing.tsx";
-import { Editor } from "./pages/Editor.tsx";
-import { Dashboard } from "./pages/Dashboard.tsx";
-import { Settings } from "./pages/Settings.tsx";
-import { CommunityGallery } from "./pages/CommunityGallery.tsx";
-import { LegalCenter, LegalSectionId } from "./pages/LegalCenter.tsx";
-import { Guidebook } from "./pages/Guidebook.tsx";
-import { GuidesFaq } from "./pages/GuidesFaq.tsx";
-import { Support } from "./pages/Support.tsx";
-import { AuthModal } from "./components/AuthModal.tsx";
+import type { LegalSectionId } from "./pages/LegalCenter.tsx";
 import { OfflineIndicator } from "./components/OfflineIndicator.tsx";
+
+const Editor = React.lazy(() => import("./pages/Editor.tsx").then((m) => ({ default: m.Editor })));
+const Dashboard = React.lazy(() => import("./pages/Dashboard.tsx").then((m) => ({ default: m.Dashboard })));
+const Settings = React.lazy(() => import("./pages/Settings.tsx").then((m) => ({ default: m.Settings })));
+const CommunityGallery = React.lazy(() =>
+  import("./pages/CommunityGallery.tsx").then((m) => ({ default: m.CommunityGallery }))
+);
+const LegalCenter = React.lazy(() => import("./pages/LegalCenter.tsx").then((m) => ({ default: m.LegalCenter })));
+const Guidebook = React.lazy(() => import("./pages/Guidebook.tsx").then((m) => ({ default: m.Guidebook })));
+const GuidesFaq = React.lazy(() => import("./pages/GuidesFaq.tsx").then((m) => ({ default: m.GuidesFaq })));
+const Support = React.lazy(() => import("./pages/Support.tsx").then((m) => ({ default: m.Support })));
+const AuthModal = React.lazy(() => import("./components/AuthModal.tsx").then((m) => ({ default: m.AuthModal })));
 import { CookieConsentManager } from "./components/CookieConsentModal.tsx";
 import { VenomFloodOverlay, triggerVenomFlood } from "./components/ui/venom-button.tsx";
 import { auth, signInWithGoogle, signOut } from "./db/firebase.ts";
@@ -485,132 +489,140 @@ export default function App() {
         />
       )}
 
-      {currentPage === "gallery" && (
-        <CommunityGallery
-          user={user}
-          onLogin={() => setIsAuthModalOpen(true)}
-          onForkProject={(forked) => {
-            setActiveProject(forked);
-            setCurrentPage("editor");
-          }}
-          onNavigateHome={() => setCurrentPage("landing")}
-        />
-      )}
+      <Suspense
+        fallback={
+          <div className="min-h-screen flex items-center justify-center text-sm text-[#B8ADA3]">
+            Loading…
+          </div>
+        }
+      >
+        {currentPage === "gallery" && (
+          <CommunityGallery
+            user={user}
+            onLogin={() => setIsAuthModalOpen(true)}
+            onForkProject={(forked) => {
+              setActiveProject(forked);
+              setCurrentPage("editor");
+            }}
+            onNavigateHome={() => setCurrentPage("landing")}
+          />
+        )}
 
-      {currentPage === "editor" && activeProject && (
-        <Editor
-          user={user}
-          initialProject={activeProject}
-          onProjectChange={setActiveProject}
-          onLogin={() => setIsAuthModalOpen(true)}
-          onNavigateHome={() => {
-            saveActiveProjectSnapshot(null);
-            setActiveProject(null);
-            setCurrentPage("landing");
-          }}
-        />
-      )}
+        {currentPage === "editor" && activeProject && (
+          <Editor
+            user={user}
+            initialProject={activeProject}
+            onProjectChange={setActiveProject}
+            onLogin={() => setIsAuthModalOpen(true)}
+            onNavigateHome={() => {
+              saveActiveProjectSnapshot(null);
+              setActiveProject(null);
+              setCurrentPage("landing");
+            }}
+          />
+        )}
 
-      {currentPage === "dashboard" && (
-        <Dashboard
-          user={user}
-          onSelectProject={handleSelectProject}
-          onNavigateHome={() => setCurrentPage("landing")}
-        />
-      )}
+        {currentPage === "dashboard" && (
+          <Dashboard
+            user={user}
+            onSelectProject={handleSelectProject}
+            onNavigateHome={() => setCurrentPage("landing")}
+          />
+        )}
 
-      {currentPage === "settings" && (
-        <Settings
-          user={user}
-          onNavigateHome={() => setCurrentPage("landing")}
-          accentColor={accentColor}
-          setAccentColor={setAccentColor}
-          defaultDurationMs={defaultDurationMs}
-          setDefaultDurationMs={setDefaultDurationMs}
-          defaultFrameCount={defaultFrameCount}
-          setDefaultFrameCount={setDefaultFrameCount}
-          onLogout={handleSignOut}
-        />
-      )}
+        {currentPage === "settings" && (
+          <Settings
+            user={user}
+            onNavigateHome={() => setCurrentPage("landing")}
+            accentColor={accentColor}
+            setAccentColor={setAccentColor}
+            defaultDurationMs={defaultDurationMs}
+            setDefaultDurationMs={setDefaultDurationMs}
+            defaultFrameCount={defaultFrameCount}
+            setDefaultFrameCount={setDefaultFrameCount}
+            onLogout={handleSignOut}
+          />
+        )}
 
-      {currentPage === "legal" && (
-        <LegalCenter
-          initialSection={legalSection}
-          onNavigateHome={() => setCurrentPage("landing")}
-        />
-      )}
+        {currentPage === "legal" && (
+          <LegalCenter
+            initialSection={legalSection}
+            onNavigateHome={() => setCurrentPage("landing")}
+          />
+        )}
 
-      {currentPage === "guidebook" && (
-        <Guidebook
-          themeMode={themeMode}
-          daylightProgress={daylightProgress}
-          onThemeModeChange={setThemeMode}
-          onDaylightProgress={setDaylightProgress}
-          bgThemeId={bgThemeId}
-          customBgHex={customBgHex}
-          onBgThemeChange={setBgThemeId}
-          onCustomBgHexChange={setCustomBgHex}
-          onTryInEditor={handleTryInEditor}
-          onNavigateHome={() => setCurrentPage("landing")}
-          onNavigateTo={(page, section) => {
-            if (section) {
-              setLegalSection(section as LegalSectionId);
-            }
-            setCurrentPage(page);
-          }}
-        />
-      )}
+        {currentPage === "guidebook" && (
+          <Guidebook
+            themeMode={themeMode}
+            daylightProgress={daylightProgress}
+            onThemeModeChange={setThemeMode}
+            onDaylightProgress={setDaylightProgress}
+            bgThemeId={bgThemeId}
+            customBgHex={customBgHex}
+            onBgThemeChange={setBgThemeId}
+            onCustomBgHexChange={setCustomBgHex}
+            onTryInEditor={handleTryInEditor}
+            onNavigateHome={() => setCurrentPage("landing")}
+            onNavigateTo={(page, section) => {
+              if (section) {
+                setLegalSection(section as LegalSectionId);
+              }
+              setCurrentPage(page);
+            }}
+          />
+        )}
 
-      {currentPage === "support" && (
-        <Support
-          user={user}
-          themeMode={themeMode}
-          daylightProgress={daylightProgress}
-          onThemeModeChange={setThemeMode}
-          onDaylightProgress={setDaylightProgress}
-          bgThemeId={bgThemeId}
-          customBgHex={customBgHex}
-          onBgThemeChange={setBgThemeId}
-          onCustomBgHexChange={setCustomBgHex}
-          onLogin={() => setIsAuthModalOpen(true)}
-          onNavigateHome={() => setCurrentPage("landing")}
-          onNavigateTo={(page, section) => {
-            if (section) {
-              setLegalSection(section as LegalSectionId);
-            }
-            setCurrentPage(page);
-          }}
-        />
-      )}
+        {currentPage === "support" && (
+          <Support
+            user={user}
+            themeMode={themeMode}
+            daylightProgress={daylightProgress}
+            onThemeModeChange={setThemeMode}
+            onDaylightProgress={setDaylightProgress}
+            bgThemeId={bgThemeId}
+            customBgHex={customBgHex}
+            onBgThemeChange={setBgThemeId}
+            onCustomBgHexChange={setCustomBgHex}
+            onLogin={() => setIsAuthModalOpen(true)}
+            onNavigateHome={() => setCurrentPage("landing")}
+            onNavigateTo={(page, section) => {
+              if (section) {
+                setLegalSection(section as LegalSectionId);
+              }
+              setCurrentPage(page);
+            }}
+          />
+        )}
 
-      {currentPage === "faq" && (
-        <GuidesFaq
-          themeMode={themeMode}
-          daylightProgress={daylightProgress}
-          onThemeModeChange={setThemeMode}
-          onDaylightProgress={setDaylightProgress}
-          bgThemeId={bgThemeId}
-          customBgHex={customBgHex}
-          onBgThemeChange={setBgThemeId}
-          onCustomBgHexChange={setCustomBgHex}
-          onNavigateHome={() => setCurrentPage("landing")}
-          onNavigateTo={(page, section) => {
-            if (section) {
-              setLegalSection(section as LegalSectionId);
-            }
-            setCurrentPage(page);
-          }}
-        />
-      )}
+        {currentPage === "faq" && (
+          <GuidesFaq
+            themeMode={themeMode}
+            daylightProgress={daylightProgress}
+            onThemeModeChange={setThemeMode}
+            onDaylightProgress={setDaylightProgress}
+            bgThemeId={bgThemeId}
+            customBgHex={customBgHex}
+            onBgThemeChange={setBgThemeId}
+            onCustomBgHexChange={setCustomBgHex}
+            onNavigateHome={() => setCurrentPage("landing")}
+            onNavigateTo={(page, section) => {
+              if (section) {
+                setLegalSection(section as LegalSectionId);
+              }
+              setCurrentPage(page);
+            }}
+          />
+        )}
 
-      {/* Auth Modal for Google Sign In */}
-      {isAuthModalOpen && (
-        <AuthModal
-          onClose={() => setIsAuthModalOpen(false)}
-          onGoogleSignIn={handleGoogleSignIn}
-          onGuestSignIn={handleGuestSignIn}
-        />
-      )}
+        {/* Auth Modal for Google Sign In */}
+        {isAuthModalOpen && (
+          <AuthModal
+            onClose={() => setIsAuthModalOpen(false)}
+            onGoogleSignIn={handleGoogleSignIn}
+            onGuestSignIn={handleGuestSignIn}
+          />
+        )}
+      </Suspense>
 
       {/* Global API Key error notification overlay */}
       <AnimatePresence>
