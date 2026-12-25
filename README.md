@@ -26,6 +26,10 @@
 >
 > 🌐 **100% Free (Sign-In Required) — by Anshu Kashyap ([https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com))**  
 > Cursor Animator Studio is completely free to use. A quick sign-in is required to access all features and sync your workspace. Try it live at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**.
+>
+> **Why switch from complex legacy cursor editors?** Instead of installing outdated Windows software and juggling FFmpeg, separate background removers, and manual timing headers, any beginner or developer can drop in a video/GIF/PNG/`.CUR`, apply 1-click effects, align the click hotspot, and export Windows `.ANI`/`.CUR`/`install.inf` or web **CSS/JS/HTML** code in minutes.
+>
+> **Step-by-Step Guides & FAQ:** [Guides Hub](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/guides/) · [Video to .ANI](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/guides/video-to-ani-cursor.html) · [Install on Windows 11/10](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/guides/how-to-install-ani-cursor-windows-11.html) · [CSS / JS / HTML Cursors](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/guides/custom-animated-cursor-css-js.html)
 
 ---
 

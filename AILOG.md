@@ -299,3 +299,12 @@
 - **Files Updated:** `package.json`, `package-lock.json` (synced via `npm install --package-lock-only`), `index.html` (`softwareVersion: "1.1.7"`), `src/components/CookieConsentModal.tsx` (`CURRENT_APP_VERSION = "1.1.7"` + updated What's New copy), `src/components/BookFeatureClips.tsx` (`Setup v1.1.7`), `src/pages/LegalCenter.tsx` (added `v1.1.7` Latest Release card), `public/sw.js` (`cursor-animator-studio-v6`), `.github/workflows/build-windows-exe.yml` (added `v1.1.7` release highlights), `SECURITY.md`, `VERSION.md`, `README.md`, `PROMPT.md`, `AILOG.md`.
 - **Verification:** `npm ci --dry-run --ignore-scripts`, `npm run lint` (`tsc --noEmit`), and production build passed cleanly. Ready to sync to `main` and publish tag **`v1.1.7`**.
 
+## [2026-12-25] — Entry 35: Advanced SEO Schema, 4 Crawlable Guide Pages & Interactive FAQ Page
+- **Files Created:**
+  - `public/guides/index.html` — Static crawlable Guides & Detailed FAQ hub with Problem vs. Legacy Software table, `FAQPage` + `BreadcrumbList` JSON-LD.
+  - `public/guides/video-to-ani-cursor.html` — MP4/WebM to `.ANI` step-by-step guide with `HowTo` schema.
+  - `public/guides/how-to-install-ani-cursor-windows-11.html` — Windows 11/10 install (`install.inf` & `main.cpl`) & revert guide with `HowTo` schema.
+  - `public/guides/custom-animated-cursor-css-js.html` — Web Developer CSS / `@keyframes` / JS Player / HTML Demo guide with `HowTo` schema.
+  - `src/pages/GuidesFaq.tsx` — Interactive, searchable, category-filtered in-app FAQ & Problem-Solver Guides page (`#/faq`) supporting Daylight Dial & Background Color Palette.
+- **Files Updated:** `index.html` (optimized `<title>` / `<meta name="description">`, `og:locale`, image alt tags, `@graph` JSON-LD with `SoftwareApplication` + `HowTo` + `FAQPage`), `public/sitemap.xml` (all 6 live URLs, updated `lastmod`), `src/App.tsx` (`#/faq` route), `src/pages/Landing.tsx` (footer `Guides & FAQ` link), `public/downloads/index.html` (top `Guides & FAQ` link), `README.md` (Why Switch summary + guide links).
+

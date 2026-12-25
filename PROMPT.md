@@ -176,3 +176,6 @@
 - Confirmed `v1.1.6` is already published as Latest on GitHub Releases (with the old URL).
 - Requested bumping the project version to **`1.1.7`** first so the new Windows `.EXE` installer builds cleanly under `v1.1.7`.
 
+## Prompt 40 — Advanced SEO, Problem-Solver Guides & Dedicated FAQ Pages
+- Requested actionable SEO guidance for ranking on Google/Ahrefs/Semrush, a detailed problem-solving description (replacing complex legacy Windows cursor tools for everyday users & web devs), and separate SEO-friendly Guide & FAQ pages covering People Also Ask questions with thorough answers.
+

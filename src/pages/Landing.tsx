@@ -33,7 +33,7 @@ interface LandingProps {
   onSelectProject: (project: ProjectData) => void;
   onCreateProjectFromFrames: (frames: CursorFrame[], name: string, mode: "auto" | "manual") => void;
   onNavigateTo: (
-    page: "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support",
+    page: "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support" | "faq",
     section?: "privacy" | "terms" | "disclaimer" | "security" | "dmca" | "about" | "changelog"
   ) => void;
 }
@@ -609,6 +609,14 @@ export const Landing: React.FC<LandingProps> = ({
             className="hover:text-[#FFA873] text-[#F5E6D3] font-semibold transition-colors cursor-pointer"
           >
             3D Field Manual
+          </button>
+          <span className="text-white/10">•</span>
+          <button
+            type="button"
+            onClick={() => onNavigateTo("faq")}
+            className="hover:text-[#FFA873] text-[#F5E6D3] font-semibold transition-colors cursor-pointer"
+          >
+            Guides &amp; FAQ
           </button>
           <span className="text-white/10">•</span>
           <button

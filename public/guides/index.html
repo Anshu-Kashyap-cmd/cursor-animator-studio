@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#110d12" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/guides/" />
+    <title>Cursor Guides &amp; Detailed FAQ | Cursor Animator Studio</title>
+    <meta
+      name="description"
+      content="Solve custom cursor problems without complex legacy Windows software. Step-by-step .ANI, .CUR, Video-to-Cursor, and CSS/JS guides with detailed FAQ answers."
+    />
+    <meta property="og:site_name" content="Cursor Animator Studio" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Cursor Guides &amp; Detailed FAQ | Cursor Animator Studio" />
+    <meta
+      property="og:description"
+      content="Step-by-step tutorials and detailed answers on making animated Windows .ANI cursors, converting videos, installing themes, and exporting CSS/JS cursor code."
+    />
+    <meta property="og:url" content="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/guides/" />
+    <meta property="og:image" content="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/logo.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cursor Guides &amp; Detailed FAQ | Cursor Animator Studio" />
+    <meta
+      name="twitter:description"
+      content="Modern custom cursor creation made simple for beginners and web developers. Guides for .ANI, .CUR, MP4-to-cursor, Windows 11 install, and CSS/JS."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Cursor Animator Studio",
+                "item": "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Guides & FAQ",
+                "item": "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/guides/"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What problem does Cursor Animator Studio solve compared to old Windows cursor editors?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Legacy Windows cursor tools require complex installations, manual frame-by-frame drawing, separate background removers, and confusing binary settings. Cursor Animator Studio combines video-to-cursor extraction, auto-fit zoom, chroma keying, hotspot alignment, 80+ one-click effects, Windows .ANI/.CUR/install.inf exports, and web CSS/JS exports in one modern workspace that beginners can use in minutes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Cursor Animator Studio free to use?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Cursor Animator Studio is 100% free to use under the MIT License. A quick free account sign-in is required to access all features and sync your workspace across devices."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can a beginner make an animated Windows cursor without design or coding skills?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Drop in any PNG, GIF, .CUR, or short MP4/WebM video, pick a one-click animated effect preset (like Neon Pulse, Rainbow Comet, or Starlight Glitter), click the pointer tip to set the hotspot, and export a ready-to-install Windows .ANI file or 1-click install.inf ZIP pack."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are my videos and cursor files uploaded to a remote server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Video frame extraction, chroma keying, pixel effects, and .ANI/.CUR binary compilation run locally in your device's memory (browser or Windows desktop app)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I export custom animated cursors for websites (CSS, JavaScript, HTML)?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. The Export dialog includes a Web Dev code exporter that outputs Static CSS, Animated CSS (@keyframes), a zero-dependency Animated JS player with touch and reduced-motion safety, and a standalone HTML demo."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does Windows Defender SmartScreen sometimes show a warning on the .EXE?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Windows SmartScreen displays a warning on newly published indie executables until the binary is signed with a paid OV/EV certificate or builds publisher reputation. Every release includes a SHA256SUMS.txt checksum file so you can verify file integrity, or you can use the web version directly in Chrome, Edge, or Brave."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #110d12; color: #f3ede7; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 12% 0%, rgba(232, 121, 58, 0.17), transparent 36rem), radial-gradient(ellipse at 90% 12%, rgba(116, 84, 150, 0.15), transparent 34rem), #110d12; line-height: 1.65; }
+      a { color: #ffa873; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .shell { width: min(1040px, calc(100% - 32px)); margin: 0 auto; }
+      .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+      .brand { display: flex; align-items: center; gap: 11px; color: #fff; font-weight: 800; font-size: 15px; }
+      .brand img { width: 38px; height: 38px; object-fit: contain; }
+      .nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; font-weight: 700; }
+      .nav a { color: #d6cac0; }
+      .nav a:hover { color: #ffa873; }
+      .hero { padding: 52px 0 32px; }
+      .eyebrow { display: inline-block; border: 1px solid rgba(232,121,58,.35); border-radius: 999px; padding: 5px 12px; background: rgba(232,121,58,.1); color: #ffb787; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      h1 { margin: 16px 0 12px; font-size: clamp(30px, 5vw, 48px); line-height: 1.08; letter-spacing: -.03em; }
+      h2 { margin: 40px 0 14px; font-size: 23px; letter-spacing: -.02em; color: #fff; }
+      p.lead { max-width: 760px; color: #c9bdb4; font-size: 16px; margin: 0 0 22px; }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 800; text-decoration: none !important; }
+      .btn-primary { background: #e8793a; color: #1c1512; }
+      .btn-primary:hover { background: #f2925c; }
+      .btn-ghost { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: #f3ede7; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+      .card { display: block; padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); color: #f3ede7; }
+      .card:hover { border-color: rgba(232,121,58,.45); text-decoration: none; }
+      .card h3 { margin: 0 0 8px; font-size: 16px; color: #fff; }
+      .card p { margin: 0; font-size: 13px; color: #b8ada3; }
+      .card .tag { display: inline-block; margin-bottom: 8px; font-size: 10px; font-weight: 800; color: #ffa873; text-transform: uppercase; letter-spacing: .08em; }
+      table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; overflow: hidden; }
+      th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); vertical-align: top; }
+      th { background: rgba(232,121,58,.12); color: #ffd1a4; font-weight: 800; }
+      td { color: #d6cac0; }
+      details { margin-bottom: 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.025); padding: 14px 16px; }
+      summary { cursor: pointer; font-weight: 700; font-size: 14.5px; color: #fff; }
+      details p { margin: 10px 0 0; font-size: 13.5px; color: #c9bdb4; }
+      footer { margin-top: 52px; padding: 22px 0 32px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; color: #9c9087; }
+      footer a { color: #d6cac0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="../">
+          <img src="../logo.png" alt="Cursor Animator Studio logo" />
+          <span>Cursor Animator Studio</span>
+        </a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="../">Open Studio</a>
+          <a href="./">Guides &amp; FAQ</a>
+          <a href="../downloads/">Windows .EXE</a>
+          <a href="https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html" target="_blank" rel="noopener noreferrer">Project Page ↗</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <span class="eyebrow">Guides, Comparisons &amp; FAQ</span>
+          <h1>Custom Windows &amp; Web Cursors, Without Complex Software</h1>
+          <p class="lead">
+            For years, creating an animated Windows cursor (<code>.ANI</code>) or fixing a static pointer
+            (<code>.CUR</code>) meant installing bloated legacy utilities, removing backgrounds in a separate
+            image editor, and manually calculating timing headers. <strong>Cursor Animator Studio</strong>
+            replaces that fragile workflow with one clean, beginner-friendly workspace on both Web and Windows
+            Desktop — saving hours of trial and error.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="../">Launch Cursor Studio</a>
+            <a class="btn btn-ghost" href="../downloads/">Download Windows .EXE</a>
+            <a class="btn btn-ghost" href="../#/faq">Open Interactive FAQ</a>
+          </div>
+        </section>
+
+        <section>
+          <h2>Step-by-Step Guides</h2>
+          <div class="grid">
+            <a class="card" href="./video-to-ani-cursor.html">
+              <span class="tag">Video Guide</span>
+              <h3>Convert MP4 / WebM Video to Animated .ANI Cursor</h3>
+              <p>Trim clips, remove solid backgrounds with Chroma Key, auto-fit tiny cursors cleanly, set the click hotspot, and export crisp HD .ANI files.</p>
+            </a>
+            <a class="card" href="./how-to-install-ani-cursor-windows-11.html">
+              <span class="tag">Windows 10 / 11</span>
+              <h3>How to Install Custom .ANI &amp; .CUR Cursors Safely</h3>
+              <p>Use 1-click install.inf theme packs or Windows Mouse Settings (main.cpl), revert anytime, and verify downloaded .EXE SHA-256 checksums.</p>
+            </a>
+            <a class="card" href="./custom-animated-cursor-css-js.html">
+              <span class="tag">Web Developers</span>
+              <h3>Add Custom Animated Cursors with CSS, JS &amp; HTML</h3>
+              <p>Generate Static CSS, @keyframes Animated CSS, touch-safe JS Players, and ready-to-run HTML demos directly from your cursor project.</p>
+            </a>
+          </div>
+        </section>
+
+        <section>
+          <h2>What Problem Does Cursor Animator Studio Solve?</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Common User Pain Point</th>
+                <th>Old Legacy Windows Tools</th>
+                <th>Cursor Animator Studio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Steep Learning Curve</strong></td>
+                <td>Outdated menus, manual pixel editing, confusing RIFF/ACON settings.</td>
+                <td>Clean modern interface anyone can learn in minutes with live previews &amp; presets.</td>
+              </tr>
+              <tr>
+                <td><strong>Video-to-Cursor Effort</strong></td>
+                <td>Requires FFmpeg scripts + image editors + frame packers separately.</td>
+                <td>Built-in Video Extractor with trimming, Chroma Key, Auto-Fit Zoom &amp; hotspot picker.</td>
+              </tr>
+              <tr>
+                <td><strong>Broken .CUR Transparency</strong></td>
+                <td>Many web converters misread Windows DIB AND-masks, adding diagonal lines.</td>
+                <td>Direct binary DIB decoder supporting 1/4/8/16/24/32bpp icons cleanly.</td>
+              </tr>
+              <tr>
+                <td><strong>Web Developer Reuse</strong></td>
+                <td>Only exports Windows binary files; devs have to rebuild cursors by hand.</td>
+                <td>1-click export for Static CSS, Animated CSS, JS Player &amp; standalone HTML Demo.</td>
+              </tr>
+              <tr>
+                <td><strong>Privacy &amp; Cost</strong></td>
+                <td>Paid licenses, ad-heavy download sites, or remote server uploads.</td>
+                <td>100% Free (Sign-In Required), MIT licensed, and media processed locally in RAM.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>People Also Ask (Detailed FAQ)</h2>
+          <details open>
+            <summary>Is Cursor Animator Studio free to use?</summary>
+            <p>Yes. Cursor Animator Studio is completely free to use under the MIT License. A quick free account sign-in is required to access all features and sync your workspace across devices.</p>
+          </details>
+          <details>
+            <summary>Do I need to install heavy Windows software to make .ANI cursors?</summary>
+            <p>No. You can run Cursor Animator Studio directly in your browser (Chrome, Edge, Brave, Firefox) or install it as a lightweight PWA. If you prefer a standalone desktop app, official Windows Setup and Portable .EXE builds are also available on the Downloads page.</p>
+          </details>
+          <details>
+            <summary>How do I make sure my cursor clicks at the exact pointer tip?</summary>
+            <p>Use the Hotspot tool in the editor or Video Extractor. Click directly on the tip pixel of your arrow (or choose Top-Left / Center presets) and test it immediately in the Live Playground before exporting.</p>
+          </details>
+          <details>
+            <summary>Why did my video-to-cursor result look tiny in other tools?</summary>
+            <p>Wide MP4/WebM recordings usually have lots of empty margin around the cursor. Cursor Animator Studio includes Auto-Fit Cursor bounding-box cropping, a 64×64 default HD size (up to 128×128), and a manual 1.0×–4.0× Zoom slider so your cursor stays large and sharp.</p>
+          </details>
+          <details>
+            <summary>Can I revert back to the default Windows mouse cursor?</summary>
+            <p>Yes. Press Win + I, open Bluetooth &amp; devices → Mouse → Additional mouse settings → Pointers, choose “Windows Default (system scheme)”, and click Apply. Generated install.inf packs only touch user-level cursor schemes and never overwrite system binaries.</p>
+          </details>
+          <details>
+            <summary>Why does Windows SmartScreen warn when opening an unsigned .EXE?</summary>
+            <p>SmartScreen warns on newly released executables that are not signed with a paid OV/EV code signing certificate. Always verify the downloaded file's SHA-256 hash against SHA256SUMS.txt on the GitHub Release page before launching.</p>
+          </details>
+          <details>
+            <summary>What file formats can I import and export?</summary>
+            <p>Import PNG, JPEG, GIF, .CUR, .ICO, .ANI, and short MP4/WebM/MOV videos. Export Windows Animated Cursors (.ANI), Static Cursors (.CUR), 1-click install.inf theme .ZIP packs, Animated GIFs, PNG frame sequences, Spritesheets + JSON atlas, and Web Dev code (Static CSS, Animated CSS, JS Player, HTML Demo).</p>
+          </details>
+        </section>
+      </main>
+
+      <footer>
+        © 2026 Cursor Animator Studio · Created by <strong>Anshu Kashyap</strong> ·
+        <a href="https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html" target="_blank" rel="noopener noreferrer">Project Page</a> ·
+        <a href="https://anshukashyapdev.blogspot.com" target="_blank" rel="noopener noreferrer">More Projects</a> ·
+        <a href="https://anshukashyapdev.blogspot.com/p/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy</a> ·
+        <a href="https://anshukashyapdev.blogspot.com/p/terms-of-use.html" target="_blank" rel="noopener noreferrer">Terms</a> ·
+        <a href="https://anshukashyapdev.blogspot.com/p/code-signing-policy.html" target="_blank" rel="noopener noreferrer">Security</a> ·
+        <a href="https://anshukashyapdev.blogspot.com/p/support.html" target="_blank" rel="noopener noreferrer">Support</a>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -8,6 +8,7 @@ import { Settings } from "./pages/Settings.tsx";
 import { CommunityGallery } from "./pages/CommunityGallery.tsx";
 import { LegalCenter, LegalSectionId } from "./pages/LegalCenter.tsx";
 import { Guidebook } from "./pages/Guidebook.tsx";
+import { GuidesFaq } from "./pages/GuidesFaq.tsx";
 import { Support } from "./pages/Support.tsx";
 import { AuthModal } from "./components/AuthModal.tsx";
 import { OfflineIndicator } from "./components/OfflineIndicator.tsx";
@@ -77,7 +78,7 @@ function createStarterCursorFrame(): CursorFrame {
   };
 }
 
-type AppPage = "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support";
+type AppPage = "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support" | "faq";
 
 const VALID_PAGES: readonly AppPage[] = [
   "landing",
@@ -88,6 +89,7 @@ const VALID_PAGES: readonly AppPage[] = [
   "legal",
   "guidebook",
   "support",
+  "faq",
 ];
 
 const VALID_LEGAL_SECTIONS: readonly LegalSectionId[] = [
@@ -571,6 +573,26 @@ export default function App() {
           onBgThemeChange={setBgThemeId}
           onCustomBgHexChange={setCustomBgHex}
           onLogin={() => setIsAuthModalOpen(true)}
+          onNavigateHome={() => setCurrentPage("landing")}
+          onNavigateTo={(page, section) => {
+            if (section) {
+              setLegalSection(section as LegalSectionId);
+            }
+            setCurrentPage(page);
+          }}
+        />
+      )}
+
+      {currentPage === "faq" && (
+        <GuidesFaq
+          themeMode={themeMode}
+          daylightProgress={daylightProgress}
+          onThemeModeChange={setThemeMode}
+          onDaylightProgress={setDaylightProgress}
+          bgThemeId={bgThemeId}
+          customBgHex={customBgHex}
+          onBgThemeChange={setBgThemeId}
+          onCustomBgHexChange={setCustomBgHex}
           onNavigateHome={() => setCurrentPage("landing")}
           onNavigateTo={(page, section) => {
             if (section) {
