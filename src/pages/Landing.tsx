@@ -505,9 +505,9 @@ export const Landing: React.FC<LandingProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <a
-              href="https://aicreation2026.blogspot.com"
+              href="https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html"
               target="_blank"
               rel="noopener noreferrer"
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border font-extrabold text-xs transition-all shadow-sm shadow-[#E8793A]/10 ${
@@ -516,7 +516,20 @@ export const Landing: React.FC<LandingProps> = ({
                   : "bg-[#E8793A]/15 hover:bg-[#E8793A]/30 border-[#E8793A]/50 text-[#FFA873] hover:text-white"
               }`}
             >
-              <span>aicreation2026.blogspot.com</span>
+              <span>Project Page</span>
+              <span className="text-[10px]">&rarr;</span>
+            </a>
+            <a
+              href="https://anshukashyapdev.blogspot.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border font-bold text-xs transition-all ${
+                isLight
+                  ? "bg-black/[0.04] hover:bg-black/[0.08] border-black/15 text-[#4A3D31]"
+                  : "bg-white/[0.04] hover:bg-white/[0.09] border-white/15 text-[#D6CAC0] hover:text-white"
+              }`}
+            >
+              <span>More Projects</span>
               <span className="text-[10px]">&rarr;</span>
             </a>
             <span className="font-mono text-[10px] text-neutral-500 hidden md:inline">

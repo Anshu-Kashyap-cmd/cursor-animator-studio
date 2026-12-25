@@ -227,8 +227,20 @@ if (!SINGLE_INSTANCE_LOCK) {
           },
           { type: 'separator' },
           {
-            label: 'Creator Hub (Anshu Kashyap)',
-            click: () => shell.openExternal('https://aicreation2026.blogspot.com'),
+            label: 'Project Page (Cursor Animator Studio)',
+            click: () => shell.openExternal('https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html'),
+          },
+          {
+            label: 'More Projects / Creator Hub (Anshu Kashyap)',
+            click: () => shell.openExternal('https://anshukashyapdev.blogspot.com'),
+          },
+          {
+            label: 'Support & Contact',
+            click: () => shell.openExternal('https://anshukashyapdev.blogspot.com/p/support.html'),
+          },
+          {
+            label: 'Code Signing & Security Policy',
+            click: () => shell.openExternal('https://anshukashyapdev.blogspot.com/p/code-signing-policy.html'),
           },
           {
             label: 'GitHub Releases',

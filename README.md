@@ -1,9 +1,9 @@
 # 🖱️ Cursor Animator Studio (.CUR / .ANI Creator & Video Processor)
 
 [![Live Web App](https://img.shields.io/badge/Live%20Web%20App-anshu--kashyap--cmd.github.io-success?style=for-the-badge&logo=googlechrome&logoColor=white)](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)
-[![Sponsor](https://img.shields.io/badge/Sponsor-Support%20Project-FF69B4?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://aicreation2026.blogspot.com)
-[![Creator](https://img.shields.io/badge/Created%20By-Anshu%20Kashyap-FFA873?style=for-the-badge&logo=codeforces&logoColor=white)](https://aicreation2026.blogspot.com)
-[![Website](https://img.shields.io/badge/Official%20Hub-aicreation2026.blogspot.com-E8793A?style=for-the-badge&logo=blogger&logoColor=white)](https://aicreation2026.blogspot.com)
+[![Sponsor](https://img.shields.io/badge/Sponsor-Support%20Project-FF69B4?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://anshukashyapdev.blogspot.com)
+[![Creator](https://img.shields.io/badge/Created%20By-Anshu%20Kashyap-FFA873?style=for-the-badge&logo=codeforces&logoColor=white)](https://anshukashyapdev.blogspot.com)
+[![Website](https://img.shields.io/badge/Official%20Hub-anshukashyapdev.blogspot.com-E8793A?style=for-the-badge&logo=blogger&logoColor=white)](https://anshukashyapdev.blogspot.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](./LICENSE)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-7FBF8E.svg?style=for-the-badge&logo=shield)](./SECURITY.md)
 [![Privacy & Auth](https://img.shields.io/badge/Auth-Google%20Sign--In-blue.svg?style=for-the-badge&logo=google)](./PRIVACY_POLICY.md)
@@ -17,14 +17,15 @@
 ---
 
 ### 🚀 **Live Web Application:** **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**
-### 👑 **Author & Creator:** **[Anshu Kashyap](https://aicreation2026.blogspot.com)**
-### 🌐 **Official Website:** **[https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**
+### 📄 **Official Project Page:** **[https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html](https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html)**
+### 👑 **Author & More Projects:** **[Anshu Kashyap — anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)**
 
 ---
 
 > **Cursor Animator Studio** is an all-in-one, professional web workstation created by **Anshu Kashyap** for designing, animating, converting, and exporting high-fidelity Windows Animated Cursors (`.ani`), Static Cursors (`.cur`), Animated GIFs, and Spritesheets. Featuring client-side hardware-accelerated **Video-to-Frames Extraction**, custom visual effects, timeline tweening, chroma key background removal, and Google Firebase cloud project synchronization.
 >
-> 🌐 **Try it Live Online:** Run the application directly in your browser at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)** (Guest Export Mode or optional Google Login for Cloud Sync). Official portal & updates: **[aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**.
+> 🌐 **100% Free (Sign-In Required) — by Anshu Kashyap ([https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com))**  
+> Cursor Animator Studio is completely free to use. A quick sign-in is required to access all features and sync your workspace. Try it live at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**.
 
 ---
 
@@ -234,9 +235,10 @@ Export your creations in multiple industry-standard formats:
 
 | Document | Description | Direct Link |
 |---|---|---|
-| **Security Policy** | Binary sanitization, zero server vulnerability, responsible vulnerability disclosure | [SECURITY.md](./SECURITY.md) |
-| **Privacy Policy** | 100% Client-side local in-memory guarantee, zero tracking, no cookies | [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) |
-| **Disclaimer & Terms** | MIT open-source warranty, user ownership of created assets, trademark compatibility | [DISCLAIMER.md](./DISCLAIMER.md) |
+| **Security Policy** | Binary sanitization, zero server vulnerability, responsible vulnerability disclosure | [SECURITY.md](./SECURITY.md) · [Online Policy](https://anshukashyapdev.blogspot.com/p/code-signing-policy.html) |
+| **Privacy Policy** | 100% Client-side local in-memory guarantee, zero tracking, no ad cookies | [PRIVACY_POLICY.md](./PRIVACY_POLICY.md) · [Online Policy](https://anshukashyapdev.blogspot.com/p/privacy-policy.html) |
+| **Disclaimer & Terms** | MIT open-source warranty, user ownership of created assets, trademark compatibility | [DISCLAIMER.md](./DISCLAIMER.md) · [Terms of Use](https://anshukashyapdev.blogspot.com/p/terms-of-use.html) |
+| **Support & Contact** | Direct developer support, bug reports, and release help | [Support Portal](https://anshukashyapdev.blogspot.com/p/support.html) |
 | **Official License** | Standard MIT Open Source License | [LICENSE](./LICENSE) |
 
 ---
@@ -247,12 +249,13 @@ Export your creations in multiple industry-standard formats:
 |---|---|
 | **Author / Creator** | **Anshu Kashyap** |
 | **Live Web Application** | **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)** |
-| **Official Website & Portal** | **[aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)** |
-| **Direct Portal URL** | `https://aicreation2026.blogspot.com` |
+| **Project Page** | **[Cursor Animator Studio Page](https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html)** |
+| **Developer Hub (More Projects)** | **[anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)** |
+| **Pricing & Access** | Free to use • Free account sign-in required |
 | **Specialization** | AI Tools, Digital Studios, Software Design & Graphic Utilities |
 
-> **🚀 Try Online**: Access the full live web application directly at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**. Export locally in Guest Mode or sign in with your Google account to sync your cursors across devices.  
-> **Connect & Explore**: For exclusive software releases, custom cursor packs, animated templates, and technical tutorials, visit the official portal at **[https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**.
+> **🚀 Try Online**: Access the full live web application directly at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**. Cursor Animator Studio is completely free to use. A quick sign-in is required to access all features and sync your workspace.  
+> **Connect & Explore**: For exclusive software releases, custom cursor packs, animated templates, and technical tutorials, visit the official portal at **[https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)**.
 
 ---
 
@@ -263,7 +266,7 @@ If you find **Cursor Animator Studio** useful for your projects, animations, or 
 - ⭐ **Star the Repository**: Click the **Star** button at the top right to boost discoverability on GitHub!
 - 🔀 **Fork & Contribute**: Help improve features, report bugs, or submit custom cursor presets.
 - 💖 **Sponsor on GitHub**: Click the **"Sponsor"** button on this repository.
-- ☕ **Support on Official Portal**: Visit **[aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)** for sponsorship options and direct creator support.
+- ☕ **Support on Official Portal**: Visit **[anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)** (or **[Support & Contact](https://anshukashyapdev.blogspot.com/p/support.html)**) for sponsorship options and direct creator support.
 
 ---
 
@@ -295,6 +298,6 @@ The current Windows release is **v1.1.5**. Never put access tokens, signing keys
 ## 📄 License & Credits
 
 - **Architect & Lead Developer:** **Anshu Kashyap**
-- **Official Hub:** **[aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)**
+- **Official Hub:** **[anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)**
 - Built with ❤️ using React 19, TypeScript, and Tailwind CSS.
-- Free for personal and commercial cursor creation.
+- Free to use • Free account sign-in required.

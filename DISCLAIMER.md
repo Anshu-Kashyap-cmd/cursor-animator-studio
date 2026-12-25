@@ -4,7 +4,8 @@
 **Project:** Cursor Animator Studio  
 **Live Web Application:** [https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)  
 **Author / Creator:** Anshu Kashyap  
-**Official Portal:** [aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)  
+**Official Portal:** [anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)  
+**Official Terms of Use URL:** [https://anshukashyapdev.blogspot.com/p/terms-of-use.html](https://anshukashyapdev.blogspot.com/p/terms-of-use.html)  
 
 ---
 
@@ -41,7 +42,7 @@ The maintainers and creators make no representations or warranties regarding sys
 ## 🌐 4. Third-Party Links & Creator Network
 
 Cursor Animator Studio links directly to the official development hub:
-- **Official Creator Website**: [https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)
+- **Official Creator Website**: [https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)
 
 We do not control the content or practices of any external sites you may visit through external links.
 
@@ -50,4 +51,6 @@ We do not control the content or practices of any external sites you may visit t
 ## 🤝 5. Questions & Feedback
 For inquiries regarding permissions, licensing, or attribution:
 - **Author**: Anshu Kashyap
-- **Official Blog**: [https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)
+- **Official Blog**: [https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)
+- **Terms of Use**: [https://anshukashyapdev.blogspot.com/p/terms-of-use.html](https://anshukashyapdev.blogspot.com/p/terms-of-use.html)
+- **Support / Contact**: [https://anshukashyapdev.blogspot.com/p/support.html](https://anshukashyapdev.blogspot.com/p/support.html)

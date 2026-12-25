@@ -124,13 +124,13 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
         </div>
 
         <a
-          href="https://aicreation2026.blogspot.com"
+          href="https://anshukashyapdev.blogspot.com"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E8793A]/15 hover:bg-[#E8793A]/25 border border-[#E8793A]/35 text-xs font-bold text-[#FFA873] transition-all"
         >
           <Globe className="w-3.5 h-3.5" />
-          <span>aicreation2026.blogspot.com</span>
+          <span>anshukashyapdev.blogspot.com</span>
           <ExternalLink className="w-3 h-3" />
         </a>
       </header>
@@ -233,6 +233,15 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
                     We use zero third-party ad networks, behavioral tracking pixels, or
                     data brokers. You may delete any project from your dashboard at any
                     time, or clear local IndexedDB storage from your browser settings.
+                    Official Privacy Policy:{" "}
+                    <a
+                      href="https://anshukashyapdev.blogspot.com/p/privacy-policy.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#FFA873] underline font-bold"
+                    >
+                      anshukashyapdev.blogspot.com/p/privacy-policy.html
+                    </a>
                   </p>
                 </div>
               </div>
@@ -271,6 +280,15 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
                     Cloud sync and community features depend on Firebase infrastructure and
                     may be updated, throttled, or paused for maintenance. Local editing and
                     exports continue to work offline as a PWA or Windows `.exe` app.
+                    Official Terms of Use:{" "}
+                    <a
+                      href="https://anshukashyapdev.blogspot.com/p/terms-of-use.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#FFA873] underline font-bold"
+                    >
+                      anshukashyapdev.blogspot.com/p/terms-of-use.html
+                    </a>
                   </p>
                 </div>
               </div>
@@ -355,15 +373,23 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
 
                   <h3 className="text-sm font-bold text-white pt-2">Report a Vulnerability</h3>
                   <p>
-                    If you discover a security bug, please report it responsibly via the
-                    official GitHub repository or Creator Hub at{" "}
+                    If you discover a security bug, please review our Code Signing &amp; Security Policy at{" "}
                     <a
-                      href="https://aicreation2026.blogspot.com"
+                      href="https://anshukashyapdev.blogspot.com/p/code-signing-policy.html"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[#FFA873] underline font-bold"
                     >
-                      aicreation2026.blogspot.com
+                      anshukashyapdev.blogspot.com/p/code-signing-policy.html
+                    </a>{" "}
+                    and report it responsibly via the official GitHub repository or{" "}
+                    <a
+                      href="https://anshukashyapdev.blogspot.com/p/support.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#FFA873] underline font-bold"
+                    >
+                      Support page
                     </a>{" "}
                     before public disclosure.
                   </p>
@@ -391,12 +417,12 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
                   <p>
                     Submit requests through the contact form at{" "}
                     <a
-                      href="https://aicreation2026.blogspot.com"
+                      href="https://anshukashyapdev.blogspot.com/p/support.html"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[#FFA873] underline font-bold"
                     >
-                      aicreation2026.blogspot.com
+                      anshukashyapdev.blogspot.com/p/support.html
                     </a>
                     . Verified infringing submissions are removed promptly.
                   </p>
@@ -413,16 +439,33 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
                 <div className="space-y-3 text-xs sm:text-sm">
                   <p>
                     Created by <strong className="text-white">Anshu Kashyap</strong> —
-                    explore tutorials, updates, and custom cursor packs at{" "}
+                    visit the official{" "}
                     <a
-                      href="https://aicreation2026.blogspot.com"
+                      href="https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[#FFA873] underline font-bold"
                     >
-                      https://aicreation2026.blogspot.com
+                      Cursor Animator Studio Project Page
+                    </a>{" "}
+                    or explore more projects at{" "}
+                    <a
+                      href="https://anshukashyapdev.blogspot.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#FFA873] underline font-bold"
+                    >
+                      anshukashyapdev.blogspot.com
                     </a>
-                    .
+                    . Official Support:{" "}
+                    <a
+                      href="https://anshukashyapdev.blogspot.com/p/support.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#FFA873] underline font-bold"
+                    >
+                      anshukashyapdev.blogspot.com/p/support.html
+                    </a>
                   </p>
 
                   <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/25 space-y-1.5">

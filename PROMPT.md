@@ -2,7 +2,7 @@
 
 > **Purpose:** Permanent archive of all owner/creator prompts and requirements so development context is never lost across sessions or tools.
 > **Project:** Cursor Animator Studio (`cursor-animator-studio`)
-> **Creator:** Anshu Kashyap — [https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)
+> **Creator:** Anshu Kashyap — [https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)
 > **Rule:** Append every new prompt chronologically at the bottom of this file without deleting earlier entries.
 
 ---
@@ -25,7 +25,7 @@
 - Asked how to sync the updated code to GitHub since the remote repository still showed the older version.
 
 ## Prompt 05 — Creator Card Button Overflow Fix
-- Reported that on the Creator Card ("LEAD ARCHITECT & CREATOR — Anshu Kashyap"), `aicreation2026.blogspot.com` was clipping on the right edge and `Copy App Link` was pushed out of view.
+- Reported that on the Creator Card ("LEAD ARCHITECT & CREATOR — Anshu Kashyap"), the official Blogspot hub URL (`anshukashyapdev.blogspot.com`, migrated in Prompt 37) was clipping on the right edge and `Copy App Link` was pushed out of view.
 - Requested `flex-wrap`, `min-w-0` / `max-w-full`, and tighter padding while preserving the dark amber/orange design theme.
 
 ## Prompt 06 — Service Worker Cache Invalidation (`sw.js`)
@@ -54,7 +54,7 @@
 ## Prompt 11 — Groq API Steps, Legal Pages, Gaming-Style Installer, Video Extractor Audit & Continuity Docs
 - Asked for step-by-step instructions to get and configure a new `GROQ_API_KEY`.
 - Requested adding essential safe & legal pages inside the app (Privacy, Terms, Security, Disclaimer, DMCA, About/FAQ, Changelog).
-- Requested upgrading the Windows `.EXE` installer visuals to feel like a premium gaming-console setup wizard showing icons, author name (Anshu Kashyap), Blogger website (`aicreation2026.blogspot.com`), clear Next steps, and honest guidance on Windows SmartScreen / code signing.
+- Requested upgrading the Windows `.EXE` installer visuals to feel like a premium gaming-console setup wizard showing icons, author name (Anshu Kashyap), Blogger website (`anshukashyapdev.blogspot.com`, migrated in Prompt 37), clear Next steps, and honest guidance on Windows SmartScreen / code signing.
 - Requested auditing the **Video to Cursor Frames** extractor for bugs or updates.
 - Requested creating permanent documentation files: **`PROMPT.md`**, **`AILOG.md`**, **`UIACK.md`**, and **`VERSION.md`** — and keeping `AILOG.md` & `PROMPT.md` updated with every future prompt and change.
 
@@ -160,4 +160,15 @@
 ## Prompt 36 — Web Developer CSS/JS/HTML Export, Full Support/Subscriber Messages & Free Email Relay Options
 - Requested adding a web developer-friendly **CSS / Animated JS / HTML Demo** export format inside the Export modal so web devs can copy-paste or download ready-to-use cursor code.
 - Reported that when someone subscribed or sent a message/comment, only the email showed up without the full message text; requested fixing full message visibility, adding subscriber comments + browser notifications, and recommending free/open-source email sending platforms (EmailJS, FormSubmit.co, Web3Forms, Resend/Brevo, Listmonk/Nodemailer).
+
+## Prompt 37 — Global URL Migration (`anshukashyapdev.blogspot.com`) & Free (Sign-In Required) Copy Update
+- Requested replacing every occurrence of the previous Blogspot developer hub domain across the entire repository (React UI, Electron/Windows `.EXE`/installer metadata, HTML/SEO/manifest/downloads, GitHub workflows, and documentation) with `https://anshukashyapdev.blogspot.com`.
+- Requested wiring the 4 official legal & policy links (Privacy Policy, Terms of Use, Code Signing & Security Policy, and Support / Contact) required for SignPath.io and Microsoft Store.
+- Requested refining free/login phrasing across UI badges, meta tags, README, and sign-in/about dialogs to professional `"Free to use • Free account sign-in required"` messaging without changing existing functionality, auth logic, layout, or styling.
+- Requested verifying zero remaining old-domain or legacy free-login phrasing occurrences, listing every modified file and exact changes, and confirming whether the Windows `.EXE` needs to be rebuilt.
+
+## Prompt 38 — Split Project Page URL vs. Developer Hub URL & Release Steps
+- Requested using `https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html` specifically for Cursor Animator Studio project links, `og:url`, `canonical`, JSON-LD `url`, and `package.json` `homepage`.
+- Requested keeping `https://anshukashyapdev.blogspot.com` specifically for "More Projects", author credits, and portfolio/developer hub links.
+- Requested step-by-step instructions to publish the latest release including Windows `.EXE`.
 

@@ -1189,7 +1189,18 @@ export const Support: React.FC<SupportProps> = ({
         }`}
       >
         <span>© 2026 Cursor Animator Studio · Anshu Kashyap</span>
-        <span>Response SLA: 48–72 Hours · Web &amp; Windows Desktop</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href="https://anshukashyapdev.blogspot.com/p/support.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#E8793A] hover:underline font-semibold"
+          >
+            Official Support Portal
+          </a>
+          <span>·</span>
+          <span>Response SLA: 48–72 Hours · Web &amp; Windows Desktop</span>
+        </div>
       </footer>
     </div>
   );

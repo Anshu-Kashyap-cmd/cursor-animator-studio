@@ -130,10 +130,12 @@ jobs:
           body: |
             ## Cursor Animator Studio ${{ github.ref_name }}
 
-            **Creator:** Anshu Kashyap — https://aicreation2026.blogspot.com
+            **Project Page:** https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html
+            **Creator / More Projects:** Anshu Kashyap — https://anshukashyapdev.blogspot.com
             **Live Web App:** https://anshu-kashyap-cmd.github.io/cursor-animator-studio/
             **Downloads Archive:** https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/
-            **License:** MIT (100% Free & Open-Source)
+            **License:** MIT — Free to use • Free account sign-in required
+            **Policies & Support:** [Privacy Policy](https://anshukashyapdev.blogspot.com/p/privacy-policy.html) · [Terms of Use](https://anshukashyapdev.blogspot.com/p/terms-of-use.html) · [Code Signing & Security Policy](https://anshukashyapdev.blogspot.com/p/code-signing-policy.html) · [Support](https://anshukashyapdev.blogspot.com/p/support.html)
 
             ### What's New in This Release
             - **Interactive 3D Field Manual (14 Pages):** Soft paper-curl interior sheets, rigid embossed hardcovers, stacked paper thickness, unclipped sticky index tabs, Quick Search, Page Thumbnail Strip, and **Try in Editor** launch buttons.

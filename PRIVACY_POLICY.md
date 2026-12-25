@@ -5,7 +5,8 @@
 **Project:** Cursor Animator Studio  
 **Live Web Application:** [https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)  
 **Author / Creator:** Anshu Kashyap  
-**Official Portal:** [aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)  
+**Official Portal:** [anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)  
+**Official Privacy Policy URL:** [https://anshukashyapdev.blogspot.com/p/privacy-policy.html](https://anshukashyapdev.blogspot.com/p/privacy-policy.html)  
 
 ---
 
@@ -39,7 +40,7 @@ Cursor Animator Studio is an open-source, client-side web application and Window
 ---
 
 ## 3. Third-Party Services & External Links
-- The application contains direct hyperlinks to the creator's official website: [aicreation2026.blogspot.com](https://aicreation2026.blogspot.com) and associated open-source repositories.
+- The application contains direct hyperlinks to the creator's official website: [anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com) and associated open-source repositories.
 - When visiting external websites via links, their respective privacy policies apply. We encourage you to review their terms.
 
 ---
@@ -62,4 +63,8 @@ We may periodically update this Privacy Policy to reflect technical enhancements
 ## 7. Contact Information
 If you have questions about this Privacy Policy or privacy practices:
 - **Author**: Anshu Kashyap
-- **Official Website**: [https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)
+- **Official Website**: [https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)
+- **Privacy Policy**: [https://anshukashyapdev.blogspot.com/p/privacy-policy.html](https://anshukashyapdev.blogspot.com/p/privacy-policy.html)
+- **Terms of Use**: [https://anshukashyapdev.blogspot.com/p/terms-of-use.html](https://anshukashyapdev.blogspot.com/p/terms-of-use.html)
+- **Code Signing & Security Policy**: [https://anshukashyapdev.blogspot.com/p/code-signing-policy.html](https://anshukashyapdev.blogspot.com/p/code-signing-policy.html)
+- **Support / Contact**: [https://anshukashyapdev.blogspot.com/p/support.html](https://anshukashyapdev.blogspot.com/p/support.html)

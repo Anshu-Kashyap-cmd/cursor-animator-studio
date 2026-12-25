@@ -2,10 +2,12 @@ const fs = require('fs/promises');
 const path = require('path');
 const { app, dialog, shell } = require('electron');
 
-const OFFICIAL_URL = 'https://aicreation2026.blogspot.com';
+const PROJECT_PAGE_URL = 'https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html';
+const OFFICIAL_URL = 'https://anshukashyapdev.blogspot.com';
+const SUPPORT_URL = 'https://anshukashyapdev.blogspot.com/p/support.html';
 const WEB_APP_URL = 'https://anshu-kashyap-cmd.github.io/cursor-animator-studio/';
 const RELEASES_URL = 'https://github.com/anshu-kashyap-cmd/cursor-animator-studio/releases';
-const ALLOWED_EXTERNAL_URLS = new Set([OFFICIAL_URL, WEB_APP_URL, RELEASES_URL]);
+const ALLOWED_EXTERNAL_URLS = new Set([PROJECT_PAGE_URL, OFFICIAL_URL, SUPPORT_URL, WEB_APP_URL, RELEASES_URL]);
 
 function getMarkerPath() {
   return path.join(app.getPath('userData'), 'install-meta.json');
@@ -27,11 +29,14 @@ async function showWelcomeDialog(parent) {
     message: 'Official Build by Anshu Kashyap',
     detail:
       `Version: ${app.getVersion()}\n` +
-      'License: MIT (Free)\n' +
-      `Official Website: ${OFFICIAL_URL}\n` +
+      'License: MIT (Free to use • Free account sign-in required)\n' +
+      `Project Page: ${PROJECT_PAGE_URL}\n` +
+      `More Projects: ${OFFICIAL_URL}\n` +
+      `Support: ${SUPPORT_URL}\n` +
       `Live Web App: ${WEB_APP_URL}\n\n` +
-      'Quick tip: export animated .ANI, static .CUR, or .ZIP + install.inf cursor themes.',
-    buttons: ['Start Creating', 'Visit Website', 'GitHub Releases'],
+      'Cursor Animator Studio is completely free to use. A quick sign-in is required to access all features and sync your workspace.\n\n' +
+      'Quick tip: export animated .ANI, static .CUR, Web CSS/JS, or .ZIP + install.inf cursor themes.',
+    buttons: ['Start Creating', 'Project Page', 'GitHub Releases'],
     defaultId: 0,
     cancelId: 0,
     noLink: true,
@@ -40,7 +45,7 @@ async function showWelcomeDialog(parent) {
     ? await dialog.showMessageBox(parent, options)
     : await dialog.showMessageBox(options);
 
-  if (result.response === 1) await openAllowedExternal(OFFICIAL_URL);
+  if (result.response === 1) await openAllowedExternal(PROJECT_PAGE_URL);
   if (result.response === 2) await openAllowedExternal(RELEASES_URL);
 }
 

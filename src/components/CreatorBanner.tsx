@@ -8,8 +8,9 @@ interface CreatorBannerProps {
 
 export const CreatorBanner: React.FC<CreatorBannerProps> = ({ variant = "full" }) => {
   const [copied, setCopied] = useState(false);
-  const portalUrl = "https://aicreation2026.blogspot.com";
-  const displayUrl = "aicreation2026.blogspot.com";
+  const projectPageUrl = "https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html";
+  const portalUrl = "https://anshukashyapdev.blogspot.com";
+  const displayUrl = "anshukashyapdev.blogspot.com";
   const liveAppUrl = "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/";
   const displayLiveApp = "anshu-kashyap-cmd.github.io";
   const creatorName = "Anshu Kashyap";
@@ -189,17 +190,28 @@ export const CreatorBanner: React.FC<CreatorBannerProps> = ({ variant = "full" }
             <span className="w-2 h-2 rounded-full bg-[#7FBF8E] animate-ping flex-shrink-0" />
             <span className="font-semibold text-[#F3EDE7] break-all sm:break-normal">Live App: https://anshu-kashyap-cmd.github.io/cursor-animator-studio/</span>
             <span className="hidden sm:inline">•</span>
-            <span>Google Login Required for Cloud Sync</span>
+            <span>Free to use • Free account sign-in required</span>
           </div>
 
-          <a
-            href={portalUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-[#FFA873] font-bold underline transition-colors whitespace-nowrap"
-          >
-            Official Hub: {displayUrl} &rarr;
-          </a>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">
+            <a
+              href={projectPageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#FFA873] font-bold underline transition-colors whitespace-nowrap"
+            >
+              Project Page &rarr;
+            </a>
+            <span className="text-white/20">•</span>
+            <a
+              href={portalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#FFA873] font-bold underline transition-colors whitespace-nowrap"
+            >
+              More Projects: {displayUrl} &rarr;
+            </a>
+          </div>
         </div>
       </div>
     </div>

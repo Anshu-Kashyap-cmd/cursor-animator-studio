@@ -39,7 +39,7 @@
 - [x] Custom sidebar artwork (`build/installerSidebar.bmp`, 164×314, dark grid + neon cursor emblem + console bars)
 - [x] Custom header banner (`build/installerHeader.bmp`, 150×57, amber-violet highlight + mini arrow icon)
 - [x] Custom Windows icon (`build/icon.ico`, embedded PNG-in-ICO from `public/icon-512.png`)
-- [x] Custom Welcome text introducing **Anshu Kashyap**, **https://aicreation2026.blogspot.com**, features, and Free MIT License
+- [x] Custom Welcome text introducing **Anshu Kashyap**, **Project Page (`https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html`)**, **More Projects (`https://anshukashyapdev.blogspot.com`)**, and Free to use • Free account sign-in required copy
 - [x] Interactive License Agreement screen (`LICENSE`)
 - [x] Custom Installation Folder selector (`allowToChangeInstallationDirectory: true`, `oneClick: false`)
 - [x] Desktop & Start Menu shortcuts created cleanly

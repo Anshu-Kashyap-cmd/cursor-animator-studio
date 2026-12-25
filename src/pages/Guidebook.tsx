@@ -24,7 +24,8 @@ interface GuidebookProps {
 }
 
 const WINDOWS_DOWNLOADS_URL = "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/";
-const OFFICIAL_HUB_URL = "https://aicreation2026.blogspot.com";
+const PROJECT_PAGE_URL = "https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html";
+const OFFICIAL_HUB_URL = "https://anshukashyapdev.blogspot.com";
 const LIVE_APP_URL = "https://anshu-kashyap-cmd.github.io/cursor-animator-studio/";
 const RELEASES_URL = "https://github.com/anshu-kashyap-cmd/cursor-animator-studio/releases";
 
@@ -1152,12 +1153,21 @@ export const Guidebook: React.FC<GuidebookProps> = ({
                 Start Creating
               </button>
               <a
+                href={PROJECT_PAGE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-md border border-white/20 hover:bg-white/10 text-xs font-medium text-[#FAF5EC] transition-colors"
+              >
+                <span>Project Page</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+              <a
                 href={OFFICIAL_HUB_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 px-3.5 py-2 rounded-md border border-white/20 hover:bg-white/10 text-xs font-medium text-[#FAF5EC] transition-colors"
               >
-                <span>Creator Hub</span>
+                <span>More Projects</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -1287,7 +1297,7 @@ export const Guidebook: React.FC<GuidebookProps> = ({
             rel="noopener noreferrer"
             className="hover:text-[#E8793A] transition-colors"
           >
-            aicreation2026.blogspot.com
+            anshukashyapdev.blogspot.com
           </a>
           <button
             type="button"

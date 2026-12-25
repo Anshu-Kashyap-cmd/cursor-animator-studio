@@ -5,7 +5,8 @@
 
 Project Maintainer & Lead Developer: **Anshu Kashyap**  
 Live Web Application: [https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)  
-Official Website & Portal: [aicreation2026.blogspot.com](https://aicreation2026.blogspot.com)  
+Official Website & Portal: [anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)  
+Code Signing & Security Policy: [https://anshukashyapdev.blogspot.com/p/code-signing-policy.html](https://anshukashyapdev.blogspot.com/p/code-signing-policy.html)  
 
 ---
 
@@ -43,7 +44,8 @@ Official Website & Portal: [aicreation2026.blogspot.com](https://aicreation2026.
 
 | Version | Supported | Security Notes |
 | :--- | :---: | :--- |
-| `1.1.5` (Current) | ✅ Yes | Current Windows release target; see the [release page](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5). |
+| `1.1.6` (Current) | ✅ Yes | Current source version; updated official hub URL (`anshukashyapdev.blogspot.com`) and metadata. |
+| `1.1.5` (Published) | ✅ Yes | Previous published Windows release; see the [release page](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5). |
 | Earlier releases | ⚠️ Archive only | Available for compatibility, but may not contain the latest security updates. |
 
 ---
@@ -56,7 +58,7 @@ If you discover a security vulnerability, issue, or malformed buffer handling ed
 
 1. **Initial Contact**:
    - Send details via GitHub Security Advisory (Private Vulnerability Reporting on the repository), or
-   - Contact through the official portal: [aicreation2026.blogspot.com](https://aicreation2026.blogspot.com).
+   - Contact through the official support portal: [https://anshukashyapdev.blogspot.com/p/support.html](https://anshukashyapdev.blogspot.com/p/support.html).
 2. **What to Include in Your Report**:
    - Description of the vulnerability and affected component.
    - Detailed step-by-step reproduction instructions or a minimal test payload (e.g., sample corrupt file).
@@ -72,4 +74,4 @@ Please do not open public GitHub issues for critical zero-day vulnerabilities pr
 
 ## 🛡️ Best Practices for Users
 - Always keep your web browser (Chrome, Edge, Firefox, Brave) updated to the latest stable release for modern WebAssembly and Canvas security features.
-- Download or clone **Cursor Animator Studio** only from the official GitHub repository and verified website: [aicreation2026.blogspot.com](https://aicreation2026.blogspot.com).
+- Download or clone **Cursor Animator Studio** only from the official GitHub repository and verified website: [anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com).

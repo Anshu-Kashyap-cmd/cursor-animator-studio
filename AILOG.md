@@ -9,7 +9,7 @@
 - **Files Added:**
   - `src/pages/LegalCenter.tsx` — Dedicated 7-section Legal, Safety & Docs Center (Privacy Policy, Terms of Service, Legal Disclaimer, Security Policy, DMCA & Community, About & Support FAQ, Version & Docs Log).
   - `scripts/windows/generate-installer-assets.mjs` — Zero-dependency Node script generating `build/icon.ico`, `build/installerSidebar.bmp` (164×314), and `build/installerHeader.bmp` (150×57) with dark gaming-console styling and neon amber/violet cursor emblem.
-  - `electron/installer.nsh` — Custom NSIS wizard branding with Welcome intro (Author: Anshu Kashyap, `https://aicreation2026.blogspot.com`, Free MIT License), Finish page link, and Windows Add/Remove Programs publisher metadata.
+  - `electron/installer.nsh` — Custom NSIS wizard branding with Welcome intro (Author: Anshu Kashyap, `https://anshukashyapdev.blogspot.com`, migrated in Entry 32), Finish page link, and Windows Add/Remove Programs publisher metadata.
   - `PROMPT.md`, `AILOG.md`, `UIACK.md`, `VERSION.md` — Permanent project continuity logs.
 - **Files Updated:**
   - `src/App.tsx` — Added `"legal"` page route and `legalSection` state.
@@ -281,4 +281,17 @@
   - `src/db/support.ts` — Added resilient `sendEmailNotification()` helper with short timeout and silent static/offline fallback.
   - `src/pages/Support.tsx` — Removed `line-clamp-2` truncation so full ticket messages always display (`whitespace-pre-wrap break-words`), added **Copy Message** & Owner **Reply via Email** (`mailto:` with quoted original message) buttons, added confirmation card full-message preview + email relay status + `mailto:` copy option, added optional **Comment / Feature Request** field on the Subscribe form (mirrored into `support_tickets` so zero `firestore.rules` changes needed), and added opt-in **Browser Notifications** (`Notification.requestPermission()`).
   - `PROMPT.md`, `AILOG.md`, `VERSION.md` — Logged Prompt 36 & Entry 31.
+
+## [2026-12-25] — Entry 32: Global URL Migration (`anshukashyapdev.blogspot.com`) & Free (Sign-In Required) Messaging
+- **Objective:** Replaced every occurrence of the legacy Blogspot developer hub domain across the entire repository with `https://anshukashyapdev.blogspot.com`, wired all 4 official policy/support URLs (`privacy-policy.html`, `terms-of-use.html`, `code-signing-policy.html`, `support.html`), and standardized `"Free to use • Free account sign-in required"` messaging without altering app logic, auth flow, layout, or styling.
+- **UI & Pages Updated:** `src/components/CreatorBanner.tsx`, `src/components/PolicyModal.tsx`, `src/components/AuthModal.tsx`, `src/pages/Landing.tsx`, `src/pages/LegalCenter.tsx`, `src/pages/Guidebook.tsx`, `src/pages/Support.tsx`.
+- **Windows `.EXE` / Electron Metadata Updated:** `package.json`, `electron-builder.yml`, `electron/installer.nsh`, `electron/firstLaunchDialog.cjs`, `electron/main.cjs`.
+- **HTML / SEO / Downloads Updated:** `index.html`, `public/downloads/index.html`.
+- **Legal, Docs & GitHub Config Updated:** `LICENSE`, `.github/FUNDING.yml`, `.github/workflows/build-windows-exe.yml`, `PRIVACY_POLICY.md`, `SECURITY.md`, `DISCLAIMER.md`, `README.md`, `UIACK.md`, `VERSION.md`, `PROMPT.md`, `AILOG.md`.
+- **Rebuild Note:** Yes — the Windows `.EXE` **must be rebuilt** (pushing a new release tag to run `.github/workflows/build-windows-exe.yml`) so the updated URL, Help menu items, first-launch dialog, NSIS installer metadata, and bundled `dist/index.html` appear inside downloadable installers.
+
+## [2026-12-25] — Entry 33: Split Dedicated Project Page URL & Developer Hub URL
+- **Project Page (`https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html`):** Wired into `index.html` (`canonical`, `og:url`, JSON-LD `url`), `package.json` (`homepage`), `electron/installer.nsh` (Welcome, Finish link, `customInit`, `URLInfoAbout`), `electron/firstLaunchDialog.cjs` (`Project Page` button & allowlist), `electron/main.cjs` (Help menu), `src/components/CreatorBanner.tsx`, `src/components/PolicyModal.tsx` (Share Link), `src/pages/Landing.tsx`, `src/pages/Guidebook.tsx`, `src/pages/LegalCenter.tsx`, `public/downloads/index.html`, `.github/workflows/build-windows-exe.yml`, and `README.md`.
+- **Developer Hub (`https://anshukashyapdev.blogspot.com`):** Preserved for author credits, `author.url` JSON-LD, `package.json` `author`, `LICENSE`, `.github/FUNDING.yml`, Sponsor, and **More Projects** links.
+- **Verification:** Re-confirmed zero legacy old-domain occurrences; clean build & TypeScript check.
 

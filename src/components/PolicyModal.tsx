@@ -28,7 +28,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
   if (!isOpen) return null;
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText("https://aicreation2026.blogspot.com");
+    navigator.clipboard.writeText("https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html");
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -145,7 +145,15 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
               <div>
                 <h4 className="font-bold text-[#F3EDE7] text-sm mb-1">4. No Ad Networks or Tracking Pixels</h4>
                 <p>
-                  The codebase contains zero third-party tracking cookies, spy scripts, behavioral telemetry, or commercial advertisement trackers.
+                  The codebase contains zero third-party tracking cookies, spy scripts, behavioral telemetry, or commercial advertisement trackers. Full policy:{" "}
+                  <a
+                    href="https://anshukashyapdev.blogspot.com/p/privacy-policy.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FFA873] underline font-bold"
+                  >
+                    anshukashyapdev.blogspot.com/p/privacy-policy.html
+                  </a>
                 </p>
               </div>
             </div>
@@ -187,14 +195,23 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
               <div>
                 <h4 className="font-bold text-[#F3EDE7] text-sm mb-1">4. Responsible Vulnerability Disclosure</h4>
                 <p>
-                  Security researchers who discover edge cases or parser vulnerabilities are encouraged to responsibly report them via the official portal at{" "}
+                  Security researchers who discover edge cases or parser vulnerabilities are encouraged to responsibly report them via our Code Signing &amp; Security Policy at{" "}
                   <a
-                    href="https://aicreation2026.blogspot.com"
+                    href="https://anshukashyapdev.blogspot.com/p/code-signing-policy.html"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[#FFA873] underline font-bold"
                   >
-                    aicreation2026.blogspot.com
+                    anshukashyapdev.blogspot.com/p/code-signing-policy.html
+                  </a>{" "}
+                  or contact{" "}
+                  <a
+                    href="https://anshukashyapdev.blogspot.com/p/support.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FFA873] underline font-bold"
+                  >
+                    Support
                   </a>
                   . Reports are reviewed and patched promptly within 48 to 72 hours.
                 </p>
@@ -231,7 +248,15 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
               <div>
                 <h4 className="font-bold text-[#F3EDE7] text-sm mb-1">3. Trademark Notice</h4>
                 <p>
-                  "Windows", "Microsoft Windows", `.ANI`, and `.CUR` file nomenclature are referenced strictly for compatibility identification. This tool is an independent open-source project and is not affiliated with or endorsed by Microsoft Corporation.
+                  "Windows", "Microsoft Windows", `.ANI`, and `.CUR` file nomenclature are referenced strictly for compatibility identification. This tool is an independent open-source project and is not affiliated with or endorsed by Microsoft Corporation. Full Terms of Use:{" "}
+                  <a
+                    href="https://anshukashyapdev.blogspot.com/p/terms-of-use.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FFA873] underline font-bold"
+                  >
+                    anshukashyapdev.blogspot.com/p/terms-of-use.html
+                  </a>
                 </p>
               </div>
             </div>
@@ -247,12 +272,12 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({
             </span>
             <span className="text-white/20">•</span>
             <a
-              href="https://aicreation2026.blogspot.com"
+              href="https://anshukashyapdev.blogspot.com"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[11px] text-[#FFA873] hover:underline font-bold"
             >
-              <span>aicreation2026.blogspot.com</span>
+              <span>anshukashyapdev.blogspot.com</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>

@@ -3,8 +3,8 @@
 > **Current Release (`package.json`):** `v1.1.6` (2026-12-23)
 > **Previous Tagged Release:** [`v1.1.5`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5)
 > **All Windows Downloads:** [GitHub Pages archive](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/)
-> **Maintainer:** Anshu Kashyap ([https://aicreation2026.blogspot.com](https://aicreation2026.blogspot.com))
-> **License:** MIT (100% Free & Open-Source)
+> **Maintainer:** Anshu Kashyap ([https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com))
+> **License:** MIT — Free to use • Free account sign-in required
 
 ---
 
@@ -23,6 +23,7 @@
 - **Lockfile Sync (`package-lock.json`):** Resynced with `package.json` (`1.1.6`) to resolve GitHub Actions `npm ci` mismatch.
 - **Web Developer Code Export (`src/lib/webCursorExport.ts`, `src/components/ExportModal.tsx`):** Export **Static CSS**, **Animated CSS (`@keyframes`)**, zero-dependency **Animated JS Player** (touch & reduced-motion safe, `window.CASCursor.destroy()`), or a **Standalone HTML Demo** with live animated hover testing, Copy Code, and `.css`/`.js`/`.html` downloads.
 - **Full-Message Support & Subscriber Notifications (`src/pages/Support.tsx`, `src/db/support.ts`, `server.ts`):** Removed message truncation across tickets, added **Copy Message** and Owner **Reply via Email** (with quoted original message), added optional **Subscriber Comment** box + opt-in **Browser Notifications**, and added optional env-configured `POST /api/notify` email relay (Resend/Brevo) with clean static/offline fallback.
+- **Global URL Migration & Free (Sign-In Required) Copy Update:** Separated dedicated Project Page (`https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html` — `canonical`, `og:url`, JSON-LD `url`, `package.json` `homepage`, NSIS `URLInfoAbout`/Finish link, Electron Help menu & first-launch dialog) and Developer Hub (`https://anshukashyapdev.blogspot.com` — author credit / More Projects) plus official Privacy, Terms, Code Signing Policy, and Support pages. Refined product messaging to `"Free to use • Free account sign-in required"`.
 
 ---
 
