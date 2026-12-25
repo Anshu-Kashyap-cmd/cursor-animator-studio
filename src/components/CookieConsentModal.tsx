@@ -3,7 +3,7 @@ import { Cookie, ShieldCheck, Bell, BookOpen, X, SlidersHorizontal, ExternalLink
 
 const CONSENT_KEY = "cas_cookie_consent_v1";
 const DISMISSED_VERSION_KEY = "cas_whats_new_dismissed_v";
-const CURRENT_APP_VERSION = "1.1.6";
+const CURRENT_APP_VERSION = "1.1.7";
 const RELEASES_URL = "https://github.com/anshu-kashyap-cmd/cursor-animator-studio/releases";
 
 export interface CookieConsentState {
@@ -389,11 +389,11 @@ export const CookieConsentManager: React.FC<CookieConsentManagerProps> = ({
             </button>
           </div>
           <p className="text-[11px] text-[#C9BDB2] leading-relaxed mt-1.5">
-            New 14-page <strong className="text-[#FAF5EC]">3D Field Manual</strong> (16 GIFs),{" "}
-            <strong className="text-[#FAF5EC]">Daylight Dial + 12-Color Palette</strong>,{" "}
-            <strong className="text-[#FAF5EC]">Venom Sign-In</strong>, Support page (48–72h SLA),
-            Auto-Fit Video-to-Cursor HD zoom, <strong className="text-[#FAF5EC]">5 new Ultra presets</strong>,
-            and reload-safe routing!
+            New <strong className="text-[#FAF5EC]">Web Dev CSS / Animated JS / HTML Export</strong>,{" "}
+            full-message <strong className="text-[#FAF5EC]">Support &amp; Subscriber Alerts</strong>{" "}
+            with browser notifications, updated{" "}
+            <strong className="text-[#FAF5EC]">anshukashyapdev.blogspot.com</strong> Project Page
+            &amp; policy links, and updated installer metadata!
           </p>
           <div className="flex items-center gap-2 mt-3">
             <button

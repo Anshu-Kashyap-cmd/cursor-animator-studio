@@ -44,8 +44,9 @@ Code Signing & Security Policy: [https://anshukashyapdev.blogspot.com/p/code-sig
 
 | Version | Supported | Security Notes |
 | :--- | :---: | :--- |
-| `1.1.6` (Current) | ✅ Yes | Current source version; updated official hub URL (`anshukashyapdev.blogspot.com`) and metadata. |
-| `1.1.5` (Published) | ✅ Yes | Previous published Windows release; see the [release page](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5). |
+| `1.1.7` (Current) | ✅ Yes | Current release target; Web Dev CSS/JS/HTML export, full-message support, official URL migration (`anshukashyapdev.blogspot.com`). |
+| `1.1.6` (Published) | ✅ Yes | Previous published Windows release; see the [release page](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.6). |
+| `1.1.5` (Published) | ⚠️ Archive only | Older published Windows release; see the [release page](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5). |
 | Earlier releases | ⚠️ Archive only | Available for compatibility, but may not contain the latest security updates. |
 
 ---

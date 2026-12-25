@@ -1,6 +1,6 @@
 {
   "name": "cursor-animator-studio",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "main": "electron/main.cjs",
   "description": "100% Free (Sign-In Required) — by Anshu Kashyap (https://anshukashyapdev.blogspot.com). Windows Animated Cursor (.ANI) and Static Cursor (.CUR) creator, video-to-cursor extractor, and timeline editor.",
   "author": "Anshu Kashyap <https://anshukashyapdev.blogspot.com>",

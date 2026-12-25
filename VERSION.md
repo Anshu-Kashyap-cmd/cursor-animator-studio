@@ -1,14 +1,22 @@
 # VERSION.md — Cursor Animator Studio Release History
 
-> **Current Release (`package.json`):** `v1.1.6` (2026-12-23)
-> **Previous Tagged Release:** [`v1.1.5`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.5)
+> **Current Release (`package.json`):** `v1.1.7` (2026-12-25)
+> **Previous Tagged Release:** [`v1.1.6`](https://github.com/Anshu-Kashyap-cmd/cursor-animator-studio/releases/tag/v1.1.6)
 > **All Windows Downloads:** [GitHub Pages archive](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/)
 > **Maintainer:** Anshu Kashyap ([https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com))
 > **License:** MIT — Free to use • Free account sign-in required
 
 ---
 
-## Upcoming / Unreleased Changes in `v1.1.6` (Ready to Tag & Push)
+## Upcoming / Ready to Tag & Publish — `v1.1.7` (2026-12-25)
+- **Web Developer Code Export (`src/lib/webCursorExport.ts`, `src/components/ExportModal.tsx`):** Export **Static CSS**, **Animated CSS (`@keyframes`)**, zero-dependency **Animated JS Player**, or a **Standalone HTML Demo** with live hover preview, Copy Code, and `.css`/`.js`/`.html` downloads.
+- **Full-Message Support & Subscriber Notifications (`src/pages/Support.tsx`, `src/db/support.ts`, `server.ts`):** Removed truncation across tickets, added **Copy Message** & Owner **Reply via Email**, optional subscriber comments + opt-in **Browser Notifications**, and server-side email relay (`POST /api/notify`).
+- **Official Project Page & Developer Hub Migration:** Separated Project Page (`https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html`) and Developer Hub (`https://anshukashyapdev.blogspot.com`) across Web, SEO, Electron/NSIS installer metadata, Help menu, first-launch dialog, and docs, plus all 4 policy/support links.
+- **Professional Free Sign-In Copy & Version Sync:** Updated copy to *"Free to use • Free account sign-in required"*, bumped `package.json`, `package-lock.json`, `index.html`, `sw.js` (`v6`), `CookieConsentModal`, and `LegalCenter` to **`1.1.7`**.
+
+---
+
+## Published Release — `v1.1.6` (2026-12-23)
 - **Interactive 3D Field Manual (`src/pages/Guidebook.tsx`, `src/components/Flipbook3D.tsx`):** 8 physical sheets (14 pages + rigid embossed Front & Back Hardcovers) with true diagonal soft paper curl, hover corner-peel preview, damped drag physics, stacked paper edges, and 7 unclipped right-edge index tabs (`Cover`, `Start`, `FX Lab`, `Export`, `Demos`, `Desktop`, `Colophon`).
 - **16 Looping HD Feature GIF Demos (`src/components/BookFeatureClips.tsx`):** Dedicated Visual Tutorial spreads (`Pages 08–11`) plus inline clips on Pages 03–07 & 12–14 with a Fullscreen Cinema Lightbox (`Play/Pause`, scrubber, speed control, `Prev/Next`, keyboard shortcuts).
 - **Privacy-First Cookie Preferences & Opt-In Updates (`src/components/CookieConsentModal.tsx`):** Local-only consent banner, preferences popup, `Cookie Settings` footer links, opt-in Flipbook progress memory, and opt-in `What's New` in-app alert.

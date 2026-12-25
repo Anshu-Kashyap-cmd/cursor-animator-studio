@@ -770,7 +770,7 @@ function drawClipFrame(
       ctx.fillStyle = "#FAF5EC";
       ctx.font = `700 ${Math.max(9, Math.round(h * 0.056))}px Inter, sans-serif`;
       ctx.textAlign = "left";
-      ctx.fillText("Cursor Animator Studio Setup v1.1.6", w * 0.15, h * 0.35);
+      ctx.fillText("Cursor Animator Studio Setup v1.1.7", w * 0.15, h * 0.35);
 
       const checkP = seg(t, 0.15, 0.38);
       ctx.fillStyle = checkP >= 1 ? "#6EE7B7" : "#D6C9B8";

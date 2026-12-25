@@ -503,7 +503,7 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
                 <div className="space-y-3 text-xs sm:text-sm">
                   <div className="p-4 rounded-xl bg-[#E8793A]/12 border border-[#E8793A]/35 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="font-extrabold text-white">v1.1.6 — December 2026 (Latest Release · Web &amp; Windows .EXE)</div>
+                      <div className="font-extrabold text-white">v1.1.7 — December 2026 (Latest Release · Web &amp; Windows .EXE)</div>
                       <a
                         href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/downloads/"
                         target="_blank"
@@ -512,6 +512,18 @@ export const LegalCenter: React.FC<LegalCenterProps> = ({
                       >
                         Download .EXE →
                       </a>
+                    </div>
+                    <ul className="list-disc list-inside text-[#D6CAC0] space-y-1 text-xs leading-relaxed">
+                      <li><strong className="text-white">Web Developer Code Export:</strong> Export <strong>Static CSS</strong>, <strong>Animated CSS (<code className="text-[#FFA873]">@keyframes</code>)</strong>, zero-dependency <strong>Animated JS Player</strong>, or a <strong>Standalone HTML Demo</strong> with live hover testing, Copy Code, and file downloads.</li>
+                      <li><strong className="text-white">Full-Message Support &amp; Subscriber Alerts:</strong> Removed message truncation on tickets, added Copy Message &amp; Owner Reply via Email, optional subscriber comments, opt-in Browser Notifications, and server-side email relay (<code className="text-[#FFA873]">/api/notify</code>).</li>
+                      <li><strong className="text-white">Official Project Page &amp; Policy Links:</strong> Migrated all web, SEO, Electron/NSIS installer, Help menu, and first-launch links to <code className="text-[#FFA873]">anshukashyapdev.blogspot.com/p/cursor-animator-studio.html</code> (Developer Hub for More Projects) plus Privacy, Terms, Code Signing Policy, and Support pages.</li>
+                      <li><strong className="text-white">Clear Free Sign-In Messaging:</strong> Updated product badges, metadata, and sign-in copy to <em>&ldquo;Free to use • Free account sign-in required&rdquo;</em>.</li>
+                    </ul>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold text-white">v1.1.6 — December 2026 (Web &amp; Windows .EXE)</div>
                     </div>
                     <ul className="list-disc list-inside text-[#D6CAC0] space-y-1 text-xs leading-relaxed">
                       <li><strong className="text-white">Interactive 3D Field Manual (14 Pages):</strong> Rigid embossed hardcovers, soft paper-curl inner sheets, stacked paper edges, unclipped sticky index tabs, Quick Search, Page Thumbnail Strip, and chapter <em>Try in Editor</em> buttons.</li>

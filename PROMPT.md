@@ -172,3 +172,7 @@
 - Requested keeping `https://anshukashyapdev.blogspot.com` specifically for "More Projects", author credits, and portfolio/developer hub links.
 - Requested step-by-step instructions to publish the latest release including Windows `.EXE`.
 
+## Prompt 39 — Bump Version to `v1.1.7` Before Building New Windows `.EXE`
+- Confirmed `v1.1.6` is already published as Latest on GitHub Releases (with the old URL).
+- Requested bumping the project version to **`1.1.7`** first so the new Windows `.EXE` installer builds cleanly under `v1.1.7`.
+

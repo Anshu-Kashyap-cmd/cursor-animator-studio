@@ -291,7 +291,7 @@ When continuing work in Google AI Studio or another coding assistant, use these 
 - [VERSION.md](./VERSION.md) — current release and installer guidance.
 - [SECURITY.md](./SECURITY.md) — security controls and known review limitations.
 
-The current Windows release is **v1.1.5**. Never put access tokens, signing keys, passwords, or other credentials in prompts, source files, or these documentation files.
+The current source release target is **v1.1.7** (previous published tag: **v1.1.6**). Never put access tokens, signing keys, passwords, or other credentials in prompts, source files, or these documentation files.
 
 ---
 

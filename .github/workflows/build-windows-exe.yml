@@ -138,6 +138,10 @@ jobs:
             **Policies & Support:** [Privacy Policy](https://anshukashyapdev.blogspot.com/p/privacy-policy.html) · [Terms of Use](https://anshukashyapdev.blogspot.com/p/terms-of-use.html) · [Code Signing & Security Policy](https://anshukashyapdev.blogspot.com/p/code-signing-policy.html) · [Support](https://anshukashyapdev.blogspot.com/p/support.html)
 
             ### What's New in This Release
+            - **Web Developer Code Export:** Export **Static CSS**, **Animated CSS (`@keyframes`)**, zero-dependency **Animated JS Player** (with `window.CASCursor.destroy()`), or a **Standalone HTML Demo** with live hover preview, Copy Code, and `.css`/`.js`/`.html` downloads.
+            - **Full-Message Support & Subscriber Notifications:** Full un-truncated messages on support tickets, Copy Message & Owner Reply via Email, optional subscriber comments, opt-in Browser Notifications, and optional server-side email relay (`/api/notify`).
+            - **Official Project Page & Policy Links:** Updated Web, SEO, Electron Help menu, first-launch dialog, and NSIS installer metadata to `https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html` (More Projects: `https://anshukashyapdev.blogspot.com`) plus Privacy, Terms, Code Signing Policy, and Support pages.
+            - **Clear Free Sign-In Messaging:** Standardized copy to *"Free to use • Free account sign-in required"*.
             - **Interactive 3D Field Manual (14 Pages):** Soft paper-curl interior sheets, rigid embossed hardcovers, stacked paper thickness, unclipped sticky index tabs, Quick Search, Page Thumbnail Strip, and **Try in Editor** launch buttons.
             - **16 Looping HD Feature GIF Demos:** Step-by-step practical visual guides (`Upload → Hotspot → Effects → Export → Windows Install`) with a Fullscreen Cinema Lightbox.
             - **Daylight Dial & Background Color Palette:** Rotary `Night ↔ Daylight` knob that locks and persists at ANY exact percentage (`0%–100%`) with fine-tune slider + presets, plus **12 curated background color themes & custom color picker**.

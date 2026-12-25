@@ -295,3 +295,7 @@
 - **Developer Hub (`https://anshukashyapdev.blogspot.com`):** Preserved for author credits, `author.url` JSON-LD, `package.json` `author`, `LICENSE`, `.github/FUNDING.yml`, Sponsor, and **More Projects** links.
 - **Verification:** Re-confirmed zero legacy old-domain occurrences; clean build & TypeScript check.
 
+## [2026-12-25] — Entry 34: Version Bump to `v1.1.7` & Release Prep
+- **Files Updated:** `package.json`, `package-lock.json` (synced via `npm install --package-lock-only`), `index.html` (`softwareVersion: "1.1.7"`), `src/components/CookieConsentModal.tsx` (`CURRENT_APP_VERSION = "1.1.7"` + updated What's New copy), `src/components/BookFeatureClips.tsx` (`Setup v1.1.7`), `src/pages/LegalCenter.tsx` (added `v1.1.7` Latest Release card), `public/sw.js` (`cursor-animator-studio-v6`), `.github/workflows/build-windows-exe.yml` (added `v1.1.7` release highlights), `SECURITY.md`, `VERSION.md`, `README.md`, `PROMPT.md`, `AILOG.md`.
+- **Verification:** `npm ci --dry-run --ignore-scripts`, `npm run lint` (`tsc --noEmit`), and production build passed cleanly. Ready to sync to `main` and publish tag **`v1.1.7`**.
+
