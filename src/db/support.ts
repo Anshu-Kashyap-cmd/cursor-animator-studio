@@ -370,7 +370,9 @@ export async function sendEmailNotification(
     return { delivered: false, reason: "no_fetch" };
   }
   const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timeoutId = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
+  const timeoutId = controller
+    ? window.setTimeout(() => controller.abort("Request timed out"), 5000)
+    : null;
   try {
     const resp = await fetch("/api/notify", {
       method: "POST",

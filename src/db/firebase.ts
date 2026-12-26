@@ -1,6 +1,12 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut } from "firebase/auth";
-import { getFirestore, doc, setDoc } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  doc,
+  setDoc,
+  type FirestoreSettings,
+} from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import firebaseConfig from "../../firebase-applet-config.json";
 
@@ -10,8 +16,21 @@ const app = initializeApp(firebaseConfig);
 // Initialize Firebase Auth
 export const auth = getAuth(app);
 
-// Initialize Firestore (utilizing explicit database ID from configuration)
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+// Initialize Firestore with explicit database ID.
+// Disable Fetch streaming transport so WebChannel uses XMLHttpRequest and avoids
+// internal AbortController.abort() errors in proxied/sandboxed iframe environments.
+const firestoreSettings: FirestoreSettings & { useFetchStreams?: boolean } = {
+  experimentalAutoDetectLongPolling: true,
+  useFetchStreams: false,
+};
+
+export const db = (() => {
+  try {
+    return initializeFirestore(app, firestoreSettings, firebaseConfig.firestoreDatabaseId);
+  } catch {
+    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+  }
+})();
 
 // Initialize Firebase Storage for cursor binary (.ani/.cur) & frame bundles
 export const storage = getStorage(app);
