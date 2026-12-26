@@ -317,3 +317,7 @@
 - **Explicit Image Dimensions & Loading Hints:** Added `width`/`height`, `decoding="async"`, `fetchPriority="high"` (hero logo), and `loading="lazy"` (below-the-fold logos & thumbnails) in `src/pages/Landing.tsx` and `src/components/CreatorBanner.tsx`.
 - **Code Splitting & Build Target:** Converted 8 secondary pages + `AuthModal` in `src/App.tsx` and `VideoToFramesExtractorModal` + `PolicyModal` in `src/pages/Landing.tsx` to `React.lazy()` + `<Suspense>`, and set `target: 'es2020'` + `minify: 'esbuild'` in `vite.config.ts`.
 
+## [2026-12-25] — Entry 37: Fix Prohibited `aria-label` on Hero `<p>` (`Accessibility 95 → 100`, `Agentic browsing 1/2 → 2/2`)
+- **Live Result After Entry 36:** Both Mobile & Desktop PageSpeed Insights jumped to **Performance `100`**, **Best Practices `100`**, **SEO `100`** (`FCP 0.9s`, `LCP 0.9s`, `TBT 0ms`, `CLS 0.02`).
+- **Fix (`src/components/TypingHeroText.tsx`):** Removed prohibited `aria-label` from `<p>` (`aria-prohibited-attr`) and exposed the full paragraph text inside the `opacity-0` layout sizer span (with the visual typing overlay kept `aria-hidden="true"`), keeping zero CLS while making the accessibility tree clean for both screen readers and AI agents.
+

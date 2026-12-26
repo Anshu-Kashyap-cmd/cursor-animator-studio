@@ -77,8 +77,6 @@ export const TypingHeroText: React.FC = () => {
     )
   );
 
-  const fullSubtitleAria = SUBTITLE_SEGMENTS.map((s) => s.text).join("");
-
   return (
     <div className="space-y-4 w-full">
       <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight text-center">
@@ -87,13 +85,10 @@ export const TypingHeroText: React.FC = () => {
         </span>
       </h1>
 
-      <p
-        aria-label={fullSubtitleAria}
-        className="cas-hero-subtitle text-sm text-[#B8ADA3] leading-relaxed grid place-items-center"
-      >
-        <span aria-hidden="true" className="col-start-1 row-start-1 invisible select-none">
+      <p className="cas-hero-subtitle text-sm text-[#B8ADA3] leading-relaxed grid place-items-center">
+        <span className="col-start-1 row-start-1 opacity-0 select-none pointer-events-none">
           {fullSubtitleNodes}
-          <span className="inline-block w-[2px] h-[1.05em] ml-1 align-middle" />
+          <span aria-hidden="true" className="inline-block w-[2px] h-[1.05em] ml-1 align-middle" />
         </span>
         <span aria-hidden="true" className="col-start-1 row-start-1">
           {renderedSubtitle}

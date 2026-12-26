@@ -183,3 +183,6 @@
 - Asked about older/open-source Python SEO/AEO/technical indexing tools.
 - Shared mobile PageSpeed Insights (`Performance 77`, `Accessibility 98`, `Best Practices 96`, `SEO 100`, `Agentic browsing 1/2`, `LCP 4.7s`, `CLS 0.121`) and DevTools Lighthouse screenshot (`Heading elements are not in a sequentially-descending order`, `1` console error) requesting real fixes.
 
+## Prompt 42 — Fix Agentic Browsing `1/2 → 2/2` & Accessibility `95 → 100`
+- Shared updated Mobile & Desktop PageSpeed Insights screenshots hitting **`100` Performance**, **`100` Best Practices**, **`100` SEO**, `95` Accessibility, and `1/2` Agentic browsing, pinpointing the single remaining failed audit: prohibited `aria-label` attribute on `<p class="cas-hero-subtitle ...">`.
+
