@@ -1,11 +1,12 @@
-import React, { useState, useEffect, Suspense } from "react";
-import { MousePointer, Images, LayoutGrid, Settings, FileCode, Trash2, Edit3, FolderHeart, Sparkles, Video, Film, PlusCircle, LogIn, LogOut, User as UserIcon, Globe, Monitor, BookOpen, LifeBuoy } from "lucide-react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
+import { MousePointer, Images, LayoutGrid, Settings, Trash2, FolderHeart, Sparkles, Video, Film, LogIn, LogOut, Monitor, BookOpen, LifeBuoy, MoreHorizontal, Menu, X, Download, Globe } from "lucide-react";
 import logoAsset from "../assets/logo.png";
 import { UploadZone } from "../components/UploadZone.tsx";
 import { GlassPanel } from "../components/GlassPanel.tsx";
 import { openCookieSettings } from "../components/CookieConsentModal.tsx";
 import { CreatorBanner } from "../components/CreatorBanner.tsx";
 import type { PolicyTab } from "../components/PolicyModal.tsx";
+import { usePWAInstall } from "../hooks/usePWAInstall.ts";
 
 const VideoToFramesExtractorModal = React.lazy(() =>
   import("../components/VideoToFramesExtractorModal.tsx").then((m) => ({
@@ -17,7 +18,6 @@ const PolicyModal = React.lazy(() =>
     default: m.PolicyModal,
   }))
 );
-import { PWAInstallButton } from "../components/PWAInstallButton.tsx";
 import { TypingHeroText } from "../components/TypingHeroText.tsx";
 import { ThemeDialButton } from "../components/ThemeDialButton.tsx";
 import { VenomButton } from "../components/ui/venom-button.tsx";
@@ -81,6 +81,42 @@ export const Landing: React.FC<LandingProps> = ({
   const [pendingDeleteProject, setPendingDeleteProject] = useState<{ id: string; name: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Header More dropdown (desktop) & collapsible menu (mobile)
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+
+  useEffect(() => {
+    const onPointerDown = (e: MouseEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setIsMoreMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMoreMenuOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  const handleInstallAction = async () => {
+    setIsMoreMenuOpen(false);
+    setIsMobileMenuOpen(false);
+    if (isInstallable) {
+      await install();
+    } else if (isIOS) {
+      showToast("On iPhone/iPad: tap Share → Add to Home Screen to install CursorStudio.");
+    }
+  };
+
   useEffect(() => {
     const fetchRecent = async () => {
       const projects = await loadProjectsFromDb(user?.uid);
@@ -134,170 +170,428 @@ export const Landing: React.FC<LandingProps> = ({
         isLight ? "text-[#1C1917]" : "text-[#F3EDE7]"
       }`}
     >
-      {/* Header bar */}
-      <header className="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-3 mb-8">
-        <div className="flex items-center space-x-3 shrink-0">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2A1810] via-[#1C1512] to-[#2E1838] flex items-center justify-center shadow-lg shadow-[#E8793A]/20 border border-[#E8793A]/40 overflow-hidden shrink-0">
-            <img src={logoAsset} alt="Cursor Animator Studio Logo" width={36} height={36} decoding="async" className="w-full h-full object-contain p-1" />
+      {/* Header bar — single horizontal row on desktop, collapsible menu on mobile */}
+      <header className="max-w-6xl mx-auto w-full mb-8 relative z-30">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 flex-nowrap">
+          <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#2A1810] via-[#1C1512] to-[#2E1838] flex items-center justify-center shadow-lg shadow-[#E8793A]/20 border border-[#E8793A]/40 overflow-hidden shrink-0">
+              <img src={logoAsset} alt="Cursor Animator Studio Logo" width={36} height={36} decoding="async" className="w-full h-full object-contain p-1" />
+            </div>
+            <span
+              className={`font-bold text-base sm:text-lg tracking-tight bg-clip-text text-transparent whitespace-nowrap truncate ${
+                isLight
+                  ? "bg-gradient-to-r from-[#1C1512] via-[#3A2B22] to-[#6B5444]"
+                  : "bg-gradient-to-r from-white via-[#F3EDE7] to-[#B8ADA3]"
+              }`}
+            >
+              Cursor Animator Studio
+            </span>
           </div>
-          <span
-            className={`font-bold text-lg tracking-tight bg-clip-text text-transparent ${
-              isLight
-                ? "bg-gradient-to-r from-[#1C1512] via-[#3A2B22] to-[#6B5444]"
-                : "bg-gradient-to-r from-white via-[#F3EDE7] to-[#B8ADA3]"
-            }`}
+
+          {/* Desktop single-line navigation */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center justify-end gap-1.5 flex-nowrap shrink-0"
           >
-            Cursor Animator Studio
-          </span>
-        </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTo("guidebook")}
+              className="flex items-center space-x-1.5 px-2.5 py-2 rounded-lg bg-[#2B201C] hover:bg-[#3A2B25] text-xs font-bold text-[#F5E6D3] border border-[#E8793A]/35 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              title="Open Interactive 3D Field Manual"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[#FFA873]" />
+              <span>Guidebook</span>
+            </button>
 
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <a
-            href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold text-[11px] border transition-all ${
-              isLight
-                ? "bg-emerald-600/10 hover:bg-emerald-600/15 text-emerald-800 border-emerald-700/25"
-                : "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-            }`}
-            title="Live Production Web App"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>anshu-kashyap-cmd.github.io</span>
-          </a>
+            {onThemeModeChange && onDaylightProgress && (
+              <ThemeDialButton
+                theme={themeMode}
+                progress={daylightProgress}
+                onThemeChange={onThemeModeChange}
+                onProgressChange={onDaylightProgress}
+                bgThemeId={bgThemeId}
+                customBgHex={customBgHex}
+                onBgThemeChange={onBgThemeChange}
+                onCustomBgHexChange={onCustomBgHexChange}
+                lightSurface={isLight}
+              />
+            )}
 
-          <PWAInstallButton />
+            <button
+              type="button"
+              onClick={() => onNavigateTo("gallery")}
+              className={`flex items-center space-x-1.5 px-2.5 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                isLight
+                  ? "bg-[#E8793A]/15 hover:bg-[#E8793A]/25 text-[#9A3412] border-[#E8793A]/40"
+                  : "bg-[#E8793A]/15 hover:bg-[#E8793A]/25 text-[#FFA873] border-[#E8793A]/35"
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#E8793A]" />
+              <span>Gallery</span>
+            </button>
 
-          <a
-            href={WINDOWS_DOWNLOADS_PAGE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap ${
-              isLight
-                ? "bg-sky-600/12 hover:bg-sky-600/20 text-sky-900 border-sky-700/25"
-                : "bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border-sky-500/35"
-            }`}
-            title="Browse all Windows installer versions and checksums"
-          >
-            <Monitor className="w-3.5 h-3.5" />
-            <span>Windows Installer</span>
-          </a>
+            <button
+              type="button"
+              onClick={() => onNavigateTo("dashboard")}
+              className={`flex items-center space-x-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                isLight
+                  ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/10 text-[#1C1917]"
+                  : "bg-white/[0.04] hover:bg-[#6E5A7B]/40 border-white/5"
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5 text-[#E8793A]" />
+              <span>My Projects</span>
+            </button>
 
-          <button
-            onClick={() => onNavigateTo("guidebook")}
-            className="flex items-center space-x-1.5 px-3 py-2 rounded-lg bg-[#2B201C] hover:bg-[#3A2B25] text-xs font-bold text-[#F5E6D3] border border-[#E8793A]/35 transition-all cursor-pointer whitespace-nowrap"
-            title="Open Interactive 3D Field Manual"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-[#FFA873]" />
-            <span>Guidebook</span>
-          </button>
+            {/* More Dropdown Menu (Settings, Support, Install App, Windows Installer, Live Web App) */}
+            <div ref={moreMenuRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsMoreMenuOpen((prev) => !prev)}
+                aria-expanded={isMoreMenuOpen}
+                aria-haspopup="menu"
+                aria-label="More options"
+                title="More: Settings, Support & Downloads"
+                className={`flex items-center space-x-1 px-2.5 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap ${
+                  isMoreMenuOpen
+                    ? "bg-[#E8793A]/20 border-[#E8793A]/50 text-white"
+                    : isLight
+                    ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/10 text-[#1C1917]"
+                    : "bg-white/[0.04] hover:bg-white/[0.08] border-white/5 text-[#F3EDE7]"
+                }`}
+              >
+                <MoreHorizontal className="w-4 h-4" />
+                <span>More</span>
+              </button>
 
-          {onThemeModeChange && onDaylightProgress && (
-            <ThemeDialButton
-              theme={themeMode}
-              progress={daylightProgress}
-              onThemeChange={onThemeModeChange}
-              onProgressChange={onDaylightProgress}
-              bgThemeId={bgThemeId}
-              customBgHex={customBgHex}
-              onBgThemeChange={onBgThemeChange}
-              onCustomBgHexChange={onCustomBgHexChange}
-              lightSurface={isLight}
-            />
-          )}
+              {isMoreMenuOpen && (
+                <div
+                  role="menu"
+                  className={`absolute right-0 mt-2 w-56 rounded-xl border shadow-2xl p-1.5 z-50 backdrop-blur-xl ${
+                    isLight
+                      ? "bg-[#FAF5EC]/95 border-black/15 text-[#1C1917]"
+                      : "bg-[#1C1512]/95 border-white/10 text-[#F3EDE7]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      onNavigateTo("settings");
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      isLight ? "hover:bg-black/[0.06]" : "hover:bg-white/[0.08]"
+                    }`}
+                  >
+                    <Settings className="w-3.5 h-3.5 text-[#E8793A]" />
+                    <span>Settings</span>
+                  </button>
 
-          <button
-            onClick={() => onNavigateTo("gallery")}
-            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-              isLight
-                ? "bg-[#E8793A]/15 hover:bg-[#E8793A]/25 text-[#9A3412] border-[#E8793A]/40"
-                : "bg-[#E8793A]/15 hover:bg-[#E8793A]/25 text-[#FFA873] border-[#E8793A]/35"
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#E8793A]" />
-            <span>Gallery</span>
-          </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsMoreMenuOpen(false);
+                      onNavigateTo("support");
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      isLight ? "hover:bg-black/[0.06]" : "hover:bg-white/[0.08]"
+                    }`}
+                  >
+                    <LifeBuoy className="w-3.5 h-3.5 text-[#E8793A]" />
+                    <span>Support &amp; Updates</span>
+                  </button>
 
-          <button
-            onClick={() => onNavigateTo("dashboard")}
-            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-              isLight
-                ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/10 text-[#1C1917]"
-                : "bg-white/[0.04] hover:bg-[#6E5A7B]/40 border-white/5"
-            }`}
-          >
-            <LayoutGrid className="w-3.5 h-3.5 text-[#E8793A]" />
-            <span>My Projects</span>
-          </button>
-          <button
-            onClick={() => onNavigateTo("settings")}
-            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-              isLight
-                ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/10 text-[#1C1917]"
-                : "bg-white/[0.04] hover:bg-white/[0.08] border-white/5"
-            }`}
-          >
-            <Settings className="w-3.5 h-3.5" />
-            <span>Settings</span>
-          </button>
+                  <div className={`my-1 border-t ${isLight ? "border-black/10" : "border-white/10"}`} />
 
-          <button
-            onClick={() => onNavigateTo("support")}
-            className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-              isLight
-                ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/10 text-[#1C1917]"
-                : "bg-white/[0.04] hover:bg-white/[0.08] border-white/5"
-            }`}
-            title="Support & Update Notifications (48-72h reply)"
-          >
-            <LifeBuoy className="w-3.5 h-3.5 text-[#E8793A]" />
-            <span>Support</span>
-          </button>
+                  <a
+                    role="menuitem"
+                    href={WINDOWS_DOWNLOADS_PAGE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setIsMoreMenuOpen(false)}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                      isLight ? "hover:bg-sky-600/10 text-sky-900" : "hover:bg-sky-500/15 text-sky-300"
+                    }`}
+                  >
+                    <Monitor className="w-3.5 h-3.5" />
+                    <span>Windows Installer (.EXE)</span>
+                  </a>
 
-          {user && !user.uid?.startsWith("guest_") && user.uid !== "local_user" ? (
-            <div className="flex items-center gap-2 pl-1 border-l border-white/10">
-              {user.photoURL ? (
-                <img
-                  src={user.photoURL}
-                  alt={user.displayName || "User"}
-                  width={28}
-                  height={28}
-                  decoding="async"
-                  className="w-7 h-7 rounded-full border border-[#E8793A]/50 object-cover"
-                />
-              ) : (
-                <div className="w-7 h-7 rounded-full bg-[#E8793A]/20 border border-[#E8793A]/40 flex items-center justify-center text-[#FFA873] text-xs font-bold">
-                  {user.displayName ? user.displayName[0].toUpperCase() : "G"}
+                  {!isInstalled && (isInstallable || isIOS) && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleInstallAction}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                        isLight ? "hover:bg-[#E8793A]/15 text-[#9A3412]" : "hover:bg-[#E8793A]/15 text-[#FFA873]"
+                      }`}
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Install Web App (PWA)</span>
+                    </button>
+                  )}
+
+                  <a
+                    role="menuitem"
+                    href="https://anshu-kashyap-cmd.github.io/cursor-animator-studio/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setIsMoreMenuOpen(false)}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                      isLight ? "hover:bg-emerald-600/10 text-emerald-800" : "hover:bg-emerald-500/15 text-emerald-300"
+                    }`}
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>Live Web App</span>
+                  </a>
                 </div>
               )}
-              <span className={`text-xs font-medium hidden lg:inline max-w-[110px] truncate ${isLight ? "text-[#1C1917]" : "text-white"}`}>
-                {user.displayName || user.email}
-              </span>
-              {onLogout && (
-                <button
-                  onClick={onLogout}
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/15 text-[#B8ADA3] hover:text-red-400 transition-colors cursor-pointer"
-                  title="Sign Out"
+            </div>
+
+            {user && !user.uid?.startsWith("guest_") && user.uid !== "local_user" ? (
+              <div className="flex items-center gap-2 pl-2 ml-0.5 border-l border-white/10 shrink-0">
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName || "User"}
+                    width={28}
+                    height={28}
+                    decoding="async"
+                    className="w-7 h-7 rounded-full border border-[#E8793A]/50 object-cover"
+                  />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-[#E8793A]/20 border border-[#E8793A]/40 flex items-center justify-center text-[#FFA873] text-xs font-bold">
+                    {user.displayName ? user.displayName[0].toUpperCase() : "G"}
+                  </div>
+                )}
+                <span className={`text-xs font-medium max-w-[100px] truncate ${isLight ? "text-[#1C1917]" : "text-white"}`}>
+                  {user.displayName || user.email}
+                </span>
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/15 text-[#B8ADA3] hover:text-red-400 transition-colors cursor-pointer"
+                    title="Sign Out"
+                    aria-label="Sign Out"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="ml-0.5 shrink-0 whitespace-nowrap">
+                <VenomButton
+                  onClick={onLogin}
+                  size="sm"
+                  symbioteColor="#120E14"
+                  accentColor="#E8793A"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                </button>
+                  <LogIn className="w-3.5 h-3.5 text-[#FFA873]" />
+                  <span>Google Sign-In</span>
+                </VenomButton>
+              </div>
+            )}
+          </nav>
+
+          {/* Mobile compact controls */}
+          <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+            {onThemeModeChange && onDaylightProgress && (
+              <ThemeDialButton
+                theme={themeMode}
+                progress={daylightProgress}
+                onThemeChange={onThemeModeChange}
+                onProgressChange={onDaylightProgress}
+                bgThemeId={bgThemeId}
+                customBgHex={customBgHex}
+                onBgThemeChange={onBgThemeChange}
+                onCustomBgHexChange={onCustomBgHexChange}
+                lightSurface={isLight}
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-expanded={isMobileMenuOpen}
+              aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+                isLight
+                  ? "bg-black/[0.05] hover:bg-black/[0.1] border-black/15 text-[#1C1917]"
+                  : "bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-[#F3EDE7]"
+              }`}
+            >
+              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile collapsible drawer */}
+        {isMobileMenuOpen && (
+          <nav
+            aria-label="Mobile navigation"
+            className={`lg:hidden mt-3 p-3 rounded-2xl border shadow-2xl space-y-1.5 backdrop-blur-xl ${
+              isLight
+                ? "bg-[#FAF5EC]/95 border-black/15 text-[#1C1917]"
+                : "bg-[#1C1512]/95 border-white/10 text-[#F3EDE7]"
+            }`}
+          >
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  onNavigateTo("gallery");
+                }}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                  isLight
+                    ? "bg-[#E8793A]/15 text-[#9A3412] border-[#E8793A]/40"
+                    : "bg-[#E8793A]/15 text-[#FFA873] border-[#E8793A]/35"
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#E8793A]" />
+                <span>Gallery</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  onNavigateTo("dashboard");
+                }}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  isLight
+                    ? "bg-black/[0.05] border-black/10 text-[#1C1917]"
+                    : "bg-white/[0.04] border-white/10"
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5 text-[#E8793A]" />
+                <span>My Projects</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  onNavigateTo("guidebook");
+                }}
+                className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#2B201C] text-xs font-bold text-[#F5E6D3] border border-[#E8793A]/35 cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-[#FFA873]" />
+                <span>Guidebook</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  onNavigateTo("settings");
+                }}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  isLight
+                    ? "bg-black/[0.05] border-black/10 text-[#1C1917]"
+                    : "bg-white/[0.04] border-white/10"
+                }`}
+              >
+                <Settings className="w-3.5 h-3.5 text-[#E8793A]" />
+                <span>Settings</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  onNavigateTo("support");
+                }}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  isLight
+                    ? "bg-black/[0.05] border-black/10 text-[#1C1917]"
+                    : "bg-white/[0.04] border-white/10"
+                }`}
+              >
+                <LifeBuoy className="w-3.5 h-3.5 text-[#E8793A]" />
+                <span>Support</span>
+              </button>
+              <a
+                href={WINDOWS_DOWNLOADS_PAGE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold border ${
+                  isLight
+                    ? "bg-sky-600/12 text-sky-900 border-sky-700/25"
+                    : "bg-sky-500/15 text-sky-300 border-sky-500/35"
+                }`}
+              >
+                <Monitor className="w-3.5 h-3.5" />
+                <span>Windows .EXE</span>
+              </a>
+            </div>
+
+            {!isInstalled && (isInstallable || isIOS) && (
+              <button
+                type="button"
+                onClick={handleInstallAction}
+                className={`w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                  isLight
+                    ? "bg-[#E8793A]/15 text-[#9A3412] border-[#E8793A]/40"
+                    : "bg-[#E8793A]/15 text-[#FFA873] border-[#E8793A]/40"
+                }`}
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Install App (PWA)</span>
+              </button>
+            )}
+
+            <div className={`pt-2 border-t flex items-center justify-between gap-2 ${isLight ? "border-black/10" : "border-white/10"}`}>
+              {user && !user.uid?.startsWith("guest_") && user.uid !== "local_user" ? (
+                <>
+                  <div className="flex items-center gap-2 min-w-0">
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt={user.displayName || "User"}
+                        width={28}
+                        height={28}
+                        decoding="async"
+                        className="w-7 h-7 rounded-full border border-[#E8793A]/50 object-cover shrink-0"
+                      />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full bg-[#E8793A]/20 border border-[#E8793A]/40 flex items-center justify-center text-[#FFA873] text-xs font-bold shrink-0">
+                        {user.displayName ? user.displayName[0].toUpperCase() : "G"}
+                      </div>
+                    )}
+                    <span className="text-xs font-medium truncate">{user.displayName || user.email}</span>
+                  </div>
+                  {onLogout && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        onLogout();
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/15 text-red-400 text-xs font-semibold cursor-pointer shrink-0"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  )}
+                </>
+              ) : (
+                <VenomButton
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    onLogin?.();
+                  }}
+                  fullWidth
+                  size="sm"
+                  symbioteColor="#120E14"
+                  accentColor="#E8793A"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-[#FFA873]" />
+                  <span>Google Sign-In (Optional)</span>
+                </VenomButton>
               )}
             </div>
-          ) : (
-            <div className="ml-1">
-              <VenomButton
-                onClick={onLogin}
-                size="sm"
-                symbioteColor="#120E14"
-                accentColor="#E8793A"
-              >
-                <LogIn className="w-3.5 h-3.5 text-[#FFA873]" />
-                <span>Google Sign-In</span>
-              </VenomButton>
-            </div>
-          )}
-        </div>
+          </nav>
+        )}
       </header>
 
       {/* Main Area */}

@@ -147,7 +147,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span>Studio Account Access</span>
             </h3>
             <p className="text-[10px] text-[#B8ADA3]">
-              Free to use • Free account sign-in required
+              Free to use • No sign-in required for local exports
             </p>
           </div>
           <button
@@ -199,7 +199,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <div className="space-y-4 py-1">
             <div className="text-xs text-[#B8ADA3] leading-relaxed space-y-2.5">
               <p>
-                Cursor Animator Studio is completely free to use. A quick sign-in is required to access all features and sync your workspace.
+                Cursor Animator Studio is completely free to use. Create and export <strong className="text-white">.CUR / .ANI / .ZIP</strong> locally without signing in, or sign in with Google (optional) to sync projects to the cloud and publish to the Community Gallery.
               </p>
               <div className="p-3 rounded-xl bg-[#E8793A]/5 border border-[#E8793A]/15 text-[11px] text-[#E8793A]/90 space-y-1.5">
                 <p>
@@ -263,7 +263,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span>Protected by Firebase Google Auth</span>
           </span>
-          <span className="text-neutral-500">Free to use • Free account sign-in required</span>
+          <span className="text-neutral-500">Free to use • Optional Cloud Sync &amp; Gallery</span>
         </div>
       </div>
     </div>

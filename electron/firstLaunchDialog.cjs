@@ -29,12 +29,12 @@ async function showWelcomeDialog(parent) {
     message: 'Official Build by Anshu Kashyap',
     detail:
       `Version: ${app.getVersion()}\n` +
-      'License: MIT (Free to use • Free account sign-in required)\n' +
+      'License: MIT (Free to use • No sign-in required for local exports)\n' +
       `Project Page: ${PROJECT_PAGE_URL}\n` +
       `More Projects: ${OFFICIAL_URL}\n` +
       `Support: ${SUPPORT_URL}\n` +
       `Live Web App: ${WEB_APP_URL}\n\n` +
-      'Cursor Animator Studio is completely free to use. A quick sign-in is required to access all features and sync your workspace.\n\n' +
+      'Cursor Animator Studio is completely free to use. Create and export locally without signing in, or sign in with Google (optional) for Cloud Sync and Gallery publishing.\n\n' +
       'Quick tip: export animated .ANI, static .CUR, Web CSS/JS, or .ZIP + install.inf cursor themes.',
     buttons: ['Start Creating', 'Project Page', 'GitHub Releases'],
     defaultId: 0,

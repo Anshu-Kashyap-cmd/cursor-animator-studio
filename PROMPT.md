@@ -186,3 +186,8 @@
 ## Prompt 42 — Fix Agentic Browsing `1/2 → 2/2` & Accessibility `95 → 100`
 - Shared updated Mobile & Desktop PageSpeed Insights screenshots hitting **`100` Performance**, **`100` Best Practices**, **`100` SEO**, `95` Accessibility, and `1/2` Agentic browsing, pinpointing the single remaining failed audit: prohibited `aria-label` attribute on `<p class="cas-hero-subtitle ...">`.
 
+## Prompt 43 — Single-Row Desktop Header, Consistent Sign-In Copy & "Try Sample Cursor" Demo Button
+- Requested keeping the desktop header on one horizontal line by moving lower-priority items (`Settings`, `Support`, `Windows Installer`, `Install App`, `Live Web App`) into a `More` dropdown menu (with a clean collapsible mobile drawer).
+- Requested updating the Creator card and all other contradictory `"sign-in required"` strings across the codebase to match the Guest Export banner (`"Free to use • No sign-in required for local exports (Google Sign-In optional for Cloud Sync & Gallery)"`).
+- Requested adding a procedural **"Try Sample Cursor"** button in both **Auto-Animate** and **Manual Frames** upload zones.
+

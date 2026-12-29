@@ -24,8 +24,8 @@
 
 > **Cursor Animator Studio** is an all-in-one, professional web workstation created by **Anshu Kashyap** for designing, animating, converting, and exporting high-fidelity Windows Animated Cursors (`.ani`), Static Cursors (`.cur`), Animated GIFs, and Spritesheets. Featuring client-side hardware-accelerated **Video-to-Frames Extraction**, custom visual effects, timeline tweening, chroma key background removal, and Google Firebase cloud project synchronization.
 >
-> 🌐 **100% Free (Sign-In Required) — by Anshu Kashyap ([https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com))**  
-> Cursor Animator Studio is completely free to use. A quick sign-in is required to access all features and sync your workspace. Try it live at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**.
+> 🌐 **Free to use (MIT License) — by Anshu Kashyap ([https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com))**  
+> Create and export `.CUR / .ANI / .ZIP` freely without signing in. Google Sign-In is optional for Cloud Sync and publishing to the Community Gallery. Try it live at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**.
 >
 > **Why switch from complex legacy cursor editors?** Instead of installing outdated Windows software and juggling FFmpeg, separate background removers, and manual timing headers, any beginner or developer can drop in a video/GIF/PNG/`.CUR`, apply 1-click effects, align the click hotspot, and export Windows `.ANI`/`.CUR`/`install.inf` or web **CSS/JS/HTML** code in minutes.
 >
@@ -113,7 +113,7 @@ Export your creations in multiple industry-standard formats:
 ---
 
 ### 6. 🔐 Google Authentication & Cloud Synchronization
-- **Google Sign-In Required**: To access the studio workstation, edit custom frames, create animations, and save projects, users authenticate securely using Google Sign-In (powered by Google Firebase Authentication).
+- **Optional Google Sign-In**: Create and export `.CUR / .ANI / .ZIP` locally without signing in. Sign in with Google (powered by Firebase Authentication) only when you want Cloud Sync or to publish to the Community Gallery.
 - **Cloud Project Sync & Storage**: All projects are automatically synchronized with Google Firestore under the user's authenticated account, enabling users to access and edit their cursor library from any browser or device seamlessly.
 - **Privacy & Security**: Authentication tokens and account sessions are handled directly by Google's secure OAuth flow. Media processing and video extraction remain client-side in RAM.
 
@@ -255,10 +255,10 @@ Export your creations in multiple industry-standard formats:
 | **Live Web Application** | **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)** |
 | **Project Page** | **[Cursor Animator Studio Page](https://anshukashyapdev.blogspot.com/p/cursor-animator-studio.html)** |
 | **Developer Hub (More Projects)** | **[anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)** |
-| **Pricing & Access** | Free to use • Free account sign-in required |
+| **Pricing & Access** | Free to use • No sign-in required for local exports (Google Sign-In optional for Cloud Sync & Gallery) |
 | **Specialization** | AI Tools, Digital Studios, Software Design & Graphic Utilities |
 
-> **🚀 Try Online**: Access the full live web application directly at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**. Cursor Animator Studio is completely free to use. A quick sign-in is required to access all features and sync your workspace.  
+> **🚀 Try Online**: Access the full live web application directly at **[https://anshu-kashyap-cmd.github.io/cursor-animator-studio/](https://anshu-kashyap-cmd.github.io/cursor-animator-studio/)**. Free to use locally without signing in — Google Sign-In is optional for Cloud Sync & Gallery publishing.  
 > **Connect & Explore**: For exclusive software releases, custom cursor packs, animated templates, and technical tutorials, visit the official portal at **[https://anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)**.
 
 ---
@@ -304,4 +304,4 @@ The current source release target is **v1.1.7** (previous published tag: **v1.1.
 - **Architect & Lead Developer:** **Anshu Kashyap**
 - **Official Hub:** **[anshukashyapdev.blogspot.com](https://anshukashyapdev.blogspot.com)**
 - Built with ❤️ using React 19, TypeScript, and Tailwind CSS.
-- Free to use • Free account sign-in required.
+- Free to use • No sign-in required for local exports (Google Sign-In optional for Cloud Sync & Gallery).

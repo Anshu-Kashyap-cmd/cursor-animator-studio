@@ -190,7 +190,7 @@ export const CreatorBanner: React.FC<CreatorBannerProps> = ({ variant = "full" }
             <span className="w-2 h-2 rounded-full bg-[#7FBF8E] animate-ping flex-shrink-0" />
             <span className="font-semibold text-[#F3EDE7] break-all sm:break-normal">Live App: https://anshu-kashyap-cmd.github.io/cursor-animator-studio/</span>
             <span className="hidden sm:inline">•</span>
-            <span>Free to use • Free account sign-in required</span>
+            <span>Free to use • No sign-in required for local exports (Google Sign-In optional for Cloud Sync &amp; Gallery)</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3">

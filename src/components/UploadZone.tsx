@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
-import { Upload, MousePointer, Image as ImageIcon, Video as VideoIcon, Film } from "lucide-react";
+import { Upload, MousePointer, Image as ImageIcon, Video as VideoIcon, Sparkles } from "lucide-react";
 import { parseCurFile, CursorFrame } from "../engine/curParser.ts";
+import { createSampleStaticCursor, createSampleManualFrames } from "../lib/sampleCursor.ts";
 
 interface UploadZoneProps {
   mode: "auto" | "manual" | "video";
@@ -174,6 +175,16 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
     fileInputRef.current?.click();
   };
 
+  const handleTrySampleCursor = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (mode === "manual") {
+      onFramesLoaded(createSampleManualFrames(), "sample_sparkle_cursor");
+    } else {
+      onFramesLoaded(createSampleStaticCursor(), "sample_studio_pointer");
+    }
+  };
+
   return (
     <div
       onDragEnter={handleDrag}
@@ -236,8 +247,21 @@ export const UploadZone: React.FC<UploadZoneProps> = ({
             </p>
           </div>
 
-          <div className="px-4 py-2 text-xs font-mono font-medium rounded-full bg-[#6E5A7B]/40 border border-[#6E5A7B]/40 text-[#B8ADA3] group-hover:text-[#F3EDE7] transition-colors">
-            {mode === "auto" ? "Accepts CUR / ICO (single)" : mode === "video" ? "Accepts MP4 / WEBM / MOV (Any Size)" : "Accepts multiple CUR / ICO"}
+          <div className="flex flex-col items-center gap-3">
+            <div className="px-4 py-2 text-xs font-mono font-medium rounded-full bg-[#6E5A7B]/40 border border-[#6E5A7B]/40 text-[#B8ADA3] group-hover:text-[#F3EDE7] transition-colors">
+              {mode === "auto" ? "Accepts CUR / ICO (single)" : mode === "video" ? "Accepts MP4 / WEBM / MOV (Any Size)" : "Accepts multiple CUR / ICO"}
+            </div>
+
+            {(mode === "auto" || mode === "manual") && (
+              <button
+                type="button"
+                onClick={handleTrySampleCursor}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-[#E8793A]/20 border border-white/15 hover:border-[#E8793A]/50 text-[#E8DDD2] hover:text-white text-xs font-semibold transition-all cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#E8793A]" />
+                <span>{mode === "manual" ? "Try Sample Cursor (4 Frames)" : "Try Sample Cursor"}</span>
+              </button>
+            )}
           </div>
         </div>
       )}

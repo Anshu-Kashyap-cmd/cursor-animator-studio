@@ -39,7 +39,7 @@ const FAQ_ITEMS: FaqItem[] = [
     category: "getting-started",
     question: "Is Cursor Animator Studio really free to use?",
     answer:
-      "Yes. Cursor Animator Studio is 100% free to use under the MIT License. A quick free account sign-in is required to access all features and sync your workspace across devices.",
+      "Yes. Cursor Animator Studio is 100% free to use under the MIT License. No sign-in is required for local cursor creation and exports — Google Sign-In is optional if you want Cloud Sync and Community Gallery publishing.",
   },
   {
     id: "beginner-friendly",
