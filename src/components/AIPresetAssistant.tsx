@@ -6,6 +6,7 @@ import {
   MAX_AI_PROMPT_LENGTH,
   callCloudflareAI,
   extractJsonFromAIResponse,
+  formatAiErrorMessage,
 } from "../lib/cloudflareWorkerAI.ts";
 
 export const AI_PRESET_WORKER_URL = CLOUDFLARE_AI_WORKER_URL;
@@ -326,14 +327,10 @@ export const AIPresetAssistant: React.FC<AIPresetAssistantProps> = ({
         mappedColor,
       });
     } catch (err) {
-      const message =
-        err instanceof Error && err.name === "AbortError"
-          ? "Request timed out. Please try again."
-          : err instanceof SyntaxError
-          ? "Received invalid JSON from AI backend."
-          : err instanceof Error
-          ? err.message
-          : "Could not reach AI assistant right now.";
+      const message = formatAiErrorMessage(
+        err,
+        "Could not parse AI response. Please try again."
+      );
       setError(message);
       setSuggestion(null);
     } finally {

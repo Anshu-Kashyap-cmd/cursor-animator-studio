@@ -8,9 +8,29 @@ export function trimAiPrompt(prompt: string): string {
 }
 
 /**
- * Calls the live Cloudflare Worker AI endpoint with `{ mode, prompt }`
- * and returns the unwrapped `data.response` (falling back to
- * `data.choices?.[0]?.message?.content ?? data`).
+ * Normalizes any thrown value (Error, DOMException, string abort reason, etc.)
+ * into a clear user-facing error message.
+ */
+export function formatAiErrorMessage(err: unknown, fallback: string): string {
+  if (typeof err === "string" && err.trim()) {
+    if (/timeout|timed out|abort/i.test(err)) {
+      return "Request timed out after 15 seconds. Please try again.";
+    }
+    return err.trim();
+  }
+  if (err instanceof Error) {
+    if (err.name === "AbortError" || /timeout|timed out|aborted/i.test(err.message)) {
+      return "Request timed out after 15 seconds. Please try again.";
+    }
+    if (err.message) return err.message;
+  }
+  return fallback;
+}
+
+/**
+ * Calls the live Cloudflare Worker AI endpoint with `{ mode, prompt }`,
+ * enforces a hard 15s timeout via AbortController + Promise.race so requests
+ * never hang forever, and safely reads `data.response` (with fallbacks).
  */
 export async function callCloudflareAI(
   mode: CloudflareAIMode,
@@ -24,11 +44,20 @@ export async function callCloudflareAI(
 
   const controller =
     typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timeoutId = controller
-    ? window.setTimeout(() => controller.abort("Request timed out"), timeoutMs)
-    : null;
+  let timeoutId: number | null = null;
 
-  try {
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = window.setTimeout(() => {
+      const timeoutError = new Error(
+        `Request timed out after ${Math.round(timeoutMs / 1000)} seconds. Please try again.`
+      );
+      timeoutError.name = "AbortError";
+      controller?.abort(timeoutError);
+      reject(timeoutError);
+    }, timeoutMs);
+  });
+
+  const fetchPromise = (async () => {
     const res = await fetch(CLOUDFLARE_AI_WORKER_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -36,20 +65,135 @@ export async function callCloudflareAI(
       signal: controller?.signal,
     });
 
-    if (!res.ok) {
-      throw new Error(`Worker returned status ${res.status}.`);
+    const bodyText = await res.text();
+    let data: Record<string, any> | null = null;
+    try {
+      const parsed: unknown = JSON.parse(bodyText);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        data = parsed as Record<string, any>;
+      } else {
+        return parsed;
+      }
+    } catch {
+      // Worker returned plain text or non-JSON error body
+      if (!res.ok) {
+        const snippet = bodyText.trim().slice(0, 140);
+        throw new Error(
+          snippet
+            ? `Worker returned HTTP ${res.status}: ${snippet}`
+            : `Worker returned HTTP ${res.status}.`
+        );
+      }
+      return bodyText.trim() || "No response received.";
     }
 
-    const data = (await res.json()) as Record<string, any>;
-    return data?.response ?? data?.choices?.[0]?.message?.content ?? data;
+    if (!res.ok) {
+      const serverMsg =
+        typeof data.error === "string"
+          ? data.error
+          : typeof data.message === "string"
+          ? data.message
+          : bodyText.trim().slice(0, 140);
+      throw new Error(
+        serverMsg
+          ? `Worker returned HTTP ${res.status}: ${serverMsg}`
+          : `Worker returned HTTP ${res.status}.`
+      );
+    }
+
+    if (
+      data.response === undefined &&
+      data.choices?.[0]?.message?.content === undefined &&
+      typeof data.error === "string" &&
+      data.error.trim()
+    ) {
+      throw new Error(`AI backend error: ${data.error.trim()}`);
+    }
+
+    const reply =
+      data?.response ??
+      data?.choices?.[0]?.message?.content ??
+      data?.error ??
+      "No response received.";
+    return reply;
+  })();
+
+  try {
+    return await Promise.race([fetchPromise, timeoutPromise]);
   } finally {
     if (timeoutId !== null) window.clearTimeout(timeoutId);
   }
 }
 
+function tryParseJsonObject(candidate: string): Record<string, unknown> | null {
+  const attempts = [
+    candidate,
+    // Normalize common LLM JSON quirks: smart quotes and trailing commas
+    candidate
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/,\s*([}\]])/g, "$1"),
+  ];
+
+  for (const text of attempts) {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+    } catch {
+      // Try next variant
+    }
+  }
+  return null;
+}
+
+/**
+ * Finds the first balanced `{ ... }` JSON object block in a string, respecting
+ * string literals and escaped quotes, avoiding greedy matches across extra prose.
+ */
+function findFirstBalancedJsonBlock(text: string): string | null {
+  let start = -1;
+  let depth = 0;
+  let inString = false;
+  let escapeNext = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escapeNext) {
+        escapeNext = false;
+      } else if (ch === "\\") {
+        escapeNext = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === "{") {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (ch === "}") {
+      if (depth > 0) {
+        depth--;
+        if (depth === 0 && start !== -1) {
+          return text.slice(start, i + 1);
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
 /**
  * Safely extracts a JSON object from raw Worker output (handles direct objects,
- * OpenAI/Cloudflare wrappers, markdown ```json fences, and surrounding text).
+ * OpenAI/Cloudflare wrappers, markdown ```json fences, balanced `{ ... }` scanning,
+ * and regex `rawText.match(/\{[\s\S]*\}/)` fallback). Includes a raw snippet and
+ * retry hint on failure instead of crashing.
  */
 export function extractJsonFromAIResponse(input: unknown): Record<string, unknown> {
   if (input && typeof input === "object" && !Array.isArray(input)) {
@@ -88,47 +232,59 @@ export function extractJsonFromAIResponse(input: unknown): Record<string, unknow
   }
 
   if (typeof input === "string") {
-    const trimmed = input.trim();
-    const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-    const cleaned = (fenceMatch ? fenceMatch[1] : trimmed)
+    const rawText = input.trim();
+    const fenceMatch = rawText.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    const cleaned = (fenceMatch ? fenceMatch[1] : rawText)
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/i, "")
       .trim();
 
-    try {
-      const parsed = JSON.parse(cleaned);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return extractJsonFromAIResponse(parsed);
-      }
-    } catch {
-      // Fall through to embedded {...} block extraction
+    // 1. Direct parse on cleaned text
+    const direct = tryParseJsonObject(cleaned);
+    if (direct) return extractJsonFromAIResponse(direct);
+
+    // 2. First balanced {...} block (handles prose before & after JSON)
+    const balanced =
+      findFirstBalancedJsonBlock(cleaned) || findFirstBalancedJsonBlock(rawText);
+    if (balanced) {
+      const parsedBalanced = tryParseJsonObject(balanced);
+      if (parsedBalanced) return extractJsonFromAIResponse(parsedBalanced);
     }
 
-    const match = cleaned.match(/\{[\s\S]*\}/) || trimmed.match(/\{[\s\S]*\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return extractJsonFromAIResponse(parsed);
-      }
+    // 3. Regex match fallback: rawText.match(/\{[\s\S]*\}/)
+    const regexMatch = cleaned.match(/\{[\s\S]*\}/) || rawText.match(/\{[\s\S]*\}/);
+    if (regexMatch) {
+      const parsedRegex = tryParseJsonObject(regexMatch[0]);
+      if (parsedRegex) return extractJsonFromAIResponse(parsedRegex);
     }
+
+    const snippet = rawText.replace(/\s+/g, " ").slice(0, 140);
+    throw new Error(
+      snippet
+        ? `Could not parse preset JSON. AI replied: "${snippet}${rawText.length > 140 ? "..." : ""}". Please try again with a simpler prompt.`
+        : "AI returned an empty response. Please try again."
+    );
   }
 
-  throw new Error("AI response did not contain valid JSON fields.");
+  throw new Error(
+    "AI response was not in the expected JSON format. Please try again."
+  );
 }
 
 export function extractTextFromAIResponse(raw: unknown): string {
-  if (typeof raw === "string") return raw.trim();
+  if (typeof raw === "string") return raw.trim() || "No response received.";
   if (raw && typeof raw === "object") {
     const obj = raw as Record<string, unknown>;
-    if (typeof obj.response === "string") return obj.response.trim();
-    const choices = obj.choices;
-    if (Array.isArray(choices) && choices.length > 0) {
-      const first = choices[0] as Record<string, unknown> | undefined;
-      const msg = first?.message as Record<string, unknown> | undefined;
-      if (typeof msg?.content === "string") return msg.content.trim();
-      if (typeof first?.text === "string") return first.text.trim();
-    }
-    return JSON.stringify(raw, null, 2);
+    const reply =
+      obj.response ??
+      (Array.isArray(obj.choices)
+        ? (obj.choices[0] as Record<string, any> | undefined)?.message?.content
+        : undefined) ??
+      obj.error;
+    if (typeof reply === "string" && reply.trim()) return reply.trim();
+    if (reply !== undefined) return JSON.stringify(reply, null, 2);
+    return "No response received.";
   }
-  return String(raw ?? "").trim();
+  const str = String(raw ?? "").trim();
+  return str || "No response received.";
 }

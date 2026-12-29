@@ -8,6 +8,7 @@ import {
 } from "../lib/aiProviders.ts";
 import {
   MAX_AI_PROMPT_LENGTH,
+  formatAiErrorMessage,
   trimAiPrompt,
 } from "../lib/cloudflareWorkerAI.ts";
 import { sendAiRequest } from "../utils/api.ts";
@@ -82,21 +83,19 @@ export const GeminiAssistant: React.FC = () => {
         ...prev,
         {
           role: "model",
-          text: data.text || "I couldn't generate an answer for that question. Please try rephrasing.",
+          text: data.text?.trim() || "No response received.",
         },
       ]);
     } catch (err) {
-      const errorText =
-        err instanceof Error && err.name === "AbortError"
-          ? "Request timed out. Please try again in a moment."
-          : err instanceof Error
-          ? `Could not reach the AI Guide right now (${err.message}).`
-          : "Could not reach the AI Guide right now. Please try again.";
+      const errorText = formatAiErrorMessage(
+        err,
+        "Could not reach the AI Guide right now. Please try again."
+      );
       setMessages((prev) => [
         ...prev,
         {
           role: "model",
-          text: errorText,
+          text: `Error: ${errorText}`,
         },
       ]);
     } finally {
