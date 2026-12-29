@@ -1,4 +1,18 @@
+import { CLOUDFLARE_AI_WORKER_URL } from "./cloudflareWorkerAI.ts";
+
+export const BUILTIN_AI_PROVIDER_ID = "cursor-studio-free";
+export const BUILTIN_AI_MODEL = "@cf/mistral/mistral-7b-instruct-v0.2-lora";
+
 export const AI_PROVIDERS = [
+  {
+    id: "cursor-studio-free",
+    name: "Cursor Studio Free AI (Built-in)",
+    api: "cloudflare-worker",
+    baseUrl: CLOUDFLARE_AI_WORKER_URL,
+    models: [BUILTIN_AI_MODEL],
+    docsUrl: "",
+    keyUrl: "",
+  },
   {
     id: "gemini",
     name: "Google Gemini",
@@ -135,7 +149,7 @@ export function getAiProviderSettings(): AiProviderSettings {
   ) as AiProviderProfiles;
 
   if (typeof localStorage === "undefined") {
-    return { activeProvider: "gemini", profiles };
+    return { activeProvider: BUILTIN_AI_PROVIDER_ID, profiles };
   }
 
   try {
@@ -166,7 +180,9 @@ export function getAiProviderSettings(): AiProviderSettings {
           }
         }
         return {
-          activeProvider: isProviderId(saved.activeProvider) ? saved.activeProvider : "gemini",
+          activeProvider: isProviderId(saved.activeProvider)
+            ? saved.activeProvider
+            : BUILTIN_AI_PROVIDER_ID,
           profiles,
         };
       }
@@ -184,7 +200,7 @@ export function getAiProviderSettings(): AiProviderSettings {
     console.warn("Could not read saved AI provider settings:", error);
   }
 
-  return { activeProvider: "gemini", profiles };
+  return { activeProvider: BUILTIN_AI_PROVIDER_ID, profiles };
 }
 
 export function saveAiProviderSettings(settings: AiProviderSettings): void {

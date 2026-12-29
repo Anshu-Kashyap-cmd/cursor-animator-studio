@@ -2,6 +2,11 @@ import {
   getProviderDefinition,
   type AiProviderId,
 } from "../lib/aiProviders.ts";
+import {
+  callCloudflareAI,
+  extractTextFromAIResponse,
+  type CloudflareAIMode,
+} from "../lib/cloudflareWorkerAI.ts";
 
 export interface AiProviderRequest {
   providerId: AiProviderId;
@@ -10,6 +15,7 @@ export interface AiProviderRequest {
   baseUrl?: string;
   message: string;
   history: { role: "user" | "model"; text: string }[];
+  mode?: CloudflareAIMode;
 }
 
 export interface AiProviderResponse {
@@ -308,6 +314,14 @@ export async function sendProviderRequest(
   request: AiProviderRequest,
   options: { includeSearchGrounding?: boolean } = {}
 ): Promise<AiProviderResponse> {
+  const provider = getProviderDefinition(request.providerId);
+  if (provider.api === "cloudflare-worker") {
+    const raw = await callCloudflareAI(request.mode ?? "support", request.message, 15000);
+    const text = extractTextFromAIResponse(raw);
+    if (!text) throw new Error("Cursor Studio Free AI returned an empty response.");
+    return { text, sources: [] };
+  }
+
   if (isKeyPlaceholder(request.apiKey)) {
     throw new Error("Add a valid API key for the selected provider in Settings first.");
   }
@@ -315,7 +329,6 @@ export async function sendProviderRequest(
     throw new Error("Choose or enter a model ID supported by the selected provider.");
   }
 
-  const provider = getProviderDefinition(request.providerId);
   if (provider.api === "gemini") {
     return sendGeminiRequest(request, options.includeSearchGrounding === true);
   }

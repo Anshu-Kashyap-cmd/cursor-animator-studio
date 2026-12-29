@@ -66,6 +66,13 @@ async function sendServerConfiguredRequest(options: AiRequestOptions) {
 
 export async function sendAiRequest(options: AiRequestOptions) {
   try {
+    if (options.providerId === "cursor-studio-free") {
+      return await sendProviderRequest({
+        ...options,
+        mode: options.mode ?? "support",
+      });
+    }
+
     if (!options.apiKey?.trim()) {
       return await sendServerConfiguredRequest(options);
     }
@@ -84,14 +91,16 @@ export async function sendAiRequest(options: AiRequestOptions) {
 }
 
 export async function testApiKey(
-  options: Pick<AiRequestOptions, "providerId" | "apiKey" | "model" | "baseUrl">
+  options: Pick<AiRequestOptions, "providerId" | "apiKey" | "model" | "baseUrl" | "mode">
 ): Promise<{ valid: boolean; error?: string; text?: string }> {
-  if (isKeyPlaceholder(options.apiKey)) {
+  const isBuiltIn = options.providerId === "cursor-studio-free";
+
+  if (!isBuiltIn && isKeyPlaceholder(options.apiKey)) {
     const error = "Enter a valid API key for the selected provider.";
     dispatchApiKeyError(error);
     return { valid: false, error };
   }
-  if (!options.model.trim()) {
+  if (!isBuiltIn && !options.model.trim()) {
     const error = "Choose or type a model ID supported by the selected provider.";
     dispatchApiKeyError(error);
     return { valid: false, error };
@@ -100,6 +109,7 @@ export async function testApiKey(
   try {
     const result = await sendProviderRequest({
       ...options,
+      mode: options.mode ?? "support",
       message: "Reply with OK.",
       history: [],
     });

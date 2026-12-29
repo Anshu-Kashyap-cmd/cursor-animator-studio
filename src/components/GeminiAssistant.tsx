@@ -2,11 +2,15 @@ import React, { useState, useRef, useEffect } from "react";
 import { Send, Sparkles, RefreshCw } from "lucide-react";
 import { GlassPanel } from "./GlassPanel.tsx";
 import {
+  BUILTIN_AI_PROVIDER_ID,
+  getAiProviderSettings,
+  getProviderDefinition,
+} from "../lib/aiProviders.ts";
+import {
   MAX_AI_PROMPT_LENGTH,
-  callCloudflareAI,
-  extractTextFromAIResponse,
   trimAiPrompt,
 } from "../lib/cloudflareWorkerAI.ts";
+import { sendAiRequest } from "../utils/api.ts";
 
 interface Message {
   role: "user" | "model";
@@ -22,7 +26,25 @@ export const GeminiAssistant: React.FC = () => {
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [providerSettings, setProviderSettings] = useState(getAiProviderSettings);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const activeProvider = providerSettings.activeProvider;
+  const activeProfile = providerSettings.profiles[activeProvider];
+  const isBuiltIn = activeProvider === BUILTIN_AI_PROVIDER_ID;
+  const badgeText = isBuiltIn
+    ? "Free AI · No Key Required"
+    : getProviderDefinition(activeProvider).name;
+
+  useEffect(() => {
+    const reloadSettings = () => setProviderSettings(getAiProviderSettings());
+    window.addEventListener("ai-provider-settings-changed", reloadSettings);
+    window.addEventListener("storage", reloadSettings);
+    return () => {
+      window.removeEventListener("ai-provider-settings-changed", reloadSettings);
+      window.removeEventListener("storage", reloadSettings);
+    };
+  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -39,16 +61,28 @@ export const GeminiAssistant: React.FC = () => {
 
     setInputValue("");
     setIsLoading(true);
-    setMessages((prev) => [...prev, { role: "user", text: userQuestion }]);
+    const updatedMessages = [...messages, { role: "user" as const, text: userQuestion }];
+    setMessages(updatedMessages);
 
     try {
-      const raw = await callCloudflareAI("support", userQuestion, 15000);
-      const replyText = extractTextFromAIResponse(raw);
+      const history = updatedMessages.slice(-6, -1).map((m) => ({
+        role: m.role,
+        text: m.text,
+      }));
+      const data = await sendAiRequest({
+        providerId: activeProvider,
+        apiKey: activeProfile.apiKey,
+        model: activeProfile.model,
+        baseUrl: activeProfile.baseUrl,
+        message: userQuestion,
+        history,
+        mode: "support",
+      });
       setMessages((prev) => [
         ...prev,
         {
           role: "model",
-          text: replyText || "I couldn't generate an answer for that question. Please try rephrasing.",
+          text: data.text || "I couldn't generate an answer for that question. Please try rephrasing.",
         },
       ]);
     } catch (err) {
@@ -79,7 +113,7 @@ export const GeminiAssistant: React.FC = () => {
           <span className="text-xs font-bold tracking-wider uppercase">AI Guide & Support</span>
         </div>
         <div className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#E8793A]/10 text-[#E8793A]">
-          No API Key Required
+          {badgeText}
         </div>
       </div>
 
