@@ -5,6 +5,9 @@ import { UploadZone } from "../components/UploadZone.tsx";
 import { GlassPanel } from "../components/GlassPanel.tsx";
 import { openCookieSettings } from "../components/CookieConsentModal.tsx";
 import { CreatorBanner } from "../components/CreatorBanner.tsx";
+import { AIPresetAssistant, type AIPresetSuggestion } from "../components/AIPresetAssistant.tsx";
+import { createSampleStaticCursor, createSampleManualFrames } from "../lib/sampleCursor.ts";
+import type { EffectPreset } from "../engine/effects/index.ts";
 import type { PolicyTab } from "../components/PolicyModal.tsx";
 import { usePWAInstall } from "../hooks/usePWAInstall.ts";
 
@@ -41,7 +44,16 @@ interface LandingProps {
   onLogin?: () => void;
   onLogout?: () => void;
   onSelectProject: (project: ProjectData) => void;
-  onCreateProjectFromFrames: (frames: CursorFrame[], name: string, mode: "auto" | "manual") => void;
+  onCreateProjectFromFrames: (
+    frames: CursorFrame[],
+    name: string,
+    mode: "auto" | "manual",
+    initialOverrides?: {
+      effect_preset?: EffectPreset | null;
+      total_duration_ms?: number;
+      palette?: string[];
+    }
+  ) => void;
   onNavigateTo: (
     page: "landing" | "editor" | "dashboard" | "settings" | "gallery" | "legal" | "guidebook" | "support" | "faq",
     section?: "privacy" | "terms" | "disclaimer" | "security" | "dmca" | "about" | "changelog"
@@ -162,6 +174,19 @@ export const Landing: React.FC<LandingProps> = ({
 
   const handleVideoExtractedFrames = (frames: CursorFrame[], projectName: string) => {
     onCreateProjectFromFrames(frames, projectName, "manual");
+  };
+
+  const handleApplyLandingAiPreset = (suggestion: AIPresetSuggestion) => {
+    const targetMode: "auto" | "manual" = mode === "manual" ? "manual" : "auto";
+    const sampleFrames =
+      targetMode === "manual" ? createSampleManualFrames() : createSampleStaticCursor();
+    const projectName = `AI ${suggestion.rawEffect || "Cursor"} Preset`;
+    onCreateProjectFromFrames(sampleFrames, projectName, targetMode, {
+      effect_preset:
+        targetMode === "auto" ? (suggestion.mappedPreset ?? "spin") : null,
+      total_duration_ms: suggestion.mappedDurationMs,
+      palette: suggestion.mappedColor ? [suggestion.mappedColor] : undefined,
+    });
   };
 
   return (
@@ -659,6 +684,16 @@ export const Landing: React.FC<LandingProps> = ({
             user={user}
             onLogin={onLogin}
           />
+
+          {(mode === "auto" || mode === "manual") && (
+            <div className="mt-4 w-full">
+              <AIPresetAssistant
+                compact
+                applyButtonLabel="Apply & Open Studio"
+                onApplySuggestion={handleApplyLandingAiPreset}
+              />
+            </div>
+          )}
         </GlassPanel>
 
         {/* Video to Cursor Feature Banner */}

@@ -8,6 +8,7 @@ import { Inspector } from "../components/Inspector.tsx";
 import { EffectGallery } from "../components/EffectGallery.tsx";
 import { ExportModal } from "../components/ExportModal.tsx";
 import { GeminiAssistant } from "../components/GeminiAssistant.tsx";
+import { AIPresetAssistant, type AIPresetSuggestion } from "../components/AIPresetAssistant.tsx";
 import { ColorPaletteManager } from "../components/ColorPaletteManager.tsx";
 import { CursorMagicEffects } from "../components/CursorMagicEffects.tsx";
 import { EasingEditor } from "../components/EasingEditor.tsx";
@@ -526,6 +527,47 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onProjectC
       setIsApplyingTint(false);
       showToast("Failed to apply tint.");
     });
+  };
+
+  // Apply Cloudflare AI Preset Assistant suggestion safely onto existing controls
+  const handleApplyAiPreset = (suggestion: AIPresetSuggestion) => {
+    setSpeed(suggestion.mappedSpeed);
+
+    if (suggestion.mappedColor) {
+      setSelectedColor(suggestion.mappedColor);
+      setProject((prev) => {
+        const existing = prev.palette || [];
+        const normalized = suggestion.mappedColor!.toUpperCase();
+        const nextPalette = existing.some((c) => c.toUpperCase() === normalized)
+          ? existing
+          : [normalized, ...existing].slice(0, 12);
+        return { ...prev, palette: nextPalette };
+      });
+    }
+
+    const appliedParts: string[] = [];
+    if (rightPanelTab === "auto" || project.mode === "auto") {
+      if (suggestion.mappedPreset) {
+        setSelectedPreset(suggestion.mappedPreset);
+        appliedParts.push(suggestion.mappedPreset);
+      }
+      setTotalDurationMs(suggestion.mappedDurationMs);
+      appliedParts.push(`${suggestion.mappedSpeed}x speed`);
+    } else {
+      const perFrameMs = Math.max(
+        40,
+        Math.round(suggestion.mappedDurationMs / Math.max(1, project.frames.length))
+      );
+      handleAllFramesDurationChanged(perFrameMs);
+      setTotalDurationMs(perFrameMs * Math.max(1, project.frames.length));
+      appliedParts.push(`${perFrameMs}ms/frame`);
+    }
+
+    if (suggestion.mappedColor) {
+      appliedParts.push(suggestion.mappedColor);
+    }
+
+    showToast(`AI preset applied: ${appliedParts.join(" • ")}.`);
   };
 
   // 5. Database cloud saving (+ optional Community Gallery publish via Storage pipeline)
@@ -1136,9 +1178,10 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onProjectC
           <LivePlayground frames={project.frames} speed={speed} />
         </div>
 
-        {/* Right Side: Mode Switcher + Feature Panel */}
+        {/* Right Side: AI Preset Assistant + Mode Switcher + Feature Panel */}
         <div className="md:col-span-6 lg:col-span-3 flex flex-col space-y-6 order-3">
-          
+          <AIPresetAssistant onApplySuggestion={handleApplyAiPreset} />
+
           {/* Project Mode Quick Segment Select Tab */}
           <div className="p-1 rounded-xl bg-[#1C1512]/90 border border-white/5 flex items-center w-full">
             <button

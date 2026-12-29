@@ -191,3 +191,9 @@
 - Requested updating the Creator card and all other contradictory `"sign-in required"` strings across the codebase to match the Guest Export banner (`"Free to use • No sign-in required for local exports (Google Sign-In optional for Cloud Sync & Gallery)"`).
 - Requested adding a procedural **"Try Sample Cursor"** button in both **Auto-Animate** and **Manual Frames** upload zones.
 
+## Prompt 44 — Cloudflare Workers AI Preset Assistant Integration
+- Requested integrating the live Cloudflare Workers AI POST endpoint (`https://cursorstudio.prompthink.workers.dev`) as an **"AI Preset Assistant"** feature inside **Cursor Animator Studio**.
+- Requirements:
+  - Send `{ "prompt": "<user description>" }` via `POST` with `Content-Type: application/json`.
+  - Safely parse `{ speed, effect, color }` JSON returned directly or wrapped inside Cloudflare/OpenAI `choices[0].message.content` (or `result.response`).
+  - Provide input placeholder `"Describe your cursor vibe (e.g., fast cyberpunk neon pulse)..."`, **"Ask AI"** button with loading spinner/disabled state, compact suggestion card (**Speed**, **Effect**, **Color**), **"Apply Suggestion"** mapping safely onto existing animation controls, and clean inline error handling.

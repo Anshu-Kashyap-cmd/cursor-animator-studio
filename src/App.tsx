@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { ProjectData, ProjectFrame } from "./types.ts";
+import type { EffectPreset } from "./engine/effects/index.ts";
 import { CursorFrame } from "./engine/curParser.ts";
 import { Landing } from "./pages/Landing.tsx";
 import type { LegalSectionId } from "./pages/LegalCenter.tsx";
@@ -413,7 +414,16 @@ export default function App() {
     setCurrentPage("editor");
   };
 
-  const handleCreateProjectFromFrames = (frames: CursorFrame[], name: string, mode: "auto" | "manual") => {
+  const handleCreateProjectFromFrames = (
+    frames: CursorFrame[],
+    name: string,
+    mode: "auto" | "manual",
+    initialOverrides?: {
+      effect_preset?: EffectPreset | null;
+      total_duration_ms?: number;
+      palette?: string[];
+    }
+  ) => {
     const projectFrames: ProjectFrame[] = frames.map((f, idx) => ({
       frame_index: idx,
       duration_ms: f.durationMs,
@@ -424,20 +434,27 @@ export default function App() {
       image_data: f.dataUrl,
     }));
 
+    const baseDuration = projectFrames.reduce((sum, f) => sum + f.duration_ms, 0);
     const newProject: ProjectData = {
       id: Math.random().toString(36).substring(2, 9),
       user_id: user?.uid || "google_user",
       name: name || "Untitled Cursor",
       mode: mode,
       frame_count: projectFrames.length,
-      total_duration_ms: projectFrames.reduce((sum, f) => sum + f.duration_ms, 0),
-      effect_preset: mode === "auto" ? "spin" : null,
+      total_duration_ms: initialOverrides?.total_duration_ms ?? baseDuration,
+      effect_preset:
+        initialOverrides?.effect_preset !== undefined
+          ? initialOverrides.effect_preset
+          : mode === "auto"
+          ? "spin"
+          : null,
       easing: "linear",
       hotspot_x: projectFrames[0]?.hotspot_x || 0,
       hotspot_y: projectFrames[0]?.hotspot_y || 0,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       frames: projectFrames,
+      palette: initialOverrides?.palette,
     };
 
     saveActiveProjectSnapshot(newProject);
