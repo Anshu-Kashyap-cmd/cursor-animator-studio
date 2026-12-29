@@ -300,8 +300,9 @@ function extractJsonObject(input: unknown): Record<string, unknown> {
   }
 
   if (typeof input === "string") {
-    const cleaned = input
-      .trim()
+    const trimmed = input.trim();
+    const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    const cleaned = (fenceMatch ? fenceMatch[1] : trimmed)
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/i, "")
       .trim();
@@ -316,7 +317,7 @@ function extractJsonObject(input: unknown): Record<string, unknown> {
       // Fall through to first {...} block extraction
     }
 
-    const match = cleaned.match(/\{[\s\S]*\}/);
+    const match = cleaned.match(/\{[\s\S]*\}/) || trimmed.match(/\{[\s\S]*\}/);
     if (match) {
       const parsed = JSON.parse(match[0]);
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
@@ -371,8 +372,9 @@ export const AIPresetAssistant: React.FC<AIPresetAssistantProps> = ({
         throw new Error(`Worker returned status ${res.status}.`);
       }
 
-      const data: unknown = await res.json();
-      const parsed = extractJsonObject(data);
+      const data = (await res.json()) as Record<string, any>;
+      const rawText = data?.response ?? data?.choices?.[0]?.message?.content ?? data;
+      const parsed = extractJsonObject(rawText);
 
       const rawSpeed =
         typeof parsed.speed === "string" || typeof parsed.speed === "number"
