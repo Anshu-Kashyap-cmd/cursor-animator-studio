@@ -1,8 +1,14 @@
 import React, { useState } from "react";
 import { Sparkles, Loader2, Check, AlertCircle, Wand2, Zap, Palette } from "lucide-react";
 import type { EffectPreset } from "../engine/effects/index.ts";
+import {
+  CLOUDFLARE_AI_WORKER_URL,
+  MAX_AI_PROMPT_LENGTH,
+  callCloudflareAI,
+  extractJsonFromAIResponse,
+} from "../lib/cloudflareWorkerAI.ts";
 
-export const AI_PRESET_WORKER_URL = "https://cursorstudio.prompthink.workers.dev";
+export const AI_PRESET_WORKER_URL = CLOUDFLARE_AI_WORKER_URL;
 
 export interface AIPresetSuggestion {
   rawSpeed: string | number;
@@ -267,67 +273,7 @@ function mapSpeedSettings(raw: unknown): { speed: number; durationMs: number } {
   return { speed: 1, durationMs: 2200 };
 }
 
-function extractJsonObject(input: unknown): Record<string, unknown> {
-  if (input && typeof input === "object" && !Array.isArray(input)) {
-    const obj = input as Record<string, unknown>;
-
-    // Already a direct { speed, effect, color } object
-    if ("speed" in obj || "effect" in obj || "color" in obj) {
-      return obj;
-    }
-
-    // OpenAI / Cloudflare chat-completions wrapper: choices[0].message.content
-    const choices = obj.choices;
-    if (Array.isArray(choices) && choices.length > 0) {
-      const first = choices[0] as Record<string, unknown> | undefined;
-      const msg = first?.message as Record<string, unknown> | undefined;
-      if (msg?.content !== undefined) {
-        return extractJsonObject(msg.content);
-      }
-      if (first?.text !== undefined) {
-        return extractJsonObject(first.text);
-      }
-    }
-
-    // Standard Cloudflare Workers AI wrapper: result.response
-    const result = obj.result as Record<string, unknown> | undefined;
-    if (result?.response !== undefined) {
-      return extractJsonObject(result.response);
-    }
-    if (obj.response !== undefined) {
-      return extractJsonObject(obj.response);
-    }
-  }
-
-  if (typeof input === "string") {
-    const trimmed = input.trim();
-    const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-    const cleaned = (fenceMatch ? fenceMatch[1] : trimmed)
-      .replace(/^```(?:json)?\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
-
-    // Direct JSON.parse attempt
-    try {
-      const parsed = JSON.parse(cleaned);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return extractJsonObject(parsed);
-      }
-    } catch {
-      // Fall through to first {...} block extraction
-    }
-
-    const match = cleaned.match(/\{[\s\S]*\}/) || trimmed.match(/\{[\s\S]*\}/);
-    if (match) {
-      const parsed = JSON.parse(match[0]);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return extractJsonObject(parsed);
-      }
-    }
-  }
-
-  throw new Error("AI response did not contain valid JSON preset fields.");
-}
+const extractJsonObject = extractJsonFromAIResponse;
 
 function formatPresetLabel(preset: EffectPreset): string {
   return preset
@@ -355,26 +301,9 @@ export const AIPresetAssistant: React.FC<AIPresetAssistantProps> = ({
     setError(null);
     setApplied(false);
 
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller
-      ? window.setTimeout(() => controller.abort("Request timed out"), 15000)
-      : null;
-
     try {
-      const res = await fetch(AI_PRESET_WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: trimmed }),
-        signal: controller?.signal,
-      });
-
-      if (!res.ok) {
-        throw new Error(`Worker returned status ${res.status}.`);
-      }
-
-      const data = (await res.json()) as Record<string, any>;
-      const rawText = data?.response ?? data?.choices?.[0]?.message?.content ?? data;
-      const parsed = extractJsonObject(rawText);
+      const raw = await callCloudflareAI("preset", trimmed, 15000);
+      const parsed = extractJsonObject(raw);
 
       const rawSpeed =
         typeof parsed.speed === "string" || typeof parsed.speed === "number"
@@ -408,7 +337,6 @@ export const AIPresetAssistant: React.FC<AIPresetAssistantProps> = ({
       setError(message);
       setSuggestion(null);
     } finally {
-      if (timeoutId !== null) window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -445,6 +373,7 @@ export const AIPresetAssistant: React.FC<AIPresetAssistantProps> = ({
           type="text"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
+          maxLength={MAX_AI_PROMPT_LENGTH}
           placeholder="Describe your cursor vibe (e.g., fast cyberpunk neon pulse)..."
           disabled={loading}
           aria-label="Describe your cursor vibe"

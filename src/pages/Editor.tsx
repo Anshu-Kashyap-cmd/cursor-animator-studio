@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import logoAsset from "../assets/logo.png";
-import { MousePointer, ArrowLeft, Save, FileDown, Undo, Redo, HelpCircle, AlertCircle, ChevronRight, Check, RefreshCw, Eye, Grid, Layers, Keyboard, Search, X } from "lucide-react";
+import { MousePointer, ArrowLeft, Save, FileDown, Undo, Redo, HelpCircle, AlertCircle, ChevronRight, Check, RefreshCw, Eye, Grid, Layers, Keyboard, Search, X, Sparkles, Loader2 } from "lucide-react";
 import { GlassPanel } from "../components/GlassPanel.tsx";
 import { PreviewCanvas } from "../components/PreviewCanvas.tsx";
 import { Timeline } from "../components/Timeline.tsx";
@@ -9,6 +9,7 @@ import { EffectGallery } from "../components/EffectGallery.tsx";
 import { ExportModal } from "../components/ExportModal.tsx";
 import { GeminiAssistant } from "../components/GeminiAssistant.tsx";
 import { AIPresetAssistant, type AIPresetSuggestion } from "../components/AIPresetAssistant.tsx";
+import { callCloudflareAI, extractJsonFromAIResponse } from "../lib/cloudflareWorkerAI.ts";
 import { ColorPaletteManager } from "../components/ColorPaletteManager.tsx";
 import { CursorMagicEffects } from "../components/CursorMagicEffects.tsx";
 import { EasingEditor } from "../components/EasingEditor.tsx";
@@ -134,6 +135,8 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onProjectC
   const [publishToCommunity, setPublishToCommunity] = useState<boolean>(false);
   const [communityTags, setCommunityTags] = useState<string>("animated, windows");
   const [communityDescription, setCommunityDescription] = useState<string>("");
+  const [isAutoFillingGallery, setIsAutoFillingGallery] = useState<boolean>(false);
+  const [galleryAiError, setGalleryAiError] = useState<string | null>(null);
 
   const activeFrame = project.frames[activeFrameIndex] || null;
 
@@ -642,6 +645,59 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onProjectC
       showToast(err?.message || "Failed to save project.");
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  // Auto-fill Community Gallery metadata (title, tags, description) via Cloudflare Worker gallery mode
+  const handleAutoFillGalleryMetadata = async () => {
+    if (isAutoFillingGallery) return;
+    setIsAutoFillingGallery(true);
+    setGalleryAiError(null);
+
+    const summaryPrompt = [
+      `Cursor name: ${project.name || "Animated Cursor"}`,
+      `Mode: ${project.mode}`,
+      project.mode === "auto" ? `Effect: ${selectedPreset}` : `Frames: ${project.frames.length}`,
+      `Color: ${selectedColor}`,
+      `Speed: ${speed}x`,
+    ].join(", ");
+
+    try {
+      const raw = await callCloudflareAI("gallery", summaryPrompt, 15000);
+      const parsed = extractJsonFromAIResponse(raw);
+
+      if (typeof parsed.title === "string" && parsed.title.trim()) {
+        const cleanTitle = parsed.title.trim().slice(0, 60);
+        setProject((prev) => ({ ...prev, name: cleanTitle }));
+      }
+
+      if (Array.isArray(parsed.tags)) {
+        const tagList = parsed.tags
+          .map((t) => String(t).trim().toLowerCase())
+          .filter(Boolean)
+          .slice(0, 8);
+        if (tagList.length > 0) setCommunityTags(tagList.join(", "));
+      } else if (typeof parsed.tags === "string" && parsed.tags.trim()) {
+        setCommunityTags(parsed.tags.trim().slice(0, 120));
+      }
+
+      if (typeof parsed.description === "string" && parsed.description.trim()) {
+        setCommunityDescription(parsed.description.trim().slice(0, 240));
+      }
+
+      showToast("AI filled your gallery title, tags, and description!");
+    } catch (err) {
+      const message =
+        err instanceof Error && err.name === "AbortError"
+          ? "AI request timed out. Please try again."
+          : err instanceof SyntaxError
+          ? "Received invalid JSON from AI backend."
+          : err instanceof Error
+          ? err.message
+          : "Could not auto-fill metadata right now.";
+      setGalleryAiError(message);
+    } finally {
+      setIsAutoFillingGallery(false);
     }
   };
 
@@ -1485,6 +1541,53 @@ export const Editor: React.FC<EditorProps> = ({ user, initialProject, onProjectC
 
             {publishToCommunity && (
               <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold text-[#E8793A] uppercase tracking-wider">
+                    Gallery Details
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isAutoFillingGallery || isSaving}
+                    onClick={handleAutoFillGalleryMetadata}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E8793A]/15 hover:bg-[#E8793A]/25 border border-[#E8793A]/35 text-[11px] font-bold text-[#FFD1A4] hover:text-white transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isAutoFillingGallery ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>Generating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3 h-3 text-[#E8793A]" />
+                        <span>Auto-Fill with AI</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {galleryAiError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 px-2.5 py-2 rounded-lg bg-red-500/10 border border-red-500/25 text-[11px] text-red-300 leading-snug"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-red-400" />
+                    <span>{galleryAiError}</span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="text-[10px] font-bold text-[#B8ADA3] uppercase tracking-wider block mb-1">
+                    Title
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={project.name}
+                    onChange={(e) => setProject((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="Cyberpunk Neon Pulse Cursor"
+                    className="w-full px-3 py-2 rounded-lg bg-black/40 border border-white/10 text-xs text-white focus:outline-none focus:border-[#E8793A]"
+                  />
+                </div>
                 <div>
                   <label className="text-[10px] font-bold text-[#B8ADA3] uppercase tracking-wider block mb-1">
                     Tags (comma separated)
